@@ -130,7 +130,9 @@ android {
   buildToolsVersion = libs.versions.buildTools.get()
 
   compileSdk {
-    version = release(libs.versions.compileSdk.get().toInt())
+    version = release(libs.versions.compileSdk.get().toInt()) {
+      minorApiLevel = 1
+    }
   }
 
   ndkVersion = libs.versions.ndk.get()

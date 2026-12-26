@@ -27,9 +27,9 @@ actual object PlatformNotifications {
 
     actual fun notify(notification: DesktopNotification) {
         val content = UNMutableNotificationContent()
-        content.title = notification.heading
-        content.body = notification.body
-        content.sound = UNNotificationSound.defaultSound
+        content.setTitle(notification.heading)
+        content.setBody(notification.body)
+        content.setSound(UNNotificationSound.defaultSound)
         val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(0.5, false)
         val request = UNNotificationRequest.requestWithIdentifier(notification.id, content, trigger)
         UNUserNotificationCenter.currentNotificationCenter().addNotificationRequest(request, null)
