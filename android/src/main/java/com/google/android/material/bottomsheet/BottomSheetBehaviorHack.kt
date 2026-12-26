@@ -8,6 +8,7 @@ import java.lang.ref.WeakReference
  */
 object BottomSheetBehaviorHack {
   fun <T : View> setNestedScrollingChild(behavior: BottomSheetBehavior<T>, view: View) {
-    behavior.nestedScrollingChildRef = WeakReference(view)
+    behavior.nestedScrollingChildrenRef.clear()
+    behavior.nestedScrollingChildrenRef.add(WeakReference(view))
   }
 }

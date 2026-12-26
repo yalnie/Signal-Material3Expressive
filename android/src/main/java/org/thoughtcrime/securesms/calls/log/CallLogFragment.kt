@@ -288,7 +288,7 @@ class CallLogFragment : Fragment(R.layout.call_log_fragment), CallLogAdapter.Cal
       onClearFilterClicked()
     }
 
-    val conversationFilterBehavior = Objects.requireNonNull<ConversationFilterBehavior?>((binding.recyclerCoordinatorAppBar.layoutParams as CoordinatorLayout.LayoutParams).behavior as ConversationFilterBehavior?)
+    val conversationFilterBehavior = Objects.requireNonNull<ConversationFilterBehavior>((binding.recyclerCoordinatorAppBar.layoutParams as CoordinatorLayout.LayoutParams).behavior as ConversationFilterBehavior?)
     conversationFilterBehavior.callback = object : ConversationFilterBehavior.Callback {
       override fun onStopNestedScroll() {
         binding.pullView.onUserDragFinished()

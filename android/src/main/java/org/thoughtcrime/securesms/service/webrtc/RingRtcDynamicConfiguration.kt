@@ -6,6 +6,7 @@ import org.signal.core.util.isNotNullOrBlank
 import org.signal.remoteconfig.RemoteConfig
 import org.signal.ringrtc.AudioConfig
 import org.signal.ringrtc.SvcConfig
+import org.signal.ringrtc.VideoCodecConfig
 import org.signal.ringrtc.VideoConfig
 import org.thoughtcrime.securesms.keyvalue.SignalStore
 import org.thoughtcrime.securesms.webrtc.audio.AudioDeviceConfig
@@ -47,36 +48,48 @@ object RingRtcDynamicConfiguration {
 
   @JvmStatic
   fun getVideoConfig(): VideoConfig {
+    val defaultVp8 = VideoConfig().vp8
+
     if (RemoteConfig.internalUser && SignalStore.internal.callingSetVideoConfig) {
-      val videoConfig = VideoConfig()
-      videoConfig.enableHardwareVp9Encode = SignalStore.internal.callingUseHardwareVp9Encode
-      videoConfig.enableHardwareVp9Decode = SignalStore.internal.callingUseHardwareVp9Decode
-      videoConfig.enableSoftwareVp9Encode = SignalStore.internal.callingUseSoftwareVp9Encode
-      videoConfig.enableSoftwareVp9Decode = SignalStore.internal.callingUseSoftwareVp9Decode
-      videoConfig.enableHardwareH265Encode = SignalStore.internal.callingUseHardwareH265Encode
-      videoConfig.enableHardwareH265Decode = SignalStore.internal.callingUseHardwareH265Decode
-      return videoConfig
+      val vp9 = VideoCodecConfig(
+        SignalStore.internal.callingUseHardwareVp9Encode,
+        SignalStore.internal.callingUseHardwareVp9Decode,
+        SignalStore.internal.callingUseSoftwareVp9Encode,
+        SignalStore.internal.callingUseSoftwareVp9Decode
+      )
+      val h265 = VideoCodecConfig(
+        SignalStore.internal.callingUseHardwareH265Encode,
+        SignalStore.internal.callingUseHardwareH265Decode,
+        false,
+        false
+      )
+      return VideoConfig(defaultVp8, vp9, h265)
     }
 
     val (socManufacturer, socModel) = getSoCInfo()
     val model = socModel.lowercase()
     val soc = "${socManufacturer.lowercase()}-$model"
-    val videoConfig = VideoConfig()
-    videoConfig.enableHardwareVp9Encode = !RemoteConfig.disableHardwareVp9EncodeSocList.contains(soc) && !RemoteConfig.disableHardwareVp9EncodeSocList.contains(model)
-    videoConfig.enableHardwareVp9Decode = !RemoteConfig.disableHardwareVp9DecodeSocList.contains(soc) && !RemoteConfig.disableHardwareVp9DecodeSocList.contains(model)
-    videoConfig.enableSoftwareVp9Encode = RemoteConfig.enableSoftwareVp9EncodeSoCList.contains(soc) || RemoteConfig.enableSoftwareVp9EncodeSoCList.contains(model)
-    videoConfig.enableSoftwareVp9Decode = RemoteConfig.enableSoftwareVp9Decode || RemoteConfig.enableSoftwareVp9DecodeSoCList.contains(soc) || RemoteConfig.enableSoftwareVp9DecodeSoCList.contains(model)
-    videoConfig.enableHardwareH265Encode = RemoteConfig.enableHardwareH265Encode && !RemoteConfig.disableHardwareH265EncodeSocList.contains(soc) && !RemoteConfig.disableHardwareH265EncodeSocList.contains(model)
-    videoConfig.enableHardwareH265Decode = !RemoteConfig.disableHardwareH265DecodeSocList.contains(soc) && !RemoteConfig.disableHardwareH265DecodeSocList.contains(model)
+    val vp9 = VideoCodecConfig(
+      !RemoteConfig.disableHardwareVp9EncodeSocList.contains(soc) && !RemoteConfig.disableHardwareVp9EncodeSocList.contains(model),
+      !RemoteConfig.disableHardwareVp9DecodeSocList.contains(soc) && !RemoteConfig.disableHardwareVp9DecodeSocList.contains(model),
+      RemoteConfig.enableSoftwareVp9EncodeSoCList.contains(soc) || RemoteConfig.enableSoftwareVp9EncodeSoCList.contains(model),
+      RemoteConfig.enableSoftwareVp9Decode || RemoteConfig.enableSoftwareVp9DecodeSoCList.contains(soc) || RemoteConfig.enableSoftwareVp9DecodeSoCList.contains(model)
+    )
+    val h265 = VideoCodecConfig(
+      RemoteConfig.enableHardwareH265Encode && !RemoteConfig.disableHardwareH265EncodeSocList.contains(soc) && !RemoteConfig.disableHardwareH265EncodeSocList.contains(model),
+      !RemoteConfig.disableHardwareH265DecodeSocList.contains(soc) && !RemoteConfig.disableHardwareH265DecodeSocList.contains(model),
+      false,
+      false
+    )
 
-    return videoConfig
+    return VideoConfig(defaultVp8, vp9, h265)
   }
 
   @JvmStatic
   fun getSvcConfig(): SvcConfig? {
     val enableSvc = (RemoteConfig.internalUser && SignalStore.internal.callingEnableSvc) || (!RemoteConfig.internalUser && RemoteConfig.enableSvc)
     val videoConfig = getVideoConfig()
-    if (enableSvc && videoConfig.enableSoftwareVp9Encode) {
+    if (enableSvc && videoConfig.vp9.softwareEncode) {
       val maxBitrateBps = RemoteConfig.svcMaxBitrateBps
       return SvcConfig(RemoteConfig.svcMode, RemoteConfig.svcModeForScreenshare, if (maxBitrateBps != 0) { maxBitrateBps } else { null })
     }

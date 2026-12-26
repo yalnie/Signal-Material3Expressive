@@ -5,6 +5,7 @@
 
 package org.thoughtcrime.securesms.billing
 
+import android.content.Context
 import androidx.fragment.app.Fragment
 
 /**
@@ -13,3 +14,7 @@ import androidx.fragment.app.Fragment
  */
 @Suppress("UNUSED_PARAMETER")
 fun Fragment.launchManageBackupsSubscription() = Unit
+
+/** Suspend variant kept for call sites that pass a Context explicitly. */
+@Suppress("UNUSED_PARAMETER")
+suspend fun launchManageBackupsSubscription(context: Context) = Unit
