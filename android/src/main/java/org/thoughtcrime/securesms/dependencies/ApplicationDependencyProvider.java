@@ -632,7 +632,7 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
   @Override
   public @NonNull BillingApi provideBillingApi() {
     // Google Play Billing was removed from this fork; the shared client is Google-free.
-    return BillingApi.Empty;
+    return BillingApi.Empty.INSTANCE;
   }
 
   @Override

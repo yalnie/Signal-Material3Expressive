@@ -1081,7 +1081,7 @@ public final class SignalCallManager implements CallManager.Observer, GroupCall.
   }
 
   @Override
-  public void onGroupCallRingUpdate(@NonNull byte[] groupIdBytes, long ringId, @NonNull UUID sender, @NonNull CallManager.RingUpdate ringUpdate) {
+  public void onGroupCallRingUpdate(@NonNull byte[] groupIdBytes, long ringId, @NonNull UUID sender, @NonNull CallManager.RingUpdate ringUpdate, @Nullable Long ringExpiration) {
     try {
       ACI         senderAci       = ACI.from(sender);
       GroupId.V2  groupId         = GroupId.v2(new GroupIdentifier(groupIdBytes));

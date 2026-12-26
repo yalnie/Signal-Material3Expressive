@@ -375,7 +375,7 @@ public final class ConscryptSignal {
    * started.
    */
   public static void setChannelIdEnabled(SSLSocket socket, boolean enabled) {
-    toConscrypt(socket).setChannelIdEnabled(enabled);
+    // TLS Channel ID support was removed in Conscrypt 2.10; kept as a no-op for compatibility.
   }
 
   /**
@@ -389,7 +389,7 @@ public final class ConscryptSignal {
    * @throws SSLException if channel ID is available but could not be obtained.
    */
   public static byte[] getChannelId(SSLSocket socket) throws SSLException {
-    return toConscrypt(socket).getChannelId();
+    return null;
   }
 
   /**
@@ -407,7 +407,7 @@ public final class ConscryptSignal {
    * started.
    */
   public static void setChannelIdPrivateKey(SSLSocket socket, PrivateKey privateKey) {
-    toConscrypt(socket).setChannelIdPrivateKey(privateKey);
+    // TLS Channel ID support was removed in Conscrypt 2.10; kept as a no-op for compatibility.
   }
 
   /**
@@ -576,7 +576,7 @@ public final class ConscryptSignal {
    * started.
    */
   public static void setChannelIdEnabled(SSLEngine engine, boolean enabled) {
-    toConscrypt(engine).setChannelIdEnabled(enabled);
+    // TLS Channel ID support was removed in Conscrypt 2.10; kept as a no-op for compatibility.
   }
 
   /**
@@ -590,7 +590,7 @@ public final class ConscryptSignal {
    * @throws SSLException if channel ID is available but could not be obtained.
    */
   public static byte[] getChannelId(SSLEngine engine) throws SSLException {
-    return toConscrypt(engine).getChannelId();
+    return null;
   }
 
   /**
@@ -607,7 +607,7 @@ public final class ConscryptSignal {
    * started.
    */
   public static void setChannelIdPrivateKey(SSLEngine engine, PrivateKey privateKey) {
-    toConscrypt(engine).setChannelIdPrivateKey(privateKey);
+    // TLS Channel ID support was removed in Conscrypt 2.10; kept as a no-op for compatibility.
   }
 
   /**

@@ -8,7 +8,6 @@ import java.util.stream.Stream;
 import org.signal.core.util.logging.Log;
 import org.xbill.DNS.ARecord;
 import org.xbill.DNS.Lookup;
-import org.xbill.DNS.Record;
 import org.xbill.DNS.Resolver;
 import org.xbill.DNS.SimpleResolver;
 import org.xbill.DNS.Type;
@@ -39,7 +38,7 @@ public class CustomDns implements Dns {
 
     lookup.setResolver(resolver);
 
-    Record[] records = lookup.run();
+    org.xbill.DNS.Record[] records = lookup.run();
 
     if (records != null) {
       List<InetAddress> ipv4Addresses = Stream.of(records)

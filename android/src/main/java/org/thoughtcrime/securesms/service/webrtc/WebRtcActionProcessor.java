@@ -899,7 +899,8 @@ public abstract class WebRtcActionProcessor {
                                                             opaqueMessageMetadata.getRemoteDeviceId(),
                                                             SignalStore.account().getDeviceId(),
                                                             opaqueMessageMetadata.getOpaque(),
-                                                            opaqueMessageMetadata.getMessageAgeSeconds());
+                                                            opaqueMessageMetadata.getMessageAgeSeconds(),
+                                                            null);
     } catch (CallException e) {
       return groupCallFailure(currentState, "Unable to receive opaque message", e);
     }
