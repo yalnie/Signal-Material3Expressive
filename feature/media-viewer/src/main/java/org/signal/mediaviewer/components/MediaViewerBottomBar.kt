@@ -24,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -181,8 +182,11 @@ private fun SeekBarSlider(
     inactiveTrackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
   )
 
+  val sliderState = remember { SliderState(fraction) }
+  sliderState.value = fraction
+
   Slider(
-    value = fraction,
+    state = sliderState,
     onValueChange = { newFraction ->
       if (!playbackController.uiState.isScrubbing) {
         playbackController.beginScrub()
@@ -198,9 +202,9 @@ private fun SeekBarSlider(
         thumbSize = DpSize(SEEK_BAR_THUMB_WIDTH, SEEK_BAR_HEIGHT)
       )
     },
-    track = { sliderState ->
+    track = { trackState ->
       SliderDefaults.Track(
-        sliderState = sliderState,
+        sliderState = trackState,
         colors = colors,
         drawStopIndicator = null,
         modifier = Modifier.height(SEEK_BAR_TRACK_HEIGHT)
