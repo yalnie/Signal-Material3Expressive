@@ -7,7 +7,7 @@
 buildTools = "37.0.0"
 compileSdk = "37"
 targetSdk = "36"
-minSdk = "23"
+minSdk = "24"
 ndk = "31.0.16996043"
 javaVersion = "21"
 kotlinJvmTarget = "21"

@@ -11,7 +11,7 @@ extra["versionName"] = "8.40.2"
 
 extra["compileSdk"] = 37
 extra["targetSdk"] = 36
-extra["minSdk"] = 23
+extra["minSdk"] = 24
 
 extra["javaVersionEnum"] = JavaVersion.VERSION_21
 
