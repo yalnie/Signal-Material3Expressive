@@ -20,16 +20,6 @@ android {
     compose = true
   }
 
-  testOptions {
-    unitTests {
-      isIncludeAndroidResources = true
-
-      // The Robolectric + Compose screen tests exhaust the default test worker heap.
-      all { test ->
-        test.maxHeapSize = "4g"
-      }
-    }
-  }
 }
 
 dependencies {
@@ -46,7 +36,6 @@ dependencies {
   // Compose BOM
   platform(libs.androidx.compose.bom).let { composeBom ->
     implementation(composeBom)
-    androidTestImplementation(composeBom)
   }
 
   // Compose dependencies
@@ -65,13 +54,4 @@ dependencies {
   implementation(libs.lottie.compose)
 
   // Testing
-  testImplementation(testFixtures(project(":core:ui")))
-  testImplementation(project(":lib:emoji"))
-  testImplementation(testLibs.junit.junit)
-  testImplementation(testLibs.mockk)
-  testImplementation(testLibs.assertk)
-  testImplementation(testLibs.kotlinx.coroutines.test)
-  testImplementation(testLibs.robolectric.robolectric)
-  testImplementation(libs.androidx.compose.ui.test.junit4)
-  debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

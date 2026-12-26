@@ -5,6 +5,7 @@
 
 package org.signal.appsettings.labs
 
+import android.content.Intent
 import androidx.annotation.VisibleForTesting
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
@@ -17,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.PreviewWrapper
@@ -41,6 +43,7 @@ object LabsSettingsTestTags {
   const val ROW_STARRED_MESSAGES = "row-starred-messages"
   const val ROW_IMPROVED_MESSAGE_DELETION = "row-improved-message-deletion"
   const val ROW_COMPOSE_CHAT_LIST = "row-compose-chat-list"
+  const val ROW_EXPRESSIVE_HUB = "row-expressive-hub"
 }
 
 /**
@@ -135,6 +138,20 @@ fun LabsSettingsScreen(
           label = "Replaces the chat list and archive with the in-progress Compose rewrite. Takes effect the next time the chat list is opened.",
           onCheckChanged = { onEvent(LabsSettingsEvent.ComposeChatListToggled(it)) },
           modifier = Modifier.testTag(LabsSettingsTestTags.ROW_COMPOSE_CHAT_LIST)
+        )
+      }
+
+      item {
+        val context = LocalContext.current
+        Rows.TextRow(
+          text = "Material 3 Expressive hub",
+          label = "Open the Kotlin Multiplatform Material 3 Expressive client with Signal Desktop chat folders, standalone registration, account keys and the expressive component gallery.",
+          onClick = {
+            context.startActivity(
+              Intent("org.signal.expressive.LAUNCH").setPackage(context.packageName)
+            )
+          },
+          modifier = Modifier.testTag(LabsSettingsTestTags.ROW_EXPRESSIVE_HUB)
         )
       }
     }

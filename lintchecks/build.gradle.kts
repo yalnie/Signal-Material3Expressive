@@ -18,9 +18,6 @@ dependencies {
   compileOnly(lintLibs.lint.api)
   compileOnly(lintLibs.lint.checks)
 
-  testImplementation(lintLibs.lint.tests)
-  testImplementation(lintLibs.lint.api)
-  testImplementation(testLibs.junit.junit)
 }
 
 tasks.jar {

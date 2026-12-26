@@ -1,8 +1,15 @@
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.signal.core.ui.compose.theme
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Text
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -15,6 +22,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.signal.core.ui.CoreUiDependencies
 import org.signal.core.ui.compose.ProvideIncognitoKeyboard
@@ -96,6 +104,22 @@ private val typography = Typography().run {
     )
   )
 }
+
+/**
+ * Material 3 Expressive shape scale (https://m3.material.io/blog/building-with-m3-expressive).
+ * Adds the `largeIncreased`, `extraLargeIncreased` and `extraExtraLarge` steps used by the
+ * morphing buttons, chips and sheets.
+ */
+private val expressiveShapes = Shapes(
+  extraSmall = RoundedCornerShape(8.dp),
+  small = RoundedCornerShape(12.dp),
+  medium = RoundedCornerShape(18.dp),
+  large = RoundedCornerShape(24.dp),
+  extraLarge = RoundedCornerShape(32.dp),
+  largeIncreased = RoundedCornerShape(20.dp),
+  extraLargeIncreased = RoundedCornerShape(28.dp),
+  extraExtraLarge = RoundedCornerShape(40.dp)
+)
 
 private val lightColorScheme = lightColorScheme(
   primary = Color(0xFF2C58C3),
@@ -232,8 +256,10 @@ fun SignalTheme(
 
   ProvideIncognitoKeyboard(enabled = incognitoKeyboardEnabled) {
     CompositionLocalProvider(LocalExtendedColors provides extendedColors, LocalSnackbarColors provides snackbarColors) {
-      MaterialTheme(
+      MaterialExpressiveTheme(
         colorScheme = if (isDarkMode) darkColorScheme else lightColorScheme,
+        motionScheme = MotionScheme.expressive(),
+        shapes = expressiveShapes,
         typography = typography,
         content = content
       )
@@ -247,8 +273,11 @@ fun SignalTheme(
 @Composable
 fun ForceLightColors(content: @Composable () -> Unit) {
   CompositionLocalProvider(LocalExtendedColors provides lightExtendedColors) {
-    MaterialTheme(
+    MaterialExpressiveTheme(
       colorScheme = lightColorScheme,
+      motionScheme = MotionScheme.expressive(),
+      shapes = MaterialTheme.shapes,
+      typography = MaterialTheme.typography,
       content = content
     )
   }

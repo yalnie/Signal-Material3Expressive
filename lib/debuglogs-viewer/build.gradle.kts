@@ -19,10 +19,6 @@ dependencies {
   implementation(libs.jackson.module.kotlin)
   implementation(libs.jackson.core)
 
-  testImplementation(testLibs.robolectric.robolectric) {
-    exclude(group = "com.google.protobuf", module = "protobuf-java")
-  }
-
   api(libs.google.play.services.wallet)
   api(libs.square.okhttp3)
 }

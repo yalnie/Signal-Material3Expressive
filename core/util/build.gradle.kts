@@ -26,10 +26,6 @@ dependencies {
   implementation(libs.google.libphonenumber)
   implementation(libs.google.play.services.base)
 
-  testImplementation(testLibs.junit.junit)
-  testImplementation(testLibs.assertk)
-  testImplementation(testLibs.mockk)
-  testImplementation(testLibs.robolectric.robolectric)
 }
 
 wire {

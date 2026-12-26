@@ -33,7 +33,6 @@ import kotlinx.serialization.json.Json
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
 import org.signal.archive.LocalBackupRestoreProgress
-import org.signal.billing.BillingFactory
 import org.signal.core.models.AccountEntropyPool
 import org.signal.core.models.MasterKey
 import org.signal.core.models.ServiceId.ACI
@@ -155,10 +154,7 @@ class RegistrationRepository(
         isLinkAndSyncAvailable = dependencies.isLinkAndSyncAvailable,
         isPhoneNumberlessRegistrationAvailable = dependencies.isPhoneNumberlessRegistrationAvailable,
         isGooglePlayBillingAvailable = dependencies.isGooglePlayBillingAvailable,
-        signalLoginPurchaseApi = BillingFactory.createOneTimePurchaseApi(
-          context = application,
-          isAvailable = dependencies.isGooglePlayBillingAvailable
-        )
+        signalLoginPurchaseApi = OneTimePurchaseApi.Empty
       )
     }
 

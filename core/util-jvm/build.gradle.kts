@@ -73,7 +73,4 @@ dependencies {
   implementation(libs.libsignal.client)
   implementation(libs.square.okio)
 
-  testImplementation(testLibs.junit.junit)
-  testImplementation(testLibs.assertk)
-  testImplementation(testLibs.kotlinx.coroutines.test)
 }

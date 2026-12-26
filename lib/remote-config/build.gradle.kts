@@ -6,9 +6,6 @@ plugins {
 android {
   namespace = "org.signal.remoteconfig"
 
-  testFixtures {
-    enable = true
-  }
 }
 
 dependencies {
@@ -17,7 +14,4 @@ dependencies {
   implementation(project(":core:util-jvm"))
   implementation(project(":core:serialization"))
 
-  testImplementation(libs.kotlin.reflect)
-
-  testFixturesImplementation(testFixtures(project(":lib:storage")))
 }

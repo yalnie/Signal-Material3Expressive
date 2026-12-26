@@ -18,7 +18,7 @@ kotlin {
 // NOTE: For now, in order to run ktlint on this project, you have to manually run ./gradlew :build-logic:tools:ktlintFormat
 //       Gotta figure out how to get it auto-included in the normal ./gradlew ktlintFormat
 ktlint {
-  version.set("1.5.0")
+  version.set("1.8.0")
 }
 
 dependencies {
@@ -27,7 +27,4 @@ dependencies {
   implementation(libs.dnsjava)
   api(libs.square.okhttp3)
 
-  testImplementation(testLibs.junit.junit)
-  testImplementation(testLibs.mockk)
-  testImplementation(testLibs.square.mockwebserver)
 }

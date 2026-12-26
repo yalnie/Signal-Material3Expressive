@@ -39,6 +39,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
+import androidx.compose.material3.TimeInputDefaults
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.rememberTimePickerState
@@ -1034,9 +1035,15 @@ object Dialogs {
     var showClock by rememberSaveable { mutableStateOf(true) }
 
     // SignalTheme has no tertiary colors, which Material uses for the selected AM/PM, so match the selected hour and minute instead.
-    val colors = TimePickerDefaults.colors(
-      periodSelectorSelectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-      periodSelectorSelectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+    val selectedContainerColor = MaterialTheme.colorScheme.primaryContainer
+    val selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+    val clockColors = TimePickerDefaults.colors(
+      periodSelectorSelectedContainerColor = selectedContainerColor,
+      periodSelectorSelectedContentColor = selectedContentColor
+    )
+    val inputColors = TimeInputDefaults.colors(
+      periodSelectorSelectedContainerColor = selectedContainerColor,
+      periodSelectorSelectedContentColor = selectedContentColor
     )
 
     Material3TimePickerDialog(
@@ -1067,9 +1074,9 @@ object Dialogs {
       }
     ) {
       if (showClock) {
-        TimePicker(state = state, colors = colors, modifier = Modifier.testTag(TEST_TAG_TIME_PICKER_DIAL))
+        TimePicker(state = state, colors = clockColors, modifier = Modifier.testTag(TEST_TAG_TIME_PICKER_DIAL))
       } else {
-        TimeInput(state = state, colors = colors, modifier = Modifier.testTag(TEST_TAG_TIME_PICKER_DIAL))
+        TimeInput(state = state, colors = inputColors, modifier = Modifier.testTag(TEST_TAG_TIME_PICKER_DIAL))
       }
     }
   }

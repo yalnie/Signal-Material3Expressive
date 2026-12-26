@@ -56,8 +56,4 @@ dependencies {
   implementation(libs.kotlinx.coroutines.core.jvm)
   implementation(libs.kotlinx.serialization.json)
 
-  testImplementation(testLibs.junit.junit)
-  testImplementation(testLibs.assertk)
-  testImplementation(testLibs.mockk)
-  testImplementation(testLibs.kotlinx.coroutines.test)
 }

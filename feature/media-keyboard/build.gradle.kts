@@ -15,11 +15,6 @@ android {
     compose = true
   }
 
-  testOptions {
-    unitTests {
-      isIncludeAndroidResources = true
-    }
-  }
 }
 
 dependencies {
@@ -35,7 +30,6 @@ dependencies {
   // Compose BOM
   platform(libs.androidx.compose.bom).let { composeBom ->
     implementation(composeBom)
-    androidTestImplementation(composeBom)
   }
 
   // Compose dependencies
@@ -43,7 +37,6 @@ dependencies {
   implementation(libs.androidx.compose.ui.tooling.preview)
   implementation(libs.androidx.compose.material.icons.extended)
   debugImplementation(libs.androidx.compose.ui.tooling.core)
-  debugImplementation(libs.androidx.compose.ui.test.manifest)
 
   // Core AndroidX
   implementation(libs.androidx.core.ktx)
@@ -61,14 +54,4 @@ dependencies {
   implementation(libs.accompanist.drawablepainter)
 
   // Testing
-  testImplementation(testFixtures(project(":core:ui")))
-  testImplementation(testFixtures(project(":lib:remote-config")))
-  testImplementation(testLibs.junit.junit)
-  testImplementation(testLibs.mockk)
-  testImplementation(testLibs.assertk)
-  testImplementation(testLibs.kotlinx.coroutines.test)
-  testImplementation(testLibs.robolectric.robolectric)
-  testImplementation(libs.androidx.compose.ui.test.junit4)
-  androidTestImplementation(testLibs.androidx.test.ext.junit)
-  androidTestImplementation(libs.androidx.compose.ui.test.junit4)
 }

@@ -11,15 +11,6 @@ android {
     compose = true
   }
 
-  testFixtures {
-    enable = true
-  }
-
-  testOptions {
-    unitTests {
-      isIncludeAndroidResources = true
-    }
-  }
 }
 
 dependencies {
@@ -28,7 +19,6 @@ dependencies {
   api(project(":core:util"))
 
   api(platform(libs.androidx.compose.bom))
-  androidTestImplementation(platform(libs.androidx.compose.bom))
 
   api(libs.androidx.compose.material3)
   api(libs.androidx.compose.material3.adaptive)
@@ -46,18 +36,4 @@ dependencies {
   api(libs.material.material)
   api(libs.androidx.window.window)
   api(libs.accompanist.permissions)
-
-  testImplementation(testLibs.junit.junit)
-  testImplementation(testLibs.assertk)
-  testImplementation(testLibs.kotlinx.coroutines.test)
-  testImplementation(testLibs.robolectric.robolectric)
-  testImplementation(libs.androidx.compose.ui.test.junit4)
-
-  // Supplies the ComponentActivity that createComposeRule() launches the content into
-  debugImplementation(libs.androidx.compose.ui.test.manifest)
-
-  // JUnit is used by test fixtures
-  testFixturesImplementation(testLibs.junit.junit)
-  testFixturesImplementation(testLibs.androidx.test.core)
-  testFixturesApi(project(":screener"))
 }

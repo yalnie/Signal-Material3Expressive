@@ -34,3 +34,11 @@ kls_database.db
 .kotlin
 lefthook-local.yml
 sample-videos/
+
+# KMP / Compose Multiplatform / Conveyor outputs
+.conveyor/
+output/
+desktop/generated.conveyor.conf
+iosApp/build/
+signal-release-key.jks
+*.keystore

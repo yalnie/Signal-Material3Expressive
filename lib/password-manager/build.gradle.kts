@@ -27,6 +27,4 @@ dependencies {
   implementation(platform(libs.androidx.compose.bom))
   implementation(libs.androidx.compose.ui)
 
-  testImplementation(testLibs.junit.junit)
-  testImplementation(testLibs.assertk)
 }

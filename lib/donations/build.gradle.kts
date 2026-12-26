@@ -31,11 +31,6 @@ dependencies {
   implementation(libs.jackson.core)
   implementation(libs.libsignal.android)
 
-  testImplementation(testLibs.robolectric.robolectric) {
-    exclude(group = "com.google.protobuf", module = "protobuf-java")
-  }
-  testImplementation(testFixtures(project(":lib:libsignal-service")))
-
   api(libs.google.play.services.wallet)
   api(libs.square.okhttp3)
 }

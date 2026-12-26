@@ -16,7 +16,7 @@ class KtlintPlugin : Plugin<Project> {
     project.pluginManager.apply("org.jlleitschuh.gradle.ktlint")
 
     project.extensions.configure<KtlintExtension> {
-      version.set("1.5.0")
+      version.set("1.8.0")
     }
   }
 }

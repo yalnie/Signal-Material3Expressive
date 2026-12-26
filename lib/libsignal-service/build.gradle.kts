@@ -10,7 +10,6 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 plugins {
   id("java-library")
   id("org.jetbrains.kotlin.jvm")
-  id("java-test-fixtures")
   id("maven-publish")
   id("signing")
   id("idea")
@@ -120,13 +119,4 @@ dependencies {
   implementation(project(":core:util-jvm"))
   implementation(project(":core:serialization"))
 
-  testImplementation(testLibs.junit.junit)
-  testImplementation(testLibs.assertk)
-  testImplementation(testLibs.conscrypt.openjdk.uber)
-  testImplementation(testLibs.mockk)
-  testImplementation(testLibs.kotlinx.coroutines.test)
-  testImplementation(testFixtures(project(":core:serialization")))
-
-  testFixturesImplementation(libs.libsignal.client)
-  testFixturesImplementation(testLibs.junit.junit)
 }

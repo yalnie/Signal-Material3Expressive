@@ -16,6 +16,4 @@ dependencies {
   api(libs.androidx.sqlite)
   implementation(project(":core:util"))
 
-  testImplementation(testLibs.assertk)
-  testImplementation(libs.androidx.sqlite.framework)
 }

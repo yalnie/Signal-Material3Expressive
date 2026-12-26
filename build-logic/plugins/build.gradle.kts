@@ -21,13 +21,11 @@ dependencies {
   implementation(libs.kotlin.gradle.plugin)
   implementation(libs.android.library)
   implementation(libs.android.application)
-  implementation(testLibs.compose.screenshot.plugin)
   implementation(libs.ktlint)
   implementation(project(":tools"))
 
   // These allow us to reference the dependency catalog inside of our compiled plugins
   implementation(files(libs.javaClass.superclass.protectionDomain.codeSource.location))
-  implementation(files(testLibs.javaClass.superclass.protectionDomain.codeSource.location))
 }
 
 gradlePlugin {
@@ -39,10 +37,6 @@ gradlePlugin {
     register("signalLibrary") {
       id = "signal-library"
       implementationClass = "SignalLibraryPlugin"
-    }
-    register("signalSampleApp") {
-      id = "signal-sample-app"
-      implementationClass = "SignalSampleAppPlugin"
     }
     register("pseudoLocales") {
       id = "pseudo-locales"

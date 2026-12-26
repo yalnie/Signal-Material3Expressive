@@ -11,9 +11,6 @@ import android.provider.Settings;
 
 import androidx.annotation.NonNull;
 
-import com.google.android.gms.common.ConnectionResult;
-import com.google.android.gms.common.GoogleApiAvailability;
-
 import org.signal.core.util.logging.Log;
 
 public class PlayServicesUtil {
@@ -29,42 +26,13 @@ public class PlayServicesUtil {
     TRANSIENT_ERROR
   }
 
+  /**
+   * Google Play Services was removed from this fork, so it is never available. Kept as a
+   * constant so existing callers can keep their "is Play Services available?" checks.
+   */
   public static PlayServicesStatus getPlayServicesStatus(Context context) {
-    int gcmStatus = 0;
-
-    try {
-      gcmStatus = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context);
-    } catch (Throwable t) {
-      Log.w(TAG, t);
-      return PlayServicesStatus.MISSING;
-    }
-
-    Log.i(TAG, "Play Services: " + gcmStatus);
-
-    switch (gcmStatus) {
-      case ConnectionResult.SUCCESS:
-        return PlayServicesStatus.SUCCESS;
-      case ConnectionResult.SERVICE_VERSION_UPDATE_REQUIRED:
-        try {
-          ApplicationInfo applicationInfo = context.getPackageManager().getApplicationInfo(PLAY_SERVICES_PACKAGE, 0);
-
-          if (applicationInfo != null && !applicationInfo.enabled) {
-            return PlayServicesStatus.MISSING;
-          }
-        } catch (PackageManager.NameNotFoundException e) {
-          Log.w(TAG, e);
-        }
-
-        return PlayServicesStatus.NEEDS_UPDATE;
-      case ConnectionResult.SERVICE_DISABLED:
-      case ConnectionResult.SERVICE_MISSING:
-      case ConnectionResult.SERVICE_INVALID:
-      case ConnectionResult.API_UNAVAILABLE:
-      case ConnectionResult.SERVICE_MISSING_PERMISSION:
-        return PlayServicesStatus.MISSING;
-      default:
-        return PlayServicesStatus.TRANSIENT_ERROR;
-    }
+    Log.i(TAG, "Play Services: removed from this build");
+    return PlayServicesStatus.MISSING;
   }
 
   /** Opens the system app info screen for Play Services, where the user can enable it. */

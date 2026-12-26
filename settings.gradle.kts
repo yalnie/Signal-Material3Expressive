@@ -34,6 +34,7 @@ pluginManagement {
     google()
     mavenCentral()
     gradlePluginPortal()
+    maven("https://maven.hq.hydraulic.software")
   }
   includeBuild("build-logic")
 }
@@ -43,16 +44,29 @@ dependencyResolutionManagement {
     google()
     mavenCentral()
     mavenLocal()
+    maven("https://maven.hq.hydraulic.software")
     maven {
-      url = uri("https://raw.githubusercontent.com/signalapp/maven/master/sqlcipher/release/")
+      // Vendored copy of org.signal:aesgcmprovider (also published on Signal's GitHub raw maven
+      // repo, which is rate limited on shared CI runners).
+      url = uri(rootDir.resolve("third_party/maven"))
       content {
-        includeGroupByRegex("org\\.signal.*")
+        includeGroup("org.signal")
+        includeModule("org.signal", "aesgcmprovider")
       }
     }
     maven {
+      url = uri("https://raw.githubusercontent.com/signalapp/maven/master/sqlcipher/release/")
+      content {
+        includeGroup("org.signal")
+        includeModule("org.signal", "sqlcipher-android")
+      }
+    }
+    maven {
+      // Fallback for aesgcmprovider; other org.signal artifacts live on build-artifacts below.
       url = uri("https://raw.githubusercontent.com/signalapp/maven/master/aesgcmprovider/release/")
       content {
-        includeGroupByRegex("org\\.signal.*")
+        includeGroup("org.signal")
+        includeModule("org.signal", "aesgcmprovider")
       }
     }
     maven {
@@ -68,12 +82,6 @@ dependencyResolutionManagement {
   }
   versionCatalogs {
     // libs.versions.toml is automatically registered.
-    create("benchmarkLibs") {
-      from(files("gradle/benchmark-libs.versions.toml"))
-    }
-    create("testLibs") {
-      from(files("gradle/test-libs.versions.toml"))
-    }
     create("lintLibs") {
       from(files("gradle/lint-libs.versions.toml"))
     }
@@ -92,8 +100,15 @@ if (libsignalClientPath is String) {
   }
 }
 
-// Main app
-include(":app")
+// Android app (the full Signal Android implementation, consuming the shared KMP module)
+include(":android")
+
+// Kotlin Multiplatform (same layout as nwc-app / Bifrost):
+//   common/  -> shared Compose Multiplatform UI + domain (Android, JVM/Desktop, iOS)
+//   desktop/ -> Compose Desktop application
+//   iosApp/  -> Xcode project embedding the :common framework
+include(":common")
+include(":desktop")
 
 // Core modules
 include(":core:util")
@@ -109,7 +124,6 @@ include(":lib:network")
 include(":lib:glide")
 include(":lib:photoview")
 include(":lib:sticky-header-grid")
-include(":lib:billing")
 include(":lib:paging")
 include(":lib:device-transfer")
 include(":lib:donations")
@@ -141,31 +155,7 @@ include(":feature:media-viewer")
 include(":feature:media-overview")
 include(":feature:contact-management")
 
-// Demo apps
-include(":demo:paging")
-include(":demo:device-transfer")
-include(":demo:donations")
-include(":demo:contacts")
-include(":demo:qr")
-include(":demo:spinner")
-include(":demo:video")
-include(":demo:image-editor")
-include(":demo:debuglogs-viewer")
-include(":demo:registration")
-include(":demo:camera")
-include(":demo:media-keyboard")
-include(":demo:apng")
-include(":demo:list-detail")
-
-// Testing/Lint modules
+// Lint checks module
 include(":lintchecks")
-include(":fast-lint")
-include(":screener")
-include(":benchmark")
-include(":baseline-profile")
-include(":microbenchmark")
-include(":language-split-tests")
-// App project name
-project(":app").name = "Signal-Android"
 
 rootProject.name = "Signal"

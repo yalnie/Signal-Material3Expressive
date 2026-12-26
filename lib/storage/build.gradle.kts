@@ -11,9 +11,6 @@ plugins {
 android {
   namespace = "org.signal.storage"
 
-  testFixtures {
-    enable = true
-  }
 }
 
 wire {
@@ -36,6 +33,4 @@ dependencies {
   implementation(libs.androidx.preference)
   implementation(libs.kotlinx.coroutines.core)
 
-  testImplementation(testLibs.assertk)
-  testImplementation(libs.androidx.sqlite.framework)
 }

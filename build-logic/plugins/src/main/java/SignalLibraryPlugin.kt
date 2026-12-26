@@ -5,7 +5,6 @@
 
 import com.android.build.api.dsl.LibraryExtension
 import org.gradle.accessors.dm.LibrariesForLibs
-import org.gradle.accessors.dm.LibrariesForTestLibs
 import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -22,7 +21,6 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 class SignalLibraryPlugin : Plugin<Project> {
   override fun apply(project: Project) {
     val libs = project.the<LibrariesForLibs>()
-    val testLibs = project.the<LibrariesForTestLibs>()
 
     project.pluginManager.apply("com.android.library")
     project.pluginManager.apply("ktlint")
@@ -79,13 +77,6 @@ class SignalLibraryPlugin : Plugin<Project> {
       add("implementation", libs.kotlin.stdlib.jdk8)
 
       add("ktlintRuleset", libs.ktlint.twitter.compose)
-
-      add("testImplementation", testLibs.junit.junit)
-      add("testImplementation", testLibs.robolectric.robolectric)
-      add("testImplementation", testLibs.androidx.test.core)
-      add("testImplementation", testLibs.androidx.test.core.ktx)
     }
-
-    configureScreenshotTests(project, libs, testLibs)
   }
 }

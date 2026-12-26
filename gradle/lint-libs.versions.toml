@@ -1,8 +1,8 @@
-# IMPORTANT: After changing a dependency, please run:
-# ./gradlew --write-verification-metadata sha256 qa --rerun-tasks
+# IMPORTANT: Regenerate dependency verification metadata after changing this file:
+# ./gradlew updateVerificationMetadata
 
 [versions]
-lint = "32.4.0"
+lint = "32.5.3"
 
 [libraries]
 lint-api = { module = "com.android.tools.lint:lint-api", version.ref = "lint" }

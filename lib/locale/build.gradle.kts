@@ -14,7 +14,4 @@ dependencies {
   implementation(libs.kotlinx.coroutines.core)
   implementation(libs.kotlinx.coroutines.play.services)
 
-  testImplementation(testLibs.assertk)
-  testImplementation(testLibs.mockk)
-  testImplementation(testLibs.kotlinx.coroutines.test)
 }

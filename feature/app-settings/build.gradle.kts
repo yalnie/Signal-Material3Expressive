@@ -12,11 +12,6 @@ android {
     compose = true
   }
 
-  testOptions {
-    unitTests {
-      isIncludeAndroidResources = true
-    }
-  }
 }
 
 dependencies {
@@ -47,15 +42,6 @@ dependencies {
   debugImplementation(libs.androidx.compose.ui.tooling.core)
 
   // Testing
-  testImplementation(testLibs.junit.junit)
-  testImplementation(testLibs.assertk)
-  testImplementation(testLibs.mockk)
-  testImplementation(testLibs.kotlinx.coroutines.test)
-  testImplementation(testLibs.robolectric.robolectric)
-  testImplementation(libs.androidx.compose.ui.test.junit4)
-  testImplementation(testFixtures(project(":core:ui")))
-  testImplementation(testFixtures(project(":lib:emoji")))
 
   // Supplies the ComponentActivity that createComposeRule() launches the screen into
-  debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

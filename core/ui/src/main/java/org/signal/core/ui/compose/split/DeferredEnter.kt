@@ -8,8 +8,7 @@ package org.signal.core.ui.compose.split
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.DeferredAnimatedContent
 import androidx.compose.animation.core.DeferredTransitionState
-import androidx.compose.animation.core.ExperimentalDeferredTransitionApi
-import androidx.compose.animation.core.rememberTransition
+import androidx.compose.animation.core.rememberDeferredTransition
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -131,7 +130,6 @@ private class KeyHistory {
  * @param transform how the two trade places, or null for a pane shift.
  * @param onEntered called once [entry] has finished entering. Not part of the scene's equality.
  */
-@OptIn(ExperimentalDeferredTransitionApi::class)
 @Immutable
 internal class DeferredEnterScene(
   override val key: Any,
@@ -155,7 +153,7 @@ internal class DeferredEnterScene(
       }
     }
 
-    val transition = rememberTransition(transitionState, label = "DeferredEnterScene")
+    val transition = rememberDeferredTransition(transitionState, label = "DeferredEnterScene")
     val deferredEnter = remember(transitionState) { DeferredEnter { transitionState.animateTo(true) } }
     val isDeferred = transition.pendingTargetState != null
 
