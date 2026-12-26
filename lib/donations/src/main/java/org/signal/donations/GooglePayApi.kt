@@ -51,9 +51,9 @@ class GooglePayApi(
    * through the activity result to onActivityResult.
    */
   fun requestPayment(price: FiatMoney, label: String, requestCode: Int) {
-    val paymentDataRequest = getPaymentDataRequest(price, label)
-    val request = PaymentDataRequest.fromJson(paymentDataRequest.toString())
-    AutoResolveHelper.resolveTask(paymentsClient.loadPaymentData(request), activity, requestCode)
+    // Google Pay checkout was removed from this fork. queryIsReadyToPay() always fails, so the UI
+    // never offers Google Pay as a payment option.
+    Log.w(TAG, "Google Pay is unavailable in this build")
   }
 
   /**
@@ -148,34 +148,10 @@ class GooglePayApi(
       context: Context,
       gateway: Gateway,
       configuration: Configuration
-    ): Completable = Completable.create { emitter ->
-      val walletOptions = Wallet.WalletOptions.Builder()
-        .setEnvironment(configuration.walletEnvironment)
-        .build()
-
-      val paymentsClient = Wallet.getPaymentsClient(context, walletOptions)
-
-      try {
-        val request: IsReadyToPayRequest = buildIsReadyToPayRequest(gateway)
-        val task: Task<Boolean> = paymentsClient.isReadyToPay(request)
-        task.addOnCompleteListener { completedTask ->
-          if (!emitter.isDisposed) {
-            try {
-              val result: Boolean = completedTask.getResult(ApiException::class.java) ?: false
-              if (result) {
-                emitter.onComplete()
-              } else {
-                emitter.onError(Exception("Google Pay is not available."))
-              }
-            } catch (e: ApiException) {
-              emitter.onError(e)
-            }
-          }
-        }
-      } catch (e: JSONException) {
-        emitter.onError(e)
-      }
-    }.subscribeOn(Schedulers.io())
+    ): Completable {
+      // Google Pay was removed from this fork; report it as unavailable everywhere.
+      return Completable.error(IllegalStateException("Google Pay is not available in this build."))
+    }
 
     private fun buildIsReadyToPayRequest(gateway: Gateway): IsReadyToPayRequest {
       val isReadyToPayJson: JSONObject = baseRequest.apply {
