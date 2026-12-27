@@ -132,7 +132,7 @@ object Scaffolds {
         TopAppBar(
           title = {
             if (title != null) {
-              Text(text = title)
+              Text(text = title, style = MaterialTheme.typography.titleLargeEmphasized)
             }
           },
           navigationIcon = {
@@ -169,7 +169,7 @@ object Scaffolds {
     contentColor: Color = MaterialTheme.colorScheme.contentColorFor(containerColor).takeOrElse { MaterialTheme.colorScheme.onSurface },
     scrolledContainerColor: Color = SignalTheme.colors.colorSurface2,
     titleContent: @Composable (Float, String) -> Unit = { _, title ->
-      Text(text = title, style = MaterialTheme.typography.titleLarge.copy(hyphens = Hyphens.Auto))
+      Text(text = title, style = MaterialTheme.typography.titleLargeEmphasized.copy(hyphens = Hyphens.Auto))
     },
     snackbarHost: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
@@ -242,7 +242,7 @@ object Scaffolds {
       title = {
         Text(
           text = title,
-          style = LocalTextStyle.current.copy(hyphens = Hyphens.Auto),
+          style = MaterialTheme.typography.headlineMediumEmphasized.copy(hyphens = Hyphens.Auto),
           modifier = Modifier.expandedTitleInset(scrollBehavior.state)
         )
       },
@@ -350,7 +350,7 @@ object Scaffolds {
       topBar = {
         DefaultTopAppBar(
           title = if (!isSplitPane) title else "",
-          titleContent = { _, titleText -> Text(text = titleText, style = MaterialTheme.typography.titleLarge) },
+          titleContent = { _, titleText -> Text(text = titleText, style = MaterialTheme.typography.titleLargeEmphasized) },
           navigationIcon = SignalIcons.ArrowStart.imageVector,
           navigationContentDescription = stringResource(R.string.DefaultTopAppBar__navigate_up_content_description),
           onNavigationClick = onNavigateUpClick,
