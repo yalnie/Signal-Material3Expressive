@@ -52,6 +52,7 @@ object AppearanceSettingsTestTags {
   const val SCROLLER = "scroller"
   const val ROW_LANGUAGE = "row-language"
   const val ROW_THEME = "row-theme"
+  const val ROW_DYNAMIC_COLOR = "row-dynamic-color"
   const val ROW_CHAT_COLOR_AND_WALLPAPER = "row-chat-color-and-wallpaper"
   const val ROW_APP_ICON = "row-app-icon"
   const val ROW_MESSAGE_FONT_SIZE = "row-message-font-size"
@@ -103,6 +104,18 @@ fun AppearanceSettingsScreen(
           onSelected = { onEvent(AppearanceSettingsEvent.ThemeSelected(AppearanceSettingsState.Theme.valueOf(it))) },
           modifier = Modifier.testTag(AppearanceSettingsTestTags.ROW_THEME)
         )
+      }
+
+      if (state.isDynamicColorsSupported) {
+        item {
+          Rows.ToggleRow(
+            checked = state.isDynamicColorsEnabled,
+            text = stringResource(R.string.AppearanceSettings__dynamic_color),
+            label = stringResource(R.string.AppearanceSettings__use_wallpaper_colors),
+            onCheckChanged = { onEvent(AppearanceSettingsEvent.DynamicColorsToggled(it)) },
+            modifier = Modifier.testTag(AppearanceSettingsTestTags.ROW_DYNAMIC_COLOR)
+          )
+        }
       }
 
       item {

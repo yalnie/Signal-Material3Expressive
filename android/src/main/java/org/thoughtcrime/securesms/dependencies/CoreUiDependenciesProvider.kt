@@ -21,4 +21,8 @@ object CoreUiDependenciesProvider : CoreUiDependencies.Provider {
   override fun provideIsScreenSecurityEnabled(): Boolean {
     return SignalStore.settings.isScreenSecurityEnabled
   }
+
+  override fun provideIsDynamicColorsEnabled(): Boolean {
+    return SignalStore.settings.isDynamicColorsEnabled
+  }
 }

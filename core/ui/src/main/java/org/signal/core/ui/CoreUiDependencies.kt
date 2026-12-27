@@ -43,9 +43,13 @@ object CoreUiDependencies {
   val isScreenSecurityEnabled: Boolean
     get() = _provider.provideIsScreenSecurityEnabled()
 
+  val isDynamicColorsEnabled: Boolean
+    get() = if (this::_provider.isInitialized) _provider.provideIsDynamicColorsEnabled() else false
+
   interface Provider {
     fun providePackageId(): String
     fun provideIsIncognitoKeyboardEnabled(): Boolean
     fun provideIsScreenSecurityEnabled(): Boolean
+    fun provideIsDynamicColorsEnabled(): Boolean
   }
 }

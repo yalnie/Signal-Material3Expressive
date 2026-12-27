@@ -16,6 +16,8 @@ data class AppearanceSettingsState(
   val theme: Theme = Theme.SYSTEM,
   val messageFontSize: Int = 16,
   val isCompactNavigationBar: Boolean = false,
+  val isDynamicColorsSupported: Boolean = false,
+  val isDynamicColorsEnabled: Boolean = true,
   val isSystemThemeAvailable: Boolean = true,
   val isAppIconSupported: Boolean = true,
   val dialog: Dialog = Dialog.None

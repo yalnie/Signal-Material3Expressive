@@ -6,6 +6,7 @@
 package org.thoughtcrime.securesms.components.settings.app.appearance
 
 import android.os.Build
+import com.google.android.material.color.DynamicColors
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
 import kotlinx.coroutines.flow.Flow
@@ -58,6 +59,14 @@ object AppearanceSettingsRepository {
 
   fun setCompactNavigationBar(isCompact: Boolean) {
     SignalStore.settings.useCompactNavigationBar = isCompact
+  }
+
+  fun isDynamicColorsSupported(): Boolean = DynamicColors.isDynamicColorAvailable()
+
+  fun isDynamicColorsEnabled(): Boolean = SignalStore.settings.isDynamicColorsEnabled
+
+  fun setDynamicColorsEnabled(enabled: Boolean) {
+    SignalStore.settings.isDynamicColorsEnabled = enabled
   }
 
   fun isSystemThemeAvailable(): Boolean = DynamicTheme.systemThemeAvailable()
