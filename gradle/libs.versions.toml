@@ -208,7 +208,6 @@ firebase-messaging = "com.google.firebase:firebase-messaging:26.0.3"
 libsignal-client = { module = "org.signal:libsignal-client", version.ref = "libsignal-client" }
 libsignal-android = { module = "org.signal:libsignal-android", version.ref = "libsignal-client" }
 protobuf-gradle-plugin = { module = "com.google.protobuf:protobuf-gradle-plugin", version.ref = "protobuf-gradle-plugin" }
-signal-aesgcmprovider = "org.signal:aesgcmprovider:0.0.4"
 signal-ringrtc = "org.signal:ringrtc-android:2.79.0"
 
 # Third Party

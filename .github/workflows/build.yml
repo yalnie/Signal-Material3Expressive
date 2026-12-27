@@ -41,14 +41,14 @@ jobs:
           KEYSTORE_PATH: "signal-release-key.jks"
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEYSTORE_ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
-        run: ./gradlew :android:assembleGithubProdRelease --no-daemon
+        run: ./gradlew :android:assembleRelease --no-daemon
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v7
         with:
           name: android-apk
           path: |
-            android/build/outputs/apk/githubProd/release/*.apk
+            android/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
   desktop:

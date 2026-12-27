@@ -24,16 +24,23 @@ sealed interface SignalRecord<E> {
       return "Proto classes are different!"
     }
 
-    val myFields = this.proto!!::class.memberProperties
-    val otherFields = other.proto!!::class.memberProperties
+    val myFieldsByName: Map<String, Any?>
+    val otherFieldsByName: Map<String, Any?>
 
-    val myFieldsByName = myFields
-      .filter { it.isFinal && it.visibility == KVisibility.PUBLIC }
-      .associate { it.name to it.getter.call(this.proto!!) }
+    try {
+      val myFields = this.proto!!::class.memberProperties
+      val otherFields = other.proto!!::class.memberProperties
 
-    val otherFieldsByName = otherFields
-      .filter { it.isFinal && it.visibility == KVisibility.PUBLIC }
-      .associate { it.name to it.getter.call(other.proto!!) }
+      myFieldsByName = myFields
+        .filter { it.isFinal && it.visibility == KVisibility.PUBLIC }
+        .associate { it.name to it.getter.call(this.proto!!) }
+
+      otherFieldsByName = otherFields
+        .filter { it.isFinal && it.visibility == KVisibility.PUBLIC }
+        .associate { it.name to it.getter.call(other.proto!!) }
+    } catch (e: Throwable) {
+      return "Unable to inspect proto fields: ${e.javaClass.simpleName}"
+    }
 
     val mismatching = mutableListOf<String>()
 

@@ -1,8 +1,9 @@
 # Signal — Material 3 Expressive (Kotlin Multiplatform)
 
-A fork of Signal that combines the full Signal Android implementation with a **Kotlin
-Multiplatform (KMP) + Compose Multiplatform** shared client themed with **Material 3
-Expressive** and extended with features ported from **Signal Desktop**.
+A **Kotlin Multiplatform (KMP) + Compose Multiplatform** Signal client themed with **Material 3
+Expressive** and extended with features ported from **Signal Desktop**. All platforms (Android,
+Desktop and iOS) share the same UI in `:common`; the Android app is a thin Compose shell like
+nwc-app.
 
 The repository follows the same multi-platform folder layout as
 [`nwc-app`](../reference/nwc-app) and [`Bifrost`](../reference/Bifrost) and is built exclusively
@@ -12,7 +13,7 @@ through **GitHub Actions** (`.github/workflows/build.yml`).
 
 ```
 .
-├── android/          Signal Android application (consumes :common, hosts ExpressiveHubActivity)
+├── android/          Thin Android app hosting :common (res/ contains only mipmap launcher icons)
 ├── common/           Kotlin Multiplatform shared module (Android, JVM/Desktop, iOS)
 │   └── src/
 │       ├── commonMain/   Compose Multiplatform UI, Material 3 Expressive theme, ported features
@@ -22,7 +23,7 @@ through **GitHub Actions** (`.github/workflows/build.yml`).
 │       └── commonTest/   Reducer / chat folder / account key tests
 ├── desktop/          Compose Desktop (JVM) application packaged with Conveyor
 ├── iosApp/           Xcode project embedding the :common "SignalShared" framework
-├── core/ lib/ feature/   Signal Android library modules
+├── core/ lib/ feature/   Legacy Signal Android modules (kept in the repo, excluded from the build)
 ├── gradle/libs.versions.toml   Single dependency catalog (latest versions)
 ├── conveyor.conf     Desktop packaging configuration
 └── .github/workflows/build.yml Unified CI for Android, Desktop, iOS and GitHub Releases
@@ -37,8 +38,8 @@ Following [m3.material.io/blog/building-with-m3-expressive](https://m3.material.
 * `SignalExpressiveTheme` uses `MaterialExpressiveTheme` with `MotionScheme.expressive()`,
   the extended `Shapes` scale (`largeIncreased`, `extraLargeIncreased`, `extraExtraLarge`) and
   the emphasized typography styles (`headlineSmallEmphasized`, `titleLargeEmphasized`, ...).
-* Signal Android's own `SignalTheme` (`core/ui`) now uses `MaterialExpressiveTheme` as well, so
-  the real Android app picks up expressive motion and shapes.
+* Android, Desktop and iOS all render the shared `SignalExpressiveTheme`; the legacy
+  `core/ui` `SignalTheme` (unused by the thin Android shell) was updated to the same theme.
 * The shared client showcases expressive components: `ButtonGroup`, `SplitButtonLayout`,
   `ToggleButton`, `LoadingIndicator`, contained loading indicators,
   `LinearWavyProgressIndicator` / `CircularWavyProgressIndicator`, `HorizontalFloatingToolbar`,
@@ -96,6 +97,17 @@ creator ported from Signal Desktop's `sticker-creator`:
 * On macOS/Linux the AWT tray notification is used, and on iOS `UNUserNotificationCenter`.
 * Settings -> Notifications -> **Send test notification** sends a toast on demand; the bell
   icon in the Chats toolbar simulates an incoming message so you can verify delivery.
+
+### Android shell (nwc-app layout)
+
+* `android/` is a minimal Compose Multiplatform launcher module — `MainActivity` simply calls
+  `SignalExpressiveApp()` from `:common`, and its manifest only declares the launcher activity.
+* `android/src/main/res` contains **only** `mipmap-*` launcher icons: legacy round
+  `ic_launcher.png`, adaptive layers (`ic_launcher_background/foreground/monochrome.png`) and
+  `mipmap-anydpi-v26/ic_launcher.xml`, generated from the shared `icons/` artwork.
+* The legacy Signal Android app code, resources, benchmark/test modules and library modules are
+  no longer part of the Gradle build (`settings.gradle.kts` only includes `:android`, `:common`
+  and `:desktop`); the old module folders remain on disk untouched.
 
 ### Billing and Google removal
 
@@ -168,7 +180,7 @@ removed from the Signal Android project to keep the fork lean:
 ./gradlew :desktop:packageDistributionForCurrentOS
 
 # Signal Android (github distribution, prod environment, release)
-./gradlew :android:assembleGithubProdRelease
+./gradlew :android:assembleRelease
 ```
 
 On Android the shared Material 3 Expressive client can be launched directly:
@@ -181,7 +193,7 @@ adb shell am start -a android.intent.action.VIEW -d "sgnl://expressive"
 
 `.github/workflows/build.yml` builds all three platforms on GitHub Actions:
 
-1. **android** — runs `:common:jvmTest`, assembles and signs `:android:assembleGithubProdRelease`.
+1. **android** — runs `:common:jvmTest`, assembles and signs `:android:assembleRelease`.
 2. **desktop** — builds `:desktop:build` and packages installers with Conveyor
    (`conveyor.conf`, icons for Windows/macOS/Linux).
 3. **ios** — builds the unsigned `Signal-ios.ipa` with `xcodebuild`.

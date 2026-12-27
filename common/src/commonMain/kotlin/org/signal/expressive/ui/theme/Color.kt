@@ -32,7 +32,7 @@ enum class AccentColor(
     Signal(
         storageKey = "signal",
         label = "Signal Blue",
-        primaryLight = Color(0xFF2C58C3),
+        primaryLight = Color(0xFF2C6BED),
         onPrimaryLight = Color(0xFFFFFFFF),
         primaryContainerLight = Color(0xFFDCE1FF),
         onPrimaryContainerLight = Color(0xFF00164E),
@@ -136,7 +136,7 @@ enum class AccentColor(
 }
 
 private val LightBase: ColorScheme = lightColorScheme(
-    primary = Color(0xFF2C58C3),
+    primary = Color(0xFF2C6BED),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFDCE1FF),
     onPrimaryContainer = Color(0xFF00164E),
@@ -201,7 +201,7 @@ private val DarkBase: ColorScheme = darkColorScheme(
     scrim = Color(0xFF000000),
     inverseSurface = Color(0xFFE4E1E9),
     inverseOnSurface = Color(0xFF303036),
-    inversePrimary = Color(0xFF2C58C3),
+    inversePrimary = Color(0xFF2C6BED),
     surfaceDim = Color(0xFF121318),
     surfaceBright = Color(0xFF38393F),
     surfaceContainerLowest = Color(0xFF0D0E13),
