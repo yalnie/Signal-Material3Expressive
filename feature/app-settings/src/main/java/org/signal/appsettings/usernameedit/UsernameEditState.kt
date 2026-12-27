@@ -11,7 +11,7 @@ data class UsernameEditState(
   /** The digits after the dot, as the field shows them. Either the user's own, or ones reserved for them. */
   val discriminator: String = "",
   /** Whether the field shows the discriminator at all, which it only does once there is one to show. */
-  val showDiscriminator: Boolean = false,
+  val showDiscriminator: Boolean = true,
   /** The username above the field: the one reserved for what's typed, or the user's current one. Null prompts them to choose one. */
   val username: String? = null,
   /** True while a username is being reserved for what's typed. */

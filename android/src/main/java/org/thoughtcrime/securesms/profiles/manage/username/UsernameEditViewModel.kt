@@ -364,7 +364,7 @@ class UsernameEditViewModel(
     return state.copy(
       nickname = input.nickname,
       discriminator = input.discriminator,
-      showDiscriminator = usernameState.getDiscriminator() != null || UsernameEditRepository.getUsername() != null,
+      showDiscriminator = true,
       username = usernameState.usernameOrNull() ?: state.username.takeIf { usernameState is UsernameState.Loading },
       reserving = usernameState.isInProgress
     )

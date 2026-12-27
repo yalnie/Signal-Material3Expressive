@@ -8,6 +8,7 @@ package org.signal.registration.screens.addusername
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -372,6 +373,18 @@ private fun DiscriminatorField(
         }
       }
     ),
+    decorationBox = { innerTextField ->
+      Box {
+        if (state.discriminator.isEmpty()) {
+          Text(
+            text = stringResource(R.string.AddUsernameScreen__discriminator_placeholder),
+            style = textStyle,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+          )
+        }
+        innerTextField()
+      }
+    },
     modifier = Modifier
       .width(width)
       .onFocusChanged { focusState ->

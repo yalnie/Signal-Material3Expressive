@@ -19,7 +19,7 @@ data class AddUsernameState(
   /** True when [discriminator] was typed by the user, meaning we reserve that exact discriminator rather than letting the service pick one. */
   val isDiscriminatorUserSet: Boolean = false,
   /** Whether the discriminator field is shown. It stays hidden until the service has assigned a discriminator to display. */
-  val showDiscriminator: Boolean = false,
+  val showDiscriminator: Boolean = true,
   /** Set when the entered username fails validation, describing why. */
   val validationError: ValidationError? = null,
   /** The reserved username (nickname + discriminator) for the entered nickname, once one has been reserved. */
