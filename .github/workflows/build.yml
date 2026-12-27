@@ -11,6 +11,10 @@ jobs:
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
@@ -40,52 +44,19 @@ jobs:
           KEYSTORE_ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
         run: ./gradlew :android:assembleGithubProdRelease --no-daemon
 
-      - name: Upload Android APK
-        uses: actions/upload-artifact@v7
-        with:
-          name: android-apk
-          path: |
-            android/build/outputs/apk/githubProd/release/*.apk
-          if-no-files-found: error
-
-  release:
-    needs: android
-    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.android.result == 'success' }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Download Android artifacts
-        uses: actions/download-artifact@v8
-        with:
-          name: android-apk
-          path: dist
-
-      - name: Collect Release Files
-        run: |
-          mkdir -p release_files pages
-          find dist -type f -name "*.apk" -exec cp {} release_files/ \;
-          ls -la release_files
-
-      - name: Delete Old GitHub Release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release delete release --yes --cleanup-tag || true
-
       - name: Publish Fresh Clean Release
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: release
-          name: "Latest release"
-          draft: false
-          prerelease: false
-          files: release_files/*
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls -la android/build/outputs/apk/githubProd/release
+          gh release delete release --yes --cleanup-tag || true
+          gh release create release android/build/outputs/apk/githubProd/release/*.apk \
+            --title "Latest release" \
+            --notes "$(git log -1 --pretty=%s)"
 
       - name: Generate update.json for Pages
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         run: |
           python3 - <<'PYEOF'
           import glob, json, os, subprocess
@@ -93,7 +64,8 @@ jobs:
           commit_msg = subprocess.check_output(
               ["git", "log", "-1", "--pretty=%s"], text=True
           ).strip()
-          apks = sorted(glob.glob("release_files/*.apk"))
+          apks = sorted(glob.glob("android/build/outputs/apk/githubProd/release/*.apk"))
+          apk_basename = os.path.basename(apks[0]) if apks else ""
           preferred = next((p for p in apks if "universal" in os.path.basename(p)), apks[0] if apks else None)
           platforms = {}
           if preferred:
@@ -105,18 +77,21 @@ jobs:
               "changelog": {"en": commit_msg},
               "platforms": platforms,
           }
+          os.makedirs("pages", exist_ok=True)
           with open("pages/update.json", "w", encoding="utf-8") as f:
               json.dump(data, f, indent=4, ensure_ascii=False)
               f.write("\n")
           PYEOF
 
       - name: Upload Pages artifact
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         uses: actions/upload-pages-artifact@v5
         with:
           path: pages
 
   deploy-pages:
-    needs: release
+    needs: android
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.android.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       pages: write
