@@ -5,6 +5,7 @@
 
 package org.thoughtcrime.securesms.main
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -40,6 +41,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
@@ -66,7 +68,8 @@ fun MainNavigationBar(
   onDestinationSelected: (MainListRoute) -> Unit
 ) {
   val navigationType = NavigationType.rememberNavigationType()
-  val isHorizontal = navigationType == NavigationType.BAR_HORIZONTAL
+  val configuration = LocalConfiguration.current
+  val isHorizontal = navigationType == NavigationType.BAR_HORIZONTAL || configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
   ShortNavigationBar(
     containerColor = SignalTheme.colors.colorSurface2,
