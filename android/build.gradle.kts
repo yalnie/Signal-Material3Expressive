@@ -27,7 +27,9 @@ val staticIps = Properties().apply { file("static-ips.properties").reader().use 
 staticIps.stringPropertyNames().forEach { rootProject.extra[it] = staticIps.getProperty(it) }
 
 configurations.configureEach {
-  exclude(group = "com.google.protobuf", module = "protobuf-javalite")
+  resolutionStrategy.dependencySubstitution {
+    substitute(module("com.google.crypto.tink:tink")).using(module("com.google.crypto.tink:tink-android:1.23.0"))
+  }
 }
 
 val canonicalVersionCode = 1800
