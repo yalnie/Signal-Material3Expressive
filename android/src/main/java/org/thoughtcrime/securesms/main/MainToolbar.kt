@@ -375,7 +375,10 @@ private fun ArchiveToolbar(
       }
     },
     title = {
-      Text(text = stringResource(R.string.AndroidManifest_archived_conversations))
+      Text(
+        text = stringResource(R.string.AndroidManifest_archived_conversations),
+        style = MaterialTheme.typography.titleLargeEmphasized
+      )
     }
   )
 }
@@ -440,7 +443,8 @@ private fun PrimaryToolbar(
     },
     title = {
       Text(
-        text = stringResource(R.string.app_name)
+        text = stringResource(R.string.app_name),
+        style = MaterialTheme.typography.titleLargeEmphasized
       )
     },
     actions = {
