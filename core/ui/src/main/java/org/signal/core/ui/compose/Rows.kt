@@ -401,7 +401,6 @@ object Rows {
             colors = SwitchDefaults.colors(
               checkedTrackColor = MaterialTheme.colorScheme.primary,
               uncheckedBorderColor = MaterialTheme.colorScheme.outline,
-              uncheckedIconColor = MaterialTheme.colorScheme.outline,
               uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
             )
           )
