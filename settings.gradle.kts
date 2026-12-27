@@ -50,23 +50,13 @@ dependencyResolutionManagement {
       // repo, which is rate limited on shared CI runners).
       url = uri(rootDir.resolve("third_party/maven"))
       content {
-        includeGroup("org.signal")
         includeModule("org.signal", "aesgcmprovider")
       }
     }
     maven {
       url = uri("https://raw.githubusercontent.com/signalapp/maven/master/sqlcipher/release/")
       content {
-        includeGroup("org.signal")
         includeModule("org.signal", "sqlcipher-android")
-      }
-    }
-    maven {
-      // Fallback for aesgcmprovider; other org.signal artifacts live on build-artifacts below.
-      url = uri("https://raw.githubusercontent.com/signalapp/maven/master/aesgcmprovider/release/")
-      content {
-        includeGroup("org.signal")
-        includeModule("org.signal", "aesgcmprovider")
       }
     }
     maven {
