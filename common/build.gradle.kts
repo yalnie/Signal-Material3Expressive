@@ -16,7 +16,11 @@ val jvmTargetVersion = JvmTarget.fromTarget(javaVersionEnum.toString())
 kotlin {
     androidLibrary {
         namespace = "org.signal.expressive"
-        compileSdk = compileSdkVersion
+        compileSdk {
+            version = release(compileSdkVersion) {
+                minorApiLevel = 1
+            }
+        }
         minSdk = minSdkVersion
         experimentalProperties["android.experimental.kmp.enableAndroidResources"] = true
 
