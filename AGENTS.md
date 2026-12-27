@@ -18,7 +18,7 @@
 - Use the Material 3 `SwitchWithThumbIconSample` pattern for app toggles, showing a check when on and a cross when off.
 - Default colors: official Material Design 3 Expressive purple-ish baseline scheme.
 - Add a Dynamic Colors / Monet toggle: visible and on by default on supported devices; completely hidden when the device does not support dynamic colors; toggling must update the UI live without restarting the app or activity.
-- Keep the Calls and Stories tabs visible in navigation. Medium screens use `ShortNavigationBarWithHorizontalItemsSample` (centered horizontal items) and large screens keep `NavigationRail`; selected destination icons must be filled.
+- Keep the Chats, Calls, and Stories tabs visible in bottom navigation. Small screens use `ShortNavigationBarSample` in portrait and `ShortNavigationBarWithHorizontalItemsSample` in landscape; medium screens use the horizontal sample; large screens keep `NavigationRail`; selected destination icons must be filled.
 - Donation frequency and similar toggles use `SegmentedButtonSingleSelectSample` (`SingleChoiceSegmentedButtonRow` + `SegmentedButton`).
 - Loading indicators use `LoadingIndicatorSample`/`ContainedLoadingIndicatorSample`; pull-to-refresh uses `PullToRefreshWithLoadingIndicatorSample`; the message-search loading indicator uses `ContainedLoadingIndicator`.
 - "Auto" chat color follows the active Material theme primary (dynamic primary when Dynamic Colors is enabled and supported, otherwise baseline M3E purple `#6750A4` light / `#D0BCFF` dark), including chat, calls, and similar UI.
@@ -26,13 +26,12 @@
 - Every custom Compose host/view must be wrapped in `SignalTheme`; do not leave default Material purple in recipient search, member labels, call controls, or other Compose surfaces when Dynamic Colors is on.
 - Off switches must show the cross thumb icon by default (visible icon color, not the thumb color).
 - The New Message search field must be a normal text field that allows the soft keyboard to open; `SearchBar` disables platform text input, so do not wrap it in `SearchBar` when using a raw `TextField`.
-- Keep Calls and Stories visible in the bottom navigation; use the standard `NavigationBar` on small screens, the horizontal `ShortNavigationBar` on medium screens, and `NavigationRail` on large screens.
 - The username discriminator field must be wide enough to tap and edit its digits.
 - Automatic chat bubble color uses Dynamic Colors when enabled and supported; with Dynamic Colors off it uses default M3 purple, using readable dark containers in dark mode.
-- Changing Dynamic Colors must refresh colors like a light/dark theme change (recreate the settings activity after posting the configuration change event).
+- Changing Dynamic Colors must refresh colors like a light/dark theme change across all open activities, not only settings.
 - Message delivery status icons use the original Signal check-circle and double check-circle artwork, not Material Symbols done/done_all.
-- Add a Push service row/menu at the bottom of the notifications settings screen with three choices: Firebase Cloud Messaging (default if usable), UnifiedPush (register with a distributor; if none is installed, open the distributor download page), and Signal Background Connection (enable staying connected in background and request battery optimization exemption).
+- Add a Push service row/menu at the bottom of the notifications settings screen with three choices: Firebase Cloud Messaging (default if usable), UnifiedPush (MollySocket-backed, register with a distributor; show an install alert if no distributor is installed), and Signal Background Connection (enable staying connected in background and request battery optimization exemption). Use an install alert for unavailable FCM instead of an unavailable label. Keep original Signal FCM support working when Google Play Services is installed. Do not keep Signal background connection running while UnifiedPush is active.
 - GIF loading states use `ContainedLoadingIndicator`.
-- Show the username discriminator (`00` placeholder) from first launch in both username screens; Stories tab is only shown while Stories is enabled.
-- Bottom navigation uses `ShortNavigationBarSample` on small screens and `ShortNavigationBarWithHorizontalItemsSample` on medium screens, with `NavigationRail` on large screens.
+- Show the username discriminator (`00` placeholder) from first launch in both username screens. Keep Chats, Calls, and Stories visible in the bottom navigation.
+- Bottom navigation uses `ShortNavigationBarSample` on small portrait screens, `ShortNavigationBarWithHorizontalItemsSample` on small landscape and medium screens, with `NavigationRail` on large screens.
 - Commit changes in small, focused commits; no code comments; do not touch app functionality or encryption.
