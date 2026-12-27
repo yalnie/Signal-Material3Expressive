@@ -23,7 +23,7 @@ tasks.withType<KotlinCompile>().configureEach {
   kotlin {
     compilerOptions {
       jvmTarget = JvmTarget.fromTarget(libs.versions.kotlinJvmTarget.get())
-      freeCompilerArgs = listOf("-Xjvm-default=all")
+      freeCompilerArgs = listOf("-jvm-default=no-compatibility")
       suppressWarnings = true
     }
   }

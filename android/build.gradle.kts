@@ -526,7 +526,7 @@ androidComponents {
 kotlin {
   compilerOptions {
     jvmTarget = JvmTarget.fromTarget(libs.versions.kotlinJvmTarget.get())
-    freeCompilerArgs.addAll("-Xjvm-default=all")
+    freeCompilerArgs.addAll("-jvm-default=no-compatibility")
     suppressWarnings = true
   }
 }
