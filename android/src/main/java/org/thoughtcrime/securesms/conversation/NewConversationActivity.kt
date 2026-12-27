@@ -22,6 +22,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -304,15 +305,18 @@ private fun NewConversationScreenUi(
         }
       },
       trailingIcon = {
-        RecipientSearchBarTrailingIcon(
-          query = textFieldState.text.toString(),
-          keyboardType = keyboardType,
-          enabledKeyboardTypes = enabledKeyboardTypes,
-          onKeyboardTypeChange = { keyboardType = it },
-          onClearQuery = {
-            textFieldState.setTextAndPlaceCursorAtEnd("")
-          }
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          RecipientSearchBarTrailingIcon(
+            query = textFieldState.text.toString(),
+            keyboardType = keyboardType,
+            enabledKeyboardTypes = enabledKeyboardTypes,
+            onKeyboardTypeChange = { keyboardType = it },
+            onClearQuery = {
+              textFieldState.setTextAndPlaceCursorAtEnd("")
+            }
+          )
+          TopAppBarActions(callbacks)
+        }
       },
       keyboardOptions = KeyboardOptions(
         keyboardType = keyboardType.wrappedType,
