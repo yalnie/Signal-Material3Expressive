@@ -10,6 +10,10 @@ import android.util.AttributeSet
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -17,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.AbstractComposeView
 import androidx.compose.ui.platform.LocalContext
@@ -58,6 +63,9 @@ class ContactSearchView : AbstractComposeView {
   private var currentLongClickCallbacks: ContactSearchAdapter.LongClickCallbacks? = null
   private var currentStoryContextMenuCallbacks: ContactSearchAdapter.StoryContextMenuCallbacks? = null
   private var currentCallButtonClickCallbacks: ContactSearchAdapter.CallButtonClickCallbacks? = null
+  private var refreshEnabled by mutableStateOf(false)
+  private var isRefreshing by mutableStateOf(false)
+  private var refreshListener by mutableStateOf<OnRefreshListener?>(null)
 
   init {
     setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
@@ -122,10 +130,25 @@ class ContactSearchView : AbstractComposeView {
     this.viewModel = viewModel // triggers recomposition
   }
 
+  fun setRefreshEnabled(enabled: Boolean) {
+    refreshEnabled = enabled
+  }
+
+  fun setRefreshing(refreshing: Boolean) {
+    isRefreshing = refreshing
+  }
+
+  fun isRefreshing(): Boolean = isRefreshing
+
+  fun setOnRefreshListener(listener: OnRefreshListener?) {
+    refreshListener = listener
+  }
+
   override fun canScrollVertically(direction: Int): Boolean {
     return lazyListState?.canScrollVertically(direction) ?: super.canScrollVertically(direction)
   }
 
+  @OptIn(ExperimentalMaterial3ExpressiveApi::class)
   @Composable
   override fun Content() {
     val vm = viewModel ?: return
@@ -144,22 +167,48 @@ class ContactSearchView : AbstractComposeView {
         }
     }
 
-    CompositionLocalProvider(LocalFragmentManager provides currentFragmentManager) {
-      ContactSearch(
-        viewModel = vm,
-        mapStateToConfiguration = mapStateToConfiguration,
-        displayOptions = displayOptions,
-        lazyListState = lazyListState ?: rememberLazyListState(),
-        callbacks = currentCallbacks,
-        onListCommitted = { currentCallbacks.onAdapterListCommitted(it) },
-        additionalEntries = currentAdditionalEntries,
-        clickCallbacks = currentClickCallbacks ?: rememberDefaultContactSearchItemClickCallbacks(vm, currentCallbacks),
-        longClickCallbacks = currentLongClickCallbacks ?: rememberDefaultContactSearchItemLongClickCallbacks(),
-        storyContextMenuCallbacks = currentStoryContextMenuCallbacks ?: rememberDefaultContactSearchItemStoryContextMenuCallbacks(vm),
-        callButtonClickCallbacks = currentCallButtonClickCallbacks ?: rememberDefaultContactSearchItemCallButtonClickCallbacks(),
-        modifier = Modifier.fillMaxSize()
-      )
+    val pullToRefreshState = rememberPullToRefreshState()
+
+    PullToRefreshBox(
+      isRefreshing = isRefreshing,
+      onRefresh = {
+        if (!isRefreshing && refreshListener != null) {
+          isRefreshing = true
+          refreshListener?.onRefresh()
+        }
+      },
+      enabled = refreshEnabled,
+      state = pullToRefreshState,
+      modifier = Modifier.fillMaxSize(),
+      indicator = {
+        PullToRefreshDefaults.LoadingIndicator(
+          state = pullToRefreshState,
+          isRefreshing = isRefreshing,
+          modifier = Modifier.align(Alignment.TopCenter)
+        )
+      }
+    ) {
+      CompositionLocalProvider(LocalFragmentManager provides currentFragmentManager) {
+        ContactSearch(
+          viewModel = vm,
+          mapStateToConfiguration = mapStateToConfiguration,
+          displayOptions = displayOptions,
+          lazyListState = lazyListState ?: rememberLazyListState(),
+          callbacks = currentCallbacks,
+          onListCommitted = { currentCallbacks.onAdapterListCommitted(it) },
+          additionalEntries = currentAdditionalEntries,
+          clickCallbacks = currentClickCallbacks ?: rememberDefaultContactSearchItemClickCallbacks(vm, currentCallbacks),
+          longClickCallbacks = currentLongClickCallbacks ?: rememberDefaultContactSearchItemLongClickCallbacks(),
+          storyContextMenuCallbacks = currentStoryContextMenuCallbacks ?: rememberDefaultContactSearchItemStoryContextMenuCallbacks(vm),
+          callButtonClickCallbacks = currentCallButtonClickCallbacks ?: rememberDefaultContactSearchItemCallButtonClickCallbacks(),
+          modifier = Modifier.fillMaxSize()
+        )
+      }
     }
+  }
+
+  fun interface OnRefreshListener {
+    fun onRefresh()
   }
 }
 

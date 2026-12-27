@@ -27,7 +27,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -38,7 +37,6 @@ import androidx.constraintlayout.widget.ConstraintSet;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import androidx.transition.AutoTransition;
 import androidx.transition.TransitionManager;
 
@@ -115,9 +113,7 @@ public final class ContactSelectionListFragment extends LoggingFragment {
   private ContactSelectionArguments fragmentArgs;
 
   private ConstraintLayout                constraintLayout;
-  private TextView                        emptyText;
   private OnContactSelectedListener       onContactSelectedListener;
-  private SwipeRefreshLayout              swipeRefresh;
   private String                          cursorFilter;
   private ContactSearchView               contactSearchView;
   private RecyclerView                    chipRecycler;
@@ -139,7 +135,7 @@ public final class ContactSelectionListFragment extends LoggingFragment {
   private           boolean                 resetPositionOnCommit = false;
 
   private           ListClickListener                    listClickListener = new ListClickListener();
-  @Nullable private SwipeRefreshLayout.OnRefreshListener onRefreshListener;
+  @Nullable private ContactSearchView.OnRefreshListener onRefreshListener;
 
   @Override
   public void onAttach(@NonNull Context context) {
@@ -233,11 +229,9 @@ public final class ContactSelectionListFragment extends LoggingFragment {
   public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
     View view = inflater.inflate(R.layout.contact_selection_list_fragment, container, false);
 
-    emptyText         = view.findViewById(android.R.id.empty);
     contactSearchView = view.findViewById(R.id.recycler_view);
-    swipeRefresh      = view.findViewById(R.id.swipe_refresh);
-    chipRecycler     = view.findViewById(R.id.chipRecycler);
-    constraintLayout = view.findViewById(R.id.container);
+    chipRecycler      = view.findViewById(R.id.chipRecycler);
+    constraintLayout  = view.findViewById(R.id.container);
 
     contactChipViewModel = new ViewModelProvider(this).get(ContactChipViewModel.class);
     contactChipAdapter   = new MappingAdapter();
@@ -253,8 +247,7 @@ public final class ContactSelectionListFragment extends LoggingFragment {
 
     fragmentArgs = ContactSelectionArguments.fromBundle(safeArguments(), requireActivity().getIntent());
 
-    swipeRefresh.setNestedScrollingEnabled(fragmentArgs.isRefreshable());
-    swipeRefresh.setEnabled(fragmentArgs.isRefreshable());
+    contactSearchView.setRefreshEnabled(fragmentArgs.isRefreshable());
 
     selectionLimit = fragmentArgs.getSelectionLimits();
     isMulti        = selectionLimit != null;
@@ -445,7 +438,7 @@ public final class ContactSelectionListFragment extends LoggingFragment {
                  } else {
                    contactSearchViewModel.refresh();
                    if (onRefreshListener != null) {
-                     swipeRefresh.setRefreshing(true);
+                     setRefreshing(true);
                      onRefreshListener.onRefresh();
                    }
                  }
@@ -483,7 +476,7 @@ public final class ContactSelectionListFragment extends LoggingFragment {
 
   public void onDataRefreshed() {
     this.resetPositionOnCommit = true;
-    swipeRefresh.setRefreshing(false);
+    setRefreshing(false);
     contactSearchViewModel.refresh();
   }
 
@@ -492,11 +485,11 @@ public final class ContactSelectionListFragment extends LoggingFragment {
   }
 
   public void setRefreshing(boolean refreshing) {
-    swipeRefresh.setRefreshing(refreshing);
+    contactSearchView.setRefreshing(refreshing);
   }
 
   public boolean isRefreshing() {
-    return swipeRefresh.isRefreshing();
+    return contactSearchView.isRefreshing();
   }
 
   public void reset() {
@@ -511,9 +504,6 @@ public final class ContactSelectionListFragment extends LoggingFragment {
       contactSearchViewModel.requestScrollPosition(0);
     }
 
-    swipeRefresh.setVisibility(View.VISIBLE);
-
-    emptyText.setText(R.string.contact_selection_group_activity__no_contacts);
     boolean useFastScroller = count > 20;
     if (useFastScroller) {
       contactSearchViewModel.setFastScrollEnabled(true);
@@ -804,9 +794,9 @@ public final class ContactSelectionListFragment extends LoggingFragment {
     constraintSet.applyTo(constraintLayout);
   }
 
-  public void setOnRefreshListener(@Nullable SwipeRefreshLayout.OnRefreshListener onRefreshListener) {
+  public void setOnRefreshListener(@Nullable ContactSearchView.OnRefreshListener onRefreshListener) {
     this.onRefreshListener = onRefreshListener;
-    this.swipeRefresh.setOnRefreshListener(onRefreshListener);
+    this.contactSearchView.setOnRefreshListener(onRefreshListener);
   }
 
   private void smoothScrollChipsToEnd() {
