@@ -1,0 +1,47 @@
+name: Debug Compile
+
+on:
+  push:
+    branches: [ "debug/**" ]
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: temurin
+          cache: gradle
+      - name: Compile
+        run: |
+          chmod +x gradlew
+          ./gradlew :android:compileGithubProdReleaseKotlin --no-daemon --console=plain > build.log 2>&1 &
+          pid=$!
+          for i in $(seq 1 70); do
+            if ! kill -0 $pid 2>/dev/null; then
+              wait $pid
+              status=$?
+              tail -80 build.log
+              exit $status
+            fi
+            sleep 5
+          done
+          echo "STILL RUNNING AFTER 350s"
+          tail -40 build.log
+          for p in $(pgrep -f KotlinCompileDaemon); do
+            echo "== kotlin pid $p =="
+            ps -p $p -o pid,pcpu,pmem,rss,vsz,etime,args
+            jstat -gcutil $p 1000 3 || true
+            jcmd $p GC.heap_info || true
+            jstack $p > jstack.txt || true
+            awk 'BEGIN{RS=""; ORS="\n\n"} /RUNNABLE/ && (/org.jetbrains.kotlin/ || /kotlin/ || /compose/ || /ksp/) {print}' jstack.txt | head -400
+          done
+          for p in $(pgrep -f GradleDaemon); do
+            echo "== gradle pid $p =="
+            jstat -gcutil $p 1000 2 || true
+          done
+          kill $pid || true
+          exit 1
