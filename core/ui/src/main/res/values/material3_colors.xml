@@ -1,36 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Core colors for Material3 -->
+    <!-- Material 3 Expressive colors based on Signal blue -->
     <color name="signal_colorPrimary">@color/signal_light_colorPrimary</color>
-    <color name="signal_colorPrimaryContainer">@color/signal_light_colorPrimaryContainer</color>
-    <color name="signal_colorSecondary">@color/signal_light_colorSecondary</color>
-    <color name="signal_colorSecondaryContainer">@color/signal_light_colorSecondaryContainer</color>
-    <color name="signal_colorSurface">@color/signal_light_colorSurface</color>
-    <color name="signal_colorSurfaceVariant">@color/signal_light_colorSurfaceVariant</color>
-    <color name="signal_colorSurfaceVariantFill">@color/signal_light_colorSurfaceVariantFill</color>
-    <color name="signal_colorBackground">@color/signal_light_colorBackground</color>
-    <color name="signal_colorError">@color/signal_light_colorError</color>
-    <color name="signal_colorErrorContainer">@color/signal_light_colorErrorContainer</color>
     <color name="signal_colorOnPrimary">@color/signal_light_colorOnPrimary</color>
+    <color name="signal_colorPrimaryContainer">@color/signal_light_colorPrimaryContainer</color>
     <color name="signal_colorOnPrimaryContainer">@color/signal_light_colorOnPrimaryContainer</color>
+    <color name="signal_colorSecondary">@color/signal_light_colorSecondary</color>
     <color name="signal_colorOnSecondary">@color/signal_light_colorOnSecondary</color>
+    <color name="signal_colorSecondaryContainer">@color/signal_light_colorSecondaryContainer</color>
     <color name="signal_colorOnSecondaryContainer">@color/signal_light_colorOnSecondaryContainer</color>
+    <color name="signal_colorTertiary">@color/signal_light_colorTertiary</color>
+    <color name="signal_colorOnTertiary">@color/signal_light_colorOnTertiary</color>
+    <color name="signal_colorTertiaryContainer">@color/signal_light_colorTertiaryContainer</color>
+    <color name="signal_colorOnTertiaryContainer">@color/signal_light_colorOnTertiaryContainer</color>
+    <color name="signal_colorSurface">@color/signal_light_colorSurface</color>
     <color name="signal_colorOnSurface">@color/signal_light_colorOnSurface</color>
+    <color name="signal_colorSurfaceVariant">@color/signal_light_colorSurfaceVariant</color>
     <color name="signal_colorOnSurfaceVariant">@color/signal_light_colorOnSurfaceVariant</color>
-    <color name="signal_colorOnSurfaceVariant1">@color/signal_light_colorOnSurfaceVariant1</color>
+    <color name="signal_colorBackground">@color/signal_light_colorBackground</color>
     <color name="signal_colorOnBackground">@color/signal_light_colorOnBackground</color>
+    <color name="signal_colorError">@color/signal_light_colorError</color>
+    <color name="signal_colorOnError">@color/signal_light_colorOnError</color>
+    <color name="signal_colorErrorContainer">@color/signal_light_colorErrorContainer</color>
+    <color name="signal_colorOnErrorContainer">@color/signal_light_colorOnErrorContainer</color>
     <color name="signal_colorOutline">@color/signal_light_colorOutline</color>
-    <color name="signal_neutralSurface">@color/signal_light_neutralSurface</color>
-    <color name="signal_neutralFill">@color/signal_dark_neutralFill</color>
-    <color name="signal_colorOnCustom">@color/signal_light_colorOnCustom</color>
-    <color name="signal_colorOnCustomVariant">@color/signal_light_colorOnCustomVariant</color>
+    <color name="signal_colorOutlineVariant">@color/signal_light_colorOutlineVariant</color>
+    <color name="signal_colorInverseSurface">@color/signal_light_colorInverseSurface</color>
+    <color name="signal_colorInverseOnSurface">@color/signal_light_colorInverseOnSurface</color>
+    <color name="signal_colorInversePrimary">@color/signal_light_colorInversePrimary</color>
+    <color name="signal_colorScrim">@color/signal_light_colorScrim</color>
+    <color name="signal_colorSurfaceDim">@color/signal_light_colorSurfaceDim</color>
+    <color name="signal_colorSurfaceBright">@color/signal_light_colorSurfaceBright</color>
+    <color name="signal_colorSurfaceContainerLowest">@color/signal_light_colorSurfaceContainerLowest</color>
+    <color name="signal_colorSurfaceContainerLow">@color/signal_light_colorSurfaceContainerLow</color>
+    <color name="signal_colorSurfaceContainer">@color/signal_light_colorSurfaceContainer</color>
+    <color name="signal_colorSurfaceContainerHigh">@color/signal_light_colorSurfaceContainerHigh</color>
+    <color name="signal_colorSurfaceContainerHighest">@color/signal_light_colorSurfaceContainerHighest</color>
+    <color name="signal_colorPrimaryFixed">@color/signal_light_colorPrimaryFixed</color>
+    <color name="signal_colorPrimaryFixedDim">@color/signal_light_colorPrimaryFixedDim</color>
+    <color name="signal_colorOnPrimaryFixed">@color/signal_light_colorOnPrimaryFixed</color>
+    <color name="signal_colorOnPrimaryFixedVariant">@color/signal_light_colorOnPrimaryFixedVariant</color>
+    <color name="signal_colorSecondaryFixed">@color/signal_light_colorSecondaryFixed</color>
+    <color name="signal_colorSecondaryFixedDim">@color/signal_light_colorSecondaryFixedDim</color>
+    <color name="signal_colorOnSecondaryFixed">@color/signal_light_colorOnSecondaryFixed</color>
+    <color name="signal_colorOnSecondaryFixedVariant">@color/signal_light_colorOnSecondaryFixedVariant</color>
+    <color name="signal_colorTertiaryFixed">@color/signal_light_colorTertiaryFixed</color>
+    <color name="signal_colorTertiaryFixedDim">@color/signal_light_colorTertiaryFixedDim</color>
+    <color name="signal_colorOnTertiaryFixed">@color/signal_light_colorOnTertiaryFixed</color>
+    <color name="signal_colorOnTertiaryFixedVariant">@color/signal_light_colorOnTertiaryFixedVariant</color>
 
     <color name="signal_colorSurface1">@color/signal_light_colorSurface1</color>
     <color name="signal_colorSurface2">@color/signal_light_colorSurface2</color>
     <color name="signal_colorSurface3">@color/signal_light_colorSurface3</color>
     <color name="signal_colorSurface4">@color/signal_light_colorSurface4</color>
     <color name="signal_colorSurface5">@color/signal_light_colorSurface5</color>
-    
+
+    <color name="signal_colorSurfaceVariantFill">@color/signal_light_colorSurfaceVariantFill</color>
+    <color name="signal_colorOnSurfaceVariant1">@color/signal_light_colorOnSurfaceVariant1</color>
+    <color name="signal_neutralSurface">@color/signal_light_neutralSurface</color>
+    <color name="signal_neutralFill">@color/signal_light_neutralFill</color>
+    <color name="signal_colorOnCustom">@color/signal_light_colorOnCustom</color>
+    <color name="signal_colorOnCustomVariant">@color/signal_light_colorOnCustomVariant</color>
+
     <color name="signal_colorTransparent1">@color/signal_light_colorTransparent1</color>
     <color name="signal_colorTransparent2">@color/signal_light_colorTransparent2</color>
     <color name="signal_colorTransparent3">@color/signal_light_colorTransparent3</color>
@@ -52,17 +83,17 @@
     <color name="signal_colorErrorContainerInverse">@color/signal_dark_colorErrorContainer</color>
 
     <!-- Core color alpha variants -->
-    <color name="signal_colorSecondaryContainer_12">#1FDCE5F9</color>
-    <color name="signal_colorSurface_60">#99FBFCFF</color>
-    <color name="signal_colorSurfaceVariant_38">#61E7EBF3</color>
-    <color name="signal_colorSurfaceVariant_64">#A3E7EBF3</color>
-    <color name="signal_colorOnSurface_8">#141B1B1D</color>
-    <color name="signal_colorOnSurface_12">#1F1B1B1D</color>
-    <color name="signal_colorOnSurface_50">#801B1B1D</color>
-    <color name="signal_colorOnSurfaceVariant_60">#99545863</color>
-    <color name="signal_colorOnBackground_60">#991B1D1D</color>
-    <color name="signal_colorOutline_38">#61808389</color>
-    <color name="signal_colorBackground_0">#00FBFCFF</color>
+    <color name="signal_colorSecondaryContainer_12">#1FCCFBE9</color>
+    <color name="signal_colorSurface_60">#99FAF8FF</color>
+    <color name="signal_colorSurfaceVariant_38">#61DAE2FF</color>
+    <color name="signal_colorSurfaceVariant_64">#A3DAE2FF</color>
+    <color name="signal_colorOnSurface_8">#14233156</color>
+    <color name="signal_colorOnSurface_12">#1F233156</color>
+    <color name="signal_colorOnSurface_50">#80233156</color>
+    <color name="signal_colorOnSurfaceVariant_60">#99505E86</color>
+    <color name="signal_colorOnBackground_60">#99233156</color>
+    <color name="signal_colorOutline_38">#616C7AA3</color>
+    <color name="signal_colorBackground_0">#00FAF8FF</color>
 
     <!-- Core color alpha variants without alpha channel -->
     <color name="signal_colorSurfaceVariant_16_no_alpha">#D5D8DE</color>
