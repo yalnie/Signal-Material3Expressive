@@ -10,6 +10,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -171,36 +172,39 @@ private fun NewCallScreenUi(
 @Composable
 private fun TopAppBarActions(callbacks: NewCallUiCallbacks) {
   val menuController = remember { DropdownMenus.MenuController() }
-  IconButton(
-    onClick = { menuController.show() },
-    modifier = Modifier.padding(horizontal = 8.dp)
-  ) {
-    Icon(
-      imageVector = ImageVector.vectorResource(R.drawable.symbol_more_vertical),
-      contentDescription = stringResource(R.string.NewConversationActivity__accessibility_open_top_bar_menu)
-    )
-  }
 
-  DropdownMenus.Menu(
-    controller = menuController,
-    offsetX = 24.dp,
-    modifier = Modifier
-  ) {
-    DropdownMenus.Item(
-      text = { Text(text = stringResource(R.string.new_conversation_activity__refresh)) },
-      onClick = {
-        callbacks.onRefresh()
-        menuController.hide()
-      }
-    )
+  Box {
+    IconButton(
+      onClick = { menuController.show() },
+      modifier = Modifier.padding(horizontal = 8.dp)
+    ) {
+      Icon(
+        imageVector = ImageVector.vectorResource(R.drawable.symbol_more_vertical),
+        contentDescription = stringResource(R.string.NewConversationActivity__accessibility_open_top_bar_menu)
+      )
+    }
 
-    DropdownMenus.Item(
-      text = { Text(text = stringResource(R.string.text_secure_normal__invite_friends)) },
-      onClick = {
-        callbacks.onInviteToSignal()
-        menuController.hide()
-      }
-    )
+    DropdownMenus.Menu(
+      controller = menuController,
+      offsetX = 0.dp,
+      modifier = Modifier
+    ) {
+      DropdownMenus.Item(
+        text = { Text(text = stringResource(R.string.new_conversation_activity__refresh)) },
+        onClick = {
+          callbacks.onRefresh()
+          menuController.hide()
+        }
+      )
+
+      DropdownMenus.Item(
+        text = { Text(text = stringResource(R.string.text_secure_normal__invite_friends)) },
+        onClick = {
+          callbacks.onInviteToSignal()
+          menuController.hide()
+        }
+      )
+    }
   }
 }
 
