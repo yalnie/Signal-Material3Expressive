@@ -85,36 +85,39 @@ fun RecipientPicker(
   clipListToPadding: Boolean = ContactSelectionArguments.Defaults.RECYCLER_CHILD_CLIPPING,
   callbacks: RecipientPickerCallbacks,
   modifier: Modifier = Modifier,
+  showSearchBar: Boolean = true,
   belowSearchBar: @Composable () -> Unit = {}
 ) {
   Column(
     modifier = modifier
   ) {
-    val focusRequester = remember { FocusRequester() }
-    var shouldRequestFocus by rememberSaveable { mutableStateOf(focusAndShowKeyboard) }
+    if (showSearchBar) {
+      val focusRequester = remember { FocusRequester() }
+      var shouldRequestFocus by rememberSaveable { mutableStateOf(focusAndShowKeyboard) }
 
-    LaunchedEffect(Unit) {
-      if (shouldRequestFocus) {
-        focusRequester.requestFocus()
+      LaunchedEffect(Unit) {
+        if (shouldRequestFocus) {
+          focusRequester.requestFocus()
+        }
       }
-    }
 
-    val isImeVisible = WindowInsets.isImeVisible
-    LaunchedEffect(isImeVisible) {
-      shouldRequestFocus = isImeVisible
-    }
+      val isImeVisible = WindowInsets.isImeVisible
+      LaunchedEffect(isImeVisible) {
+        shouldRequestFocus = isImeVisible
+      }
 
-    RecipientSearchBar(
-      hint = searchBarHint,
-      query = searchQuery,
-      onQueryChange = { filter -> callbacks.listActions.onSearchQueryChanged(query = filter) },
-      onSearch = {},
-      enabledKeyboardTypes = enabledKeyboardTypes,
-      modifier = Modifier
-        .focusRequester(focusRequester)
-        .fillMaxWidth()
-        .padding(horizontal = 16.dp)
-    )
+      RecipientSearchBar(
+        hint = searchBarHint,
+        query = searchQuery,
+        onQueryChange = { filter -> callbacks.listActions.onSearchQueryChanged(query = filter) },
+        onSearch = {},
+        enabledKeyboardTypes = enabledKeyboardTypes,
+        modifier = Modifier
+          .focusRequester(focusRequester)
+          .fillMaxWidth()
+          .padding(horizontal = 16.dp)
+      )
+    }
 
     belowSearchBar()
 

@@ -89,25 +89,43 @@ fun RecipientSearchBar(
           onSearch = { onSearch(query) }
         ),
         trailingIcon = {
-          val modifier = Modifier.padding(end = 4.dp)
-          if (query.isNotEmpty()) {
-            ClearQueryButton(
-              onClearQuery = { onQueryChange("") },
-              modifier = modifier
-            )
-          } else if (enabledKeyboardTypes.size > 1) {
-            KeyboardToggleButton(
-              keyboardType = keyboardType,
-              enabledKeyboardTypes = enabledKeyboardTypes,
-              onKeyboardTypeChange = { keyboardType = it },
-              modifier = modifier
-            )
-          }
+          RecipientSearchBarTrailingIcon(
+            query = query,
+            keyboardType = keyboardType,
+            enabledKeyboardTypes = enabledKeyboardTypes,
+            onKeyboardTypeChange = { keyboardType = it },
+            onClearQuery = { onQueryChange("") }
+          )
         }
       )
     },
     modifier = modifier
   )
+}
+
+@Composable
+internal fun RecipientSearchBarTrailingIcon(
+  query: String,
+  keyboardType: KeyboardType,
+  enabledKeyboardTypes: List<KeyboardType>,
+  onKeyboardTypeChange: (KeyboardType) -> Unit,
+  onClearQuery: () -> Unit,
+  modifier: Modifier = Modifier
+) {
+  val trailingModifier = modifier.padding(end = 4.dp)
+  if (query.isNotEmpty()) {
+    ClearQueryButton(
+      onClearQuery = onClearQuery,
+      modifier = trailingModifier
+    )
+  } else if (enabledKeyboardTypes.size > 1) {
+    KeyboardToggleButton(
+      keyboardType = keyboardType,
+      enabledKeyboardTypes = enabledKeyboardTypes,
+      onKeyboardTypeChange = onKeyboardTypeChange,
+      modifier = trailingModifier
+    )
+  }
 }
 
 @Composable
