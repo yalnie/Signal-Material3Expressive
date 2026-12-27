@@ -21,7 +21,7 @@ import org.signal.appsettings.routes.AppSettingsNavigationEvent
 import org.signal.core.ui.compose.CollectActions
 import org.signal.core.util.PlayServicesUtil
 import org.signal.core.util.PlayStoreUtil
-import org.thoughtcrime.securesms.util.AppUtil
+import org.signal.core.util.AppUtil
 import org.thoughtcrime.securesms.util.CommunicationActions
 import org.thoughtcrime.securesms.util.SplashScreenUtil
 
