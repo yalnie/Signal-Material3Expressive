@@ -30,16 +30,13 @@ jobs:
             sleep 5
           done
           echo "STILL RUNNING AFTER 450s"
-          tail -120 build.log
-          echo "== java processes =="
-          ps -ef | grep java | grep -v grep || true
+          tail -60 build.log
+          ps -eo pid,pcpu,pmem,args | grep KotlinCompileDaemon | grep -v grep | head -2
           for p in $(pgrep -f KotlinCompileDaemon); do
             echo "== jstack $p =="
-            jstack $p | head -300 || true
-          done
-          for p in $(pgrep -f GradleDaemon); do
-            echo "== gradle jstack $p =="
-            jstack $p | head -300 || true
+            jstack $p > jstack.txt || true
+            grep -c "org.jetbrains.kotlin" jstack.txt || true
+            awk 'BEGIN{RS=""; ORS="\n\n"} /RUNNABLE/ && (/org.jetbrains.kotlin/ || /kotlin/ || /compose/ || /ksp/) {print}' jstack.txt | head -600
           done
           kill $pid || true
           exit 1
