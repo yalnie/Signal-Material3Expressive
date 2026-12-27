@@ -96,12 +96,7 @@ sealed interface NotificationsSettingsEvent {
   /** The notification profiles row was tapped. */
   data object NotificationProfilesClicked : NotificationsSettingsEvent
 
-  /** A push service was picked. */
-  data class PushServiceSelected(val value: PushService) : NotificationsSettingsEvent
-
-  data object FcmInstallConfirmed : NotificationsSettingsEvent
-
-  data object UnifiedPushInstallConfirmed : NotificationsSettingsEvent
+  data class NotificationDeliveryMethodSelected(val method: NotificationDeliveryMethod) : NotificationsSettingsEvent
 
   data object UnifiedPushSettingsClicked : NotificationsSettingsEvent
 

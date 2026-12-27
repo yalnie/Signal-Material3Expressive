@@ -16,8 +16,11 @@ data class NotificationsSettingsState(
   val messageNotificationsState: MessageNotificationsState = MessageNotificationsState(),
   val callNotificationsState: CallNotificationsState = CallNotificationsState(),
   val notifyWhenContactJoinsSignal: Boolean = false,
+  val isLinkedDevice: Boolean = false,
+  val preferredNotificationMethod: NotificationDeliveryMethod = NotificationDeliveryMethod.FCM,
+  val canReceiveFcm: Boolean = true,
+  val canReceiveUnifiedPush: Boolean = true,
   val deviceState: DeviceState = DeviceState(),
-  val pushService: PushService = PushService.FCM,
   val dialog: Dialog = Dialog.None,
   val snackbar: Snackbar = Snackbar.None
 ) {
@@ -29,11 +32,9 @@ data class NotificationsSettingsState(
     /** Asks before resetting every notification setting, including each chat's. */
     data object ConfirmReset : Dialog
 
-    data object FcmUnavailable : Dialog
-
-    data object UnifiedPushUnavailable : Dialog
-
     data object MollySocketSetup : Dialog
+
+    data class PlayServicesProblem(val cause: PlayServicesProblemCause) : Dialog
   }
 
   /** Whichever snackbar the screen is showing, if any. */
@@ -43,6 +44,22 @@ data class NotificationsSettingsState(
     /** The system has no app to pick a sound with. */
     data object SoundPickerUnavailable : Snackbar
   }
+}
+
+enum class NotificationDeliveryMethod(val serialized: String) {
+  FCM("FCM"),
+  WEBSOCKET("WEBSOCKET"),
+  UNIFIEDPUSH("UNIFIEDPUSH");
+
+  companion object {
+    fun deserialize(value: String): NotificationDeliveryMethod = valueOf(value)
+  }
+}
+
+enum class PlayServicesProblemCause {
+  OUTDATED,
+  UPDATING,
+  UNAVAILABLE
 }
 
 /**

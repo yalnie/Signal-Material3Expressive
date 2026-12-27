@@ -34,15 +34,9 @@ sealed interface NotificationsSettingsAction {
   /** Explain that Data Saver is delaying notifications and offer the system's unrestricted data setting. */
   data object ShowDataSaverDialog : NotificationsSettingsAction
 
-  /** Open the UnifiedPush distributor download page. */
-  data object OpenUnifiedPushDownload : NotificationsSettingsAction
-
-  data object OpenPlayServicesInstall : NotificationsSettingsAction
-
   data object LaunchMollySocketQrScanner : NotificationsSettingsAction
 
   data object OpenMollySocketSetupGuide : NotificationsSettingsAction
 
-  /** Ask the system to let Signal ignore battery optimizations while using the background connection. */
-  data object RequestIgnoreBatteryOptimizations : NotificationsSettingsAction
+  data object LaunchUnifiedPushDistributorLink : NotificationsSettingsAction
 }

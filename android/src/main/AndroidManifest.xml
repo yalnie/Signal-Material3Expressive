@@ -924,6 +924,11 @@
             android:theme="@style/Theme.Signal.DayNight.NoActionBar" />
 
         <activity
+            android:name="im.molly.unifiedpush.UnifiedPushDefaultDistributorLinkActivity"
+            android:exported="false"
+            android:theme="@style/TextSecure.DialogActivity" />
+
+        <activity
             android:name=".reactions.edit.EditReactionsActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"

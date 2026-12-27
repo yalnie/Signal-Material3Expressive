@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewWrapper
@@ -60,7 +62,7 @@ object NotificationsSettingsTestTags {
   const val ROW_CALL_VIBRATE = "notifications_settings_row_call_vibrate"
   const val ROW_NOTIFICATION_PROFILES = "notifications_settings_row_notification_profiles"
   const val ROW_RESET = "notifications_settings_row_reset"
-  const val ROW_PUSH_SERVICE = "notifications_settings_row_push_service"
+  const val ROW_DELIVERY_METHOD = "notifications_settings_row_delivery_method"
   const val ROW_UNIFIEDPUSH_SETTINGS = "notifications_settings_row_unifiedpush_settings"
 }
 
@@ -378,28 +380,59 @@ fun NotificationsSettingsScreen(
       }
 
       item {
-        Rows.RadioListRow(
-          text = stringResource(R.string.NotificationsSettingsScreen__push_service),
-          labels = arrayOf(
-            stringResource(R.string.NotificationsSettingsScreen__push_service_fcm),
-            stringResource(R.string.NotificationsSettingsScreen__push_service_unifiedpush),
-            stringResource(R.string.NotificationsSettingsScreen__push_service_background)
-          ),
-          values = arrayOf(
-            PushService.FCM.name,
-            PushService.UNIFIED_PUSH.name,
-            PushService.BACKGROUND_CONNECTION.name
-          ),
-          selectedValue = state.pushService.name,
-          onSelected = { onEvent(NotificationsSettingsEvent.PushServiceSelected(PushService.valueOf(it))) },
-          modifier = Modifier.testTag(NotificationsSettingsTestTags.ROW_PUSH_SERVICE)
+        Texts.SectionHeader(stringResource(R.string.NotificationsSettingsFragment__push_notifications))
+      }
+
+      item {
+        Rows.TextRow(
+          text = {
+            Text(
+              text = stringResource(R.string.NotificationsSettingsFragment__select_your_preferred_service_for_push_notifications),
+              style = MaterialTheme.typography.bodyMedium,
+              color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+          }
         )
       }
 
-      if (state.pushService == PushService.UNIFIED_PUSH) {
+      val notificationMethods = NotificationDeliveryMethod.entries.filter { method ->
+        !state.isLinkedDevice || method != NotificationDeliveryMethod.UNIFIEDPUSH
+      }
+      val showAlertIcon = when (state.preferredNotificationMethod) {
+        NotificationDeliveryMethod.FCM -> !state.canReceiveFcm
+        NotificationDeliveryMethod.WEBSOCKET -> false
+        NotificationDeliveryMethod.UNIFIEDPUSH -> !state.canReceiveUnifiedPush
+      }
+
+      item {
+        Rows.RadioListRow(
+          text = stringResource(R.string.NotificationsSettingsFragment__delivery_service),
+          labels = notificationMethods.map { stringResource(it.labelResource) }.toTypedArray(),
+          values = notificationMethods.map { it.serialized }.toTypedArray(),
+          selectedValue = state.preferredNotificationMethod.serialized,
+          trailingIcon = if (showAlertIcon) {
+            {
+              Icon(
+                painter = painterResource(android.R.drawable.ic_dialog_alert),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error
+              )
+            }
+          } else {
+            null
+          },
+          onSelected = { selected ->
+            onEvent(NotificationsSettingsEvent.NotificationDeliveryMethodSelected(NotificationDeliveryMethod.deserialize(selected)))
+          },
+          modifier = Modifier.testTag(NotificationsSettingsTestTags.ROW_DELIVERY_METHOD)
+        )
+      }
+
+      if (!state.isLinkedDevice) {
         item {
           Rows.TextRow(
-            text = stringResource(R.string.NotificationsSettingsScreen__push_service_configure_unifiedpush),
+            text = stringResource(R.string.NotificationsSettingsFragment__configure_unifiedpush),
+            enabled = state.preferredNotificationMethod == NotificationDeliveryMethod.UNIFIEDPUSH,
             onClick = { onEvent(NotificationsSettingsEvent.UnifiedPushSettingsClicked) },
             modifier = Modifier.testTag(NotificationsSettingsTestTags.ROW_UNIFIEDPUSH_SETTINGS)
           )
@@ -408,7 +441,7 @@ fun NotificationsSettingsScreen(
     }
   }
 
-  when (state.dialog) {
+  when (val dialog = state.dialog) {
     NotificationsSettingsState.Dialog.None -> Unit
     NotificationsSettingsState.Dialog.ConfirmReset -> {
       Dialogs.SimpleAlertDialog(
@@ -420,28 +453,6 @@ fun NotificationsSettingsScreen(
         confirm = stringResource(R.string.NotificationsSettingsFragment__reset_confirm),
         onConfirm = { onEvent(NotificationsSettingsEvent.ResetConfirmed) },
         confirmColor = MaterialTheme.colorScheme.error
-      )
-    }
-    NotificationsSettingsState.Dialog.FcmUnavailable -> {
-      Dialogs.SimpleAlertDialog(
-        title = stringResource(R.string.NotificationsSettingsScreen__push_service_fcm_unavailable_title),
-        body = stringResource(R.string.NotificationsSettingsScreen__push_service_fcm_unavailable_message),
-        confirm = stringResource(R.string.NotificationsSettingsScreen__push_service_install),
-        dismiss = stringResource(android.R.string.cancel),
-        onConfirm = { onEvent(NotificationsSettingsEvent.FcmInstallConfirmed) },
-        onDeny = { onEvent(NotificationsSettingsEvent.DialogDismissed) },
-        onDismissRequest = { onEvent(NotificationsSettingsEvent.DialogDismissed) }
-      )
-    }
-    NotificationsSettingsState.Dialog.UnifiedPushUnavailable -> {
-      Dialogs.SimpleAlertDialog(
-        title = stringResource(R.string.NotificationsSettingsScreen__push_service_unifiedpush_unavailable_title),
-        body = stringResource(R.string.NotificationsSettingsScreen__push_service_unifiedpush_unavailable_message),
-        confirm = stringResource(R.string.NotificationsSettingsScreen__push_service_install),
-        dismiss = stringResource(android.R.string.cancel),
-        onConfirm = { onEvent(NotificationsSettingsEvent.UnifiedPushInstallConfirmed) },
-        onDeny = { onEvent(NotificationsSettingsEvent.DialogDismissed) },
-        onDismissRequest = { onEvent(NotificationsSettingsEvent.DialogDismissed) }
       )
     }
     NotificationsSettingsState.Dialog.MollySocketSetup -> {
@@ -456,8 +467,31 @@ fun NotificationsSettingsScreen(
         onNegative = { onEvent(NotificationsSettingsEvent.DialogDismissed) }
       )
     }
+    is NotificationsSettingsState.Dialog.PlayServicesProblem -> {
+      val cause = stringResource(
+        when (dialog.cause) {
+          PlayServicesProblemCause.OUTDATED -> R.string.NotificationsSettingsFragment__the_installed_version_of_google_play_services_on_this_device_is_outdated
+          PlayServicesProblemCause.UPDATING -> R.string.RegistrationActivity_google_play_services_is_updating_or_unavailable
+          PlayServicesProblemCause.UNAVAILABLE -> R.string.NotificationsSettingsFragment__please_check_if_google_play_services_is_installed_and_enabled
+        }
+      )
+      Dialogs.SimpleAlertDialog(
+        title = "",
+        body = stringResource(R.string.NotificationsSettingsFragment__an_error_occurred_while_registering_for_push_notifications_s, cause),
+        confirm = stringResource(android.R.string.ok),
+        onConfirm = { onEvent(NotificationsSettingsEvent.DialogDismissed) },
+        onDismissRequest = { onEvent(NotificationsSettingsEvent.DialogDismissed) }
+      )
+    }
   }
 }
+
+private val NotificationDeliveryMethod.labelResource: Int
+  get() = when (this) {
+    NotificationDeliveryMethod.FCM -> R.string.NotificationDeliveryMethod__fcm
+    NotificationDeliveryMethod.WEBSOCKET -> R.string.NotificationDeliveryMethod__websocket
+    NotificationDeliveryMethod.UNIFIEDPUSH -> R.string.NotificationDeliveryMethod__unifiedpush
+  }
 
 @Composable
 private fun whileMutedSummary(messages: MessageNotificationsState): String {

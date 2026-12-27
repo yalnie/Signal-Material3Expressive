@@ -102,7 +102,7 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
     private const val MEDIA_DOWNLOAD_WIFI = "settings.media.download.wifi"
     private const val MEDIA_DOWNLOAD_ROAMING = "settings.media.download.roaming"
     private const val AUTOPLAY_STICKERS_AND_GIFS = "settings.chats.autoplayStickersAndGifs"
-    private const val PUSH_SERVICE = "settings.push.service"
+    private const val MOLLY_NOTIFICATION_METHOD = "molly.notificationMethod"
     private const val ASSISTANT_SCREEN_SECURITY_DECLINED_AT = "settings.assistant.screen.security.declined.at"
 
     const val SCREEN_SECURITY_ENABLED = "settings.screen.security.enabled"
@@ -434,7 +434,19 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
 
   var isDynamicColorsEnabled: Boolean by booleanValue(USE_DYNAMIC_COLORS, true)
 
-  var pushService: String by stringValue(PUSH_SERVICE, "FCM")
+  var preferredNotificationMethod: NotificationDeliveryMethod
+    get() {
+      return if (store.containsKey(MOLLY_NOTIFICATION_METHOD)) {
+        NotificationDeliveryMethod.deserialize(getString(MOLLY_NOTIFICATION_METHOD, NotificationDeliveryMethod.FCM.serialize()) ?: NotificationDeliveryMethod.FCM.serialize())
+      } else if (SignalStore.account.fcmEnabled) {
+        NotificationDeliveryMethod.FCM
+      } else {
+        NotificationDeliveryMethod.WEBSOCKET
+      }
+    }
+    set(value) {
+      putString(MOLLY_NOTIFICATION_METHOD, value.serialize())
+    }
 
   var passphraseDisabled: Boolean by booleanValue(PASSPHRASE_DISABLED, true)
 
@@ -738,6 +750,21 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
       @JvmStatic
       fun deserialize(value: String): Theme {
         return entries.firstOrNull { it.value == value } ?: throw IllegalArgumentException("Unrecognized value $value")
+      }
+    }
+  }
+
+  enum class NotificationDeliveryMethod {
+    FCM,
+    WEBSOCKET,
+    UNIFIEDPUSH;
+
+    fun serialize(): String = name
+
+    companion object {
+      @JvmStatic
+      fun deserialize(value: String): NotificationDeliveryMethod {
+        return valueOf(value)
       }
     }
   }

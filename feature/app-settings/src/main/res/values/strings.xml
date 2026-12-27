@@ -1325,18 +1325,18 @@
     <string name="AppSettingsNavigation__you_will_lose_changes">You\'ll lose the changes you\'ve made.</string>
     <!-- Button in a dialog that throws away unsaved edits and leaves the screen they were made on in settings -->
     <string name="AppSettingsNavigation__discard">Discard</string>
-    <string name="NotificationsSettingsScreen__push_service">Push service</string>
-    <string name="NotificationsSettingsScreen__push_service_fcm">Firebase Cloud Messaging (default)</string>
-    <string name="NotificationsSettingsScreen__push_service_unifiedpush">UnifiedPush</string>
-    <string name="NotificationsSettingsScreen__push_service_background">Signal Background Connection</string>
-    <string name="NotificationsSettingsScreen__push_service_fcm_unavailable_title">Google Play Services required</string>
-    <string name="NotificationsSettingsScreen__push_service_fcm_unavailable_message">Install or enable Google Play Services to use Firebase Cloud Messaging.</string>
-    <string name="NotificationsSettingsScreen__push_service_unifiedpush_unavailable_title">UnifiedPush not available</string>
-    <string name="NotificationsSettingsScreen__push_service_unifiedpush_unavailable_message">Install a UnifiedPush distributor to use UnifiedPush push notifications.</string>
-    <string name="NotificationsSettingsScreen__push_service_install">Install</string>
-    <string name="NotificationsSettingsScreen__push_service_configure_unifiedpush">Configure UnifiedPush</string>
     <string name="NotificationDeliveryMethod__unifiedpush">UnifiedPush</string>
     <string name="NotificationsSettingsFragment__to_use_unifiedpush_you_need_access_to_a_mollysocket_server">To use UnifiedPush, you need access to a MollySocket server to link your Signal account.\n\nStart by scanning the QR code provided by your server.</string>
     <string name="NotificationsSettingsFragment__mollysocket_server">MollySocket server</string>
     <string name="NotificationsSettingsFragment__scan_qr_code">Scan QR code</string>
+    <string name="NotificationsSettingsFragment__push_notifications">Push notifications</string>
+    <string name="NotificationsSettingsFragment__select_your_preferred_service_for_push_notifications">Select your preferred service for push notifications. If unavailable, the app will automatically use WebSocket to ensure notifications are delivered.</string>
+    <string name="NotificationsSettingsFragment__delivery_service">Delivery service</string>
+    <string name="NotificationsSettingsFragment__configure_unifiedpush">Configure UnifiedPush</string>
+    <string name="NotificationsSettingsFragment__an_error_occurred_while_registering_for_push_notifications_s">An error occurred while registering for push notifications. %s</string>
+    <string name="NotificationsSettingsFragment__please_check_if_google_play_services_is_installed_and_enabled">Please check if Google Play Services is installed and enabled, or switch to an alternative push service.</string>
+    <string name="NotificationsSettingsFragment__the_installed_version_of_google_play_services_on_this_device_is_outdated">The installed version of Google Play services on this device is outdated.</string>
+    <string name="RegistrationActivity_google_play_services_is_updating_or_unavailable">Google Play Services is updating or temporarily unavailable. Please try again.</string>
+    <string name="NotificationDeliveryMethod__fcm">FCM (Google Play Services)</string>
+    <string name="NotificationDeliveryMethod__websocket">WebSocket</string>
 </resources>

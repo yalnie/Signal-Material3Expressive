@@ -6,6 +6,7 @@
 package org.thoughtcrime.securesms.components.settings.app.notifications
 
 import androidx.lifecycle.viewModelScope
+import com.google.android.gms.common.ConnectionResult
 import im.molly.unifiedpush.model.MollySocket
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -16,11 +17,12 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.signal.appsettings.notifications.NotificationDeliveryMethod
 import org.signal.appsettings.notifications.NotificationsSettingsAction
 import org.signal.appsettings.notifications.NotificationsSettingsEvent
 import org.signal.appsettings.notifications.NotificationsSettingsScreen
 import org.signal.appsettings.notifications.NotificationsSettingsState
-import org.signal.appsettings.notifications.PushService
+import org.signal.appsettings.notifications.PlayServicesProblemCause
 import org.signal.appsettings.routes.AppSettingsNavigationEvent
 import org.signal.appsettings.routes.AppSettingsRoute
 import org.signal.appsettings.routes.navigateBack
@@ -33,7 +35,8 @@ import org.thoughtcrime.securesms.components.settings.app.notifications.Notifica
  * Drives [NotificationsSettingsScreen].
  */
 class NotificationsSettingsViewModel(
-  private val parentEventEmitter: (AppSettingsNavigationEvent) -> Unit
+  private val parentEventEmitter: (AppSettingsNavigationEvent) -> Unit,
+  playServicesErrorCode: Int? = null
 ) : EventDrivenViewModel<NotificationsSettingsEvent>(TAG) {
 
   companion object {
@@ -43,7 +46,7 @@ class NotificationsSettingsViewModel(
   private val _state = MutableStateFlow(
     NotificationsSettingsRepository.run {
       syncFromNotificationChannel()
-      getState(NotificationsSettingsState())
+      getState(NotificationsSettingsState()).copy(dialog = playServicesErrorCode.toDialog())
     }
   )
   private val _actions = Channel<NotificationsSettingsAction>(Channel.BUFFERED)
@@ -96,48 +99,8 @@ class NotificationsSettingsViewModel(
       is NotificationsSettingsEvent.CallVibrateToggled -> changeSetting { setCallVibrateEnabled(event.enabled) }
       NotificationsSettingsEvent.SoundPickerUnavailable -> _state.update { it.copy(snackbar = NotificationsSettingsState.Snackbar.SoundPickerUnavailable) }
       NotificationsSettingsEvent.NotificationProfilesClicked -> parentEventEmitter.navigateTo(AppSettingsRoute.NotificationsRoute.NotificationProfiles)
-      is NotificationsSettingsEvent.PushServiceSelected -> {
-        when (event.value) {
-          PushService.FCM -> {
-            if (!NotificationsSettingsRepository.isFcmUsable()) {
-              _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.FcmUnavailable) }
-            } else if (NotificationsSettingsRepository.selectPushService(PushService.FCM)) {
-              refresh()
-            }
-          }
-          PushService.UNIFIED_PUSH -> {
-            when {
-              !NotificationsSettingsRepository.isUnifiedPushUsable() -> {
-                _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.UnifiedPushUnavailable) }
-              }
-              !NotificationsSettingsRepository.isUnifiedPushConfigured() -> {
-                _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.MollySocketSetup) }
-              }
-              NotificationsSettingsRepository.selectPushService(PushService.UNIFIED_PUSH) -> refresh()
-              else -> {
-                _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.MollySocketSetup) }
-              }
-            }
-          }
-          PushService.BACKGROUND_CONNECTION -> {
-            if (NotificationsSettingsRepository.selectPushService(PushService.BACKGROUND_CONNECTION)) {
-              refresh()
-              if (NotificationsSettingsRepository.shouldRequestIgnoreBatteryOptimizations()) {
-                _actions.send(NotificationsSettingsAction.RequestIgnoreBatteryOptimizations)
-              }
-            }
-          }
-        }
-      }
-      NotificationsSettingsEvent.FcmInstallConfirmed -> {
-        _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.None) }
-        _actions.send(NotificationsSettingsAction.OpenPlayServicesInstall)
-      }
-      NotificationsSettingsEvent.UnifiedPushInstallConfirmed -> {
-        _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.None) }
-        _actions.send(NotificationsSettingsAction.OpenUnifiedPushDownload)
-      }
-      NotificationsSettingsEvent.UnifiedPushSettingsClicked -> _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.MollySocketSetup) }
+      is NotificationsSettingsEvent.NotificationDeliveryMethodSelected -> onNotificationMethodSelected(event.method)
+      NotificationsSettingsEvent.UnifiedPushSettingsClicked -> openUnifiedPushSettings()
       NotificationsSettingsEvent.MollySocketScanClicked -> {
         _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.None) }
         _actions.send(NotificationsSettingsAction.LaunchMollySocketQrScanner)
@@ -157,14 +120,36 @@ class NotificationsSettingsViewModel(
   }
 
   fun onMollySocketScanned(mollySocket: MollySocket) {
+    NotificationsSettingsRepository.initializeMollySocket(mollySocket)
+    changeSetting { setPreferredNotificationMethod(NotificationDeliveryMethod.UNIFIEDPUSH) }
     viewModelScope.launch {
-      NotificationsSettingsRepository.setMollySocket(mollySocket)
-      if (NotificationsSettingsRepository.selectPushService(PushService.UNIFIED_PUSH)) {
-        refresh()
-      } else {
-        _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.UnifiedPushUnavailable) }
+      _actions.send(NotificationsSettingsAction.LaunchUnifiedPushDistributorLink)
+    }
+  }
+
+  fun onDistributorLinkResult(found: Boolean) {
+    if (!found) {
+      NotificationsSettingsRepository.selectFirstDistributor()
+    }
+    openUnifiedPushSettings()
+  }
+
+  private suspend fun onNotificationMethodSelected(method: NotificationDeliveryMethod) {
+    when (method) {
+      NotificationDeliveryMethod.FCM,
+      NotificationDeliveryMethod.WEBSOCKET -> changeSetting { setPreferredNotificationMethod(method) }
+      NotificationDeliveryMethod.UNIFIEDPUSH -> {
+        if (_state.value.preferredNotificationMethod == method) {
+          openUnifiedPushSettings()
+        } else {
+          _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.MollySocketSetup) }
+        }
       }
     }
+  }
+
+  private fun openUnifiedPushSettings() {
+    parentEventEmitter.navigateTo(AppSettingsRoute.NotificationsRoute.UnifiedPushSettings)
   }
 
   private fun troubleshootAction(): NotificationsSettingsAction {
@@ -185,4 +170,15 @@ class NotificationsSettingsViewModel(
   private fun refresh() {
     _state.update { NotificationsSettingsRepository.getState(it) }
   }
+}
+
+private fun Int?.toDialog(): NotificationsSettingsState.Dialog {
+  val cause = when (this) {
+    null,
+    ConnectionResult.SUCCESS -> return NotificationsSettingsState.Dialog.None
+    ConnectionResult.SERVICE_VERSION_UPDATE_REQUIRED -> PlayServicesProblemCause.OUTDATED
+    ConnectionResult.SERVICE_UPDATING -> PlayServicesProblemCause.UPDATING
+    else -> PlayServicesProblemCause.UNAVAILABLE
+  }
+  return NotificationsSettingsState.Dialog.PlayServicesProblem(cause)
 }

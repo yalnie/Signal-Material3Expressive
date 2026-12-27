@@ -170,6 +170,7 @@ object Rows {
     selectedValue: String,
     onSelected: (String) -> Unit,
     modifier: Modifier = Modifier,
+    trailingIcon: (@Composable RowScope.() -> Unit)? = null,
     enabled: Boolean = true,
     requireConfirmation: Boolean = false
   ) {
@@ -192,6 +193,7 @@ object Rows {
       selectedValue = selectedValue,
       onSelected = onSelected,
       modifier = modifier,
+      trailingIcon = trailingIcon,
       enabled = enabled,
       requireConfirmation = requireConfirmation
     )
@@ -210,6 +212,7 @@ object Rows {
     selectedValue: String,
     onSelected: (String) -> Unit,
     modifier: Modifier = Modifier,
+    trailingIcon: (@Composable RowScope.() -> Unit)? = null,
     enabled: Boolean = true,
     requireConfirmation: Boolean = false
   ) {
@@ -218,6 +221,7 @@ object Rows {
 
     TextRow(
       text = { text(selectedIndex) },
+      trailingIcon = trailingIcon,
       enabled = enabled,
       onClick = {
         displayDialog = true
@@ -542,6 +546,7 @@ object Rows {
     text: @Composable RowScope.() -> Unit,
     modifier: Modifier = Modifier,
     icon: (@Composable RowScope.() -> Unit)? = null,
+    trailingIcon: (@Composable RowScope.() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     onDisabledClick: (() -> Unit)? = null,
@@ -569,11 +574,16 @@ object Rows {
         .padding(defaultPadding()),
       verticalAlignment = CenterVertically
     ) {
-      if (icon != null) {
-        icon()
-        Spacer(modifier = Modifier.width(24.dp))
+      Row(modifier = Modifier.weight(1f)) {
+        if (icon != null) {
+          icon()
+          Spacer(modifier = Modifier.width(24.dp))
+        }
+        text()
       }
-      text()
+      if (trailingIcon != null) {
+        trailingIcon()
+      }
     }
   }
 

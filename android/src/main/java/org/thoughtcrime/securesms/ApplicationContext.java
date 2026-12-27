@@ -39,7 +39,6 @@ import org.signal.core.util.DeviceProperties;
 import org.signal.core.util.DiskUtil;
 import org.signal.core.util.MemoryTracker;
 import org.signal.core.util.PartAuthorityUris;
-import org.signal.core.util.PlayServicesUtil;
 import org.signal.core.util.Util;
 import org.signal.core.util.concurrent.AnrDetector;
 import org.signal.core.util.concurrent.SignalExecutors;
@@ -105,12 +104,12 @@ import org.thoughtcrime.securesms.jobs.RetrieveRemoteAnnouncementsJob;
 import org.thoughtcrime.securesms.jobs.StorageSyncJob;
 import org.thoughtcrime.securesms.jobs.StoryOnboardingDownloadJob;
 import org.thoughtcrime.securesms.jobs.UnifiedPushRefreshJob;
+import org.thoughtcrime.securesms.keyvalue.SettingsValues.NotificationDeliveryMethod;
 import org.thoughtcrime.securesms.keyvalue.SignalStore;
 import org.thoughtcrime.securesms.logging.CustomSignalProtocolLogger;
 import org.thoughtcrime.securesms.logging.PersistentLogger;
 import org.thoughtcrime.securesms.logsubmit.SubmitDebugLogActivity;
 import org.thoughtcrime.securesms.messageprocessingalarm.RoutineMessageFetchReceiver;
-import org.thoughtcrime.securesms.messages.IncomingMessageObserver;
 import org.thoughtcrime.securesms.migrations.ApplicationMigrations;
 import org.thoughtcrime.securesms.mms.SignalGlideModule;
 import org.thoughtcrime.securesms.preferences.EditProxyActivity;
@@ -143,7 +142,6 @@ import org.thoughtcrime.securesms.util.SignalUncaughtExceptionHandler;
 import org.thoughtcrime.securesms.util.SqlCipherLogTarget;
 import org.thoughtcrime.securesms.util.VersionTracker;
 import im.molly.unifiedpush.UnifiedPushDistributor;
-import org.signal.appsettings.notifications.PushService;
 import org.signal.locale.AppLocale;
 import org.whispersystems.signalservice.api.websocket.SignalWebSocket;
 
@@ -520,54 +518,39 @@ public class ApplicationContext extends Application implements AppForegroundObse
       return;
     }
 
-    PushService service = PushService.FCM;
-    try {
-      service = PushService.valueOf(SignalStore.settings().getPushService());
-    } catch (IllegalArgumentException ignored) {
-    }
+    NotificationDeliveryMethod method = SignalStore.settings().getPreferredNotificationMethod();
 
     boolean fcmEnabled         = SignalStore.account().isFcmEnabled();
     boolean unifiedPushEnabled = SignalStore.unifiedpush().isEnabled();
 
-    if (service == PushService.UNIFIED_PUSH) {
+    if (method != NotificationDeliveryMethod.FCM) {
       if (fcmEnabled) {
-        Log.i(TAG, "UnifiedPush selected. Disabling FCM.");
+        Log.i(TAG, "Play Services not allowed. Disabling FCM.");
         updateFcmStatus(false);
-      }
-      if (!unifiedPushEnabled) {
-        Log.i(TAG, "Switching to UnifiedPush.");
-        updateUnifiedPushStatus(true);
       } else {
-        AppDependencies.getJobManager().add(new UnifiedPushRefreshJob());
+        Log.d(TAG, "FCM is already disabled.");
       }
-      return;
-    }
-
-    if (unifiedPushEnabled) {
-      Log.i(TAG, "Switching away from UnifiedPush.");
-      updateUnifiedPushStatus(false);
-    }
-
-    if (service == PushService.BACKGROUND_CONNECTION) {
-      if (fcmEnabled) {
-        Log.i(TAG, "Background connection selected. Disabling FCM.");
-        updateFcmStatus(false);
+      if (method == NotificationDeliveryMethod.UNIFIEDPUSH) {
+        if (SignalStore.account().isLinkedDevice()) {
+          Log.i(TAG, "UnifiedPush not supported in linked devices.");
+          updateUnifiedPushStatus(false);
+        } else if (!unifiedPushEnabled) {
+          Log.i(TAG, "Switching to UnifiedPush.");
+          updateUnifiedPushStatus(true);
+        } else {
+          AppDependencies.getJobManager().add(new UnifiedPushRefreshJob());
+        }
+      } else {
+        if (unifiedPushEnabled) {
+          Log.i(TAG, "Switching to WebSocket.");
+          updateUnifiedPushStatus(false);
+        }
       }
-      return;
-    }
-
-    PlayServicesUtil.PlayServicesStatus playServicesStatus = PlayServicesUtil.getPlayServicesStatus(this);
-
-    if (playServicesStatus == PlayServicesUtil.PlayServicesStatus.SUCCESS && !fcmEnabled) {
-      Log.w(TAG, "Play Services are newly-available. Enabling FCM and updating server.");
+    } else if (!fcmEnabled) {
+      Log.i(TAG, "FCM preferred. Updating to use FCM.");
       updateFcmStatus(true);
-      AppDependencies.resetNetwork();
-      AppDependencies.startNetwork();
-      IncomingMessageObserver.stopForegroundService(this);
-    } else if (playServicesStatus == PlayServicesUtil.PlayServicesStatus.MISSING && fcmEnabled) {
-      Log.w(TAG, "Play Services are no longer available. Attempting to get an FCM token anyway.");
-      AppDependencies.getJobManager().add(new FcmRefreshJob());
-    } else if (fcmEnabled) {
+      updateUnifiedPushStatus(false);
+    } else {
       long lastSetTime = SignalStore.account().getFcmTokenLastSetTime();
       long nextSetTime = lastSetTime + TimeUnit.HOURS.toMillis(6);
       long now         = System.currentTimeMillis();
@@ -576,13 +559,14 @@ public class ApplicationContext extends Application implements AppForegroundObse
         Log.i(TAG, "Time for routine FCM token refresh.");
         AppDependencies.getJobManager().add(new FcmRefreshJob());
       }
-    } else {
-      Log.d(TAG, "Play Services status: " + playServicesStatus + ", fcmEnabled: false. Skipping FCM check.");
     }
   }
 
   private void updateFcmStatus(boolean fcmEnabled) {
     SignalStore.account().setFcmEnabled(fcmEnabled);
+    if (!fcmEnabled) {
+      FcmRefreshJob.cancelFcmFailureNotification(this);
+    }
     AppDependencies.getJobManager().startChain(new FcmRefreshJob())
                                     .then(new RefreshAttributesJob())
                                     .enqueue();

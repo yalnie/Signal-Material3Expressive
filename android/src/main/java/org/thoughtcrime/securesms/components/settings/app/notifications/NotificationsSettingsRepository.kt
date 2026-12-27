@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import im.molly.unifiedpush.UnifiedPushDistributor
+import im.molly.unifiedpush.components.settings.app.notifications.updateMollySocket
 import im.molly.unifiedpush.model.MollySocket
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -19,29 +20,25 @@ import kotlinx.coroutines.rx3.asFlow
 import kotlinx.coroutines.withContext
 import org.signal.appsettings.notifications.CallNotificationsState
 import org.signal.appsettings.notifications.MessageNotificationsState
+import org.signal.appsettings.notifications.NotificationDeliveryMethod
 import org.signal.appsettings.notifications.NotificationsSettingsState
-import org.signal.appsettings.notifications.PushService
 import org.signal.appsettings.notifications.SoundSummary
-import org.signal.core.util.PlayServicesUtil
 import org.signal.core.util.concurrent.SignalDispatchers
 import org.signal.core.util.eventbus.EventBus
 import org.signal.core.util.eventbus.ThreadMode
 import org.signal.core.util.logging.Log
 import org.thoughtcrime.securesms.ApplicationContext
-import org.thoughtcrime.securesms.components.settings.app.data.DataAndStorageSettingsRepository
 import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.events.PushServiceEvent
 import org.thoughtcrime.securesms.keyvalue.SettingsValues
 import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.messages.IncomingMessageObserver
 import org.thoughtcrime.securesms.notifications.DeviceSpecificNotificationConfig
 import org.thoughtcrime.securesms.notifications.NotificationChannels
 import org.thoughtcrime.securesms.notifications.SlowNotificationHeuristics
 import org.thoughtcrime.securesms.preferences.widgets.NotificationPrivacyPreference
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
-import org.thoughtcrime.securesms.util.PowerManagerCompat
 import org.thoughtcrime.securesms.util.RingtoneUtil
 
 /**
@@ -80,6 +77,7 @@ object NotificationsSettingsRepository {
    */
   fun getState(currentState: NotificationsSettingsState): NotificationsSettingsState {
     val canEnableNotifications = canEnableNotifications()
+    val preferredMethod = SignalStore.settings.preferredNotificationMethod
 
     return currentState.copy(
       messageNotificationsState = MessageNotificationsState(
@@ -107,77 +105,27 @@ object NotificationsSettingsRepository {
         vibrateEnabled = SignalStore.settings.isCallVibrateEnabled
       ),
       notifyWhenContactJoinsSignal = SignalStore.settings.isNotifyWhenContactJoinsSignal,
-      pushService = getPushService()
+      isLinkedDevice = SignalStore.account.isLinkedDevice,
+      preferredNotificationMethod = preferredMethod.toUiModel(),
+      canReceiveFcm = SignalStore.account.canReceiveFcm,
+      canReceiveUnifiedPush = SignalStore.unifiedpush.isAvailableOrAirGapped
     )
   }
 
-  private fun getStoredPushService(): PushService {
-    return runCatching { PushService.valueOf(SignalStore.settings.pushService) }.getOrDefault(PushService.FCM)
+  fun setPreferredNotificationMethod(method: NotificationDeliveryMethod) {
+    SignalStore.settings.preferredNotificationMethod = method.toStoredModel()
+    SignalStore.uiHints.setHasPromptedOptimizeDoze(false)
+    ApplicationContext.getInstance(AppDependencies.application).updatePushNotificationServices()
+    AppDependencies.resetNetwork()
+    AppDependencies.startNetwork()
   }
 
-  fun getPushService(): PushService {
-    val stored = getStoredPushService()
-    return if (stored == PushService.FCM && !isFcmUsable()) PushService.BACKGROUND_CONNECTION else stored
+  fun initializeMollySocket(mollySocket: MollySocket) {
+    SignalStore.unifiedpush.updateMollySocket(mollySocket)
   }
 
-  fun isFcmUsable(): Boolean = PlayServicesUtil.getPlayServicesStatus(AppDependencies.application) == PlayServicesUtil.PlayServicesStatus.SUCCESS || SignalStore.account.canReceiveFcm
-
-  fun isUnifiedPushUsable(): Boolean = UnifiedPushDistributor.hasDistributor()
-
-  fun isUnifiedPushConfigured(): Boolean = SignalStore.unifiedpush.mollySocketUrl != null || SignalStore.unifiedpush.airGapped
-
-  fun setMollySocket(mollySocket: MollySocket) {
-    val unifiedPush = SignalStore.unifiedpush
-    unifiedPush.airGapped = mollySocket is MollySocket.AirGapped
-    unifiedPush.mollySocketUrl = (mollySocket as? MollySocket.WebServer)?.url
-
-    val changed = unifiedPush.vapidPublicKey != mollySocket.vapid
-    unifiedPush.vapidPublicKey = mollySocket.vapid
-
-    if (changed) {
-      unifiedPush.vapidKeySynced = false
-      unifiedPush.endpoint = null
-    }
-
-    unifiedPush.lastReceivedTime = 0
-  }
-
-  fun shouldRequestIgnoreBatteryOptimizations(): Boolean = !PowerManagerCompat.isIgnoringBatteryOptimizations(AppDependencies.application)
-
-  suspend fun selectPushService(service: PushService): Boolean {
-    when (service) {
-      PushService.FCM -> {
-        if (!isFcmUsable()) {
-          return false
-        }
-        SignalStore.settings.pushService = PushService.FCM.name
-        SignalStore.settings.forceWebsocketMode = SettingsValues.ForceWebsocketMode.DISABLED_AUTOMATICALLY
-        ApplicationContext.getInstance(AppDependencies.application).updatePushNotificationServices()
-        IncomingMessageObserver.stopForegroundService(AppDependencies.application)
-        AppDependencies.resetNetwork()
-        AppDependencies.startNetwork()
-        return true
-      }
-      PushService.UNIFIED_PUSH -> {
-        if (!isUnifiedPushUsable() || !isUnifiedPushConfigured()) {
-          return false
-        }
-        UnifiedPushDistributor.selectFirstDistributor()
-        SignalStore.settings.pushService = PushService.UNIFIED_PUSH.name
-        SignalStore.settings.forceWebsocketMode = SettingsValues.ForceWebsocketMode.DISABLED_AUTOMATICALLY
-        ApplicationContext.getInstance(AppDependencies.application).updatePushNotificationServices()
-        IncomingMessageObserver.stopForegroundService(AppDependencies.application)
-        AppDependencies.resetNetwork()
-        AppDependencies.startNetwork()
-        return true
-      }
-      PushService.BACKGROUND_CONNECTION -> {
-        SignalStore.settings.pushService = PushService.BACKGROUND_CONNECTION.name
-        ApplicationContext.getInstance(AppDependencies.application).updatePushNotificationServices()
-        DataAndStorageSettingsRepository.setStayConnectedInBackgroundEnabled(true)
-        return true
-      }
-    }
+  fun selectFirstDistributor() {
+    UnifiedPushDistributor.selectFirstDistributor()
   }
 
   /** The most serious reason notifications look delayed, or null if troubleshooting is not recommended. Slow to work out, and not thread-safe. */
@@ -318,6 +266,22 @@ object NotificationsSettingsRepository {
         )
 
     return !areNotificationsDisabledBySystem
+  }
+
+  private fun SettingsValues.NotificationDeliveryMethod.toUiModel(): NotificationDeliveryMethod {
+    return when (this) {
+      SettingsValues.NotificationDeliveryMethod.FCM -> NotificationDeliveryMethod.FCM
+      SettingsValues.NotificationDeliveryMethod.WEBSOCKET -> NotificationDeliveryMethod.WEBSOCKET
+      SettingsValues.NotificationDeliveryMethod.UNIFIEDPUSH -> NotificationDeliveryMethod.UNIFIEDPUSH
+    }
+  }
+
+  private fun NotificationDeliveryMethod.toStoredModel(): SettingsValues.NotificationDeliveryMethod {
+    return when (this) {
+      NotificationDeliveryMethod.FCM -> SettingsValues.NotificationDeliveryMethod.FCM
+      NotificationDeliveryMethod.WEBSOCKET -> SettingsValues.NotificationDeliveryMethod.WEBSOCKET
+      NotificationDeliveryMethod.UNIFIEDPUSH -> SettingsValues.NotificationDeliveryMethod.UNIFIEDPUSH
+    }
   }
 
   enum class TroubleshootReason {
