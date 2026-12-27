@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonColors
@@ -230,7 +231,7 @@ private fun MainFloatingActionButton(
   shadowElevation: Dp = 4.dp,
   colors: IconButtonColors = IconButtonDefaults.filledTonalIconButtonColors()
 ) {
-  val shapes = IconButtonDefaults.shapes()
+  val shapes = IconButtonDefaults.shapes(shape = RoundedCornerShape(16.dp))
 
   FilledTonalIconButton(
     onClick = onClick,
