@@ -154,6 +154,16 @@
         <item name="android:enforceStatusBarContrast" tools:targetApi="29">false</item>
 
         <!-- Material 3 -->
+        <item name="shapeCornerFamily">rounded</item>
+        <item name="shapeCornerSizeExtraSmall">8dp</item>
+        <item name="shapeCornerSizeSmall">12dp</item>
+        <item name="shapeCornerSizeMedium">18dp</item>
+        <item name="shapeCornerSizeLarge">24dp</item>
+        <item name="shapeCornerSizeLargeIncreased">20dp</item>
+        <item name="shapeCornerSizeExtraLarge">32dp</item>
+        <item name="shapeCornerSizeExtraLargeIncreased">28dp</item>
+        <item name="shapeCornerSizeExtraExtraLarge">40dp</item>
+
         <item name="colorPrimary">@color/signal_colorPrimary</item>
         <item name="colorPrimaryDark">@color/signal_colorPrimary</item>
         <item name="colorPrimaryContainer">@color/signal_colorPrimaryContainer</item>
@@ -283,6 +293,16 @@
         <item name="android:enforceStatusBarContrast" tools:targetApi="29">false</item>
 
         <!-- Material 3 -->
+        <item name="shapeCornerFamily">rounded</item>
+        <item name="shapeCornerSizeExtraSmall">8dp</item>
+        <item name="shapeCornerSizeSmall">12dp</item>
+        <item name="shapeCornerSizeMedium">18dp</item>
+        <item name="shapeCornerSizeLarge">24dp</item>
+        <item name="shapeCornerSizeLargeIncreased">20dp</item>
+        <item name="shapeCornerSizeExtraLarge">32dp</item>
+        <item name="shapeCornerSizeExtraLargeIncreased">28dp</item>
+        <item name="shapeCornerSizeExtraExtraLarge">40dp</item>
+
         <item name="colorPrimary">@color/signal_colorPrimary</item>
         <item name="colorPrimaryDark">@color/signal_colorPrimary</item>
         <item name="colorPrimaryContainer">@color/signal_colorPrimaryContainer</item>

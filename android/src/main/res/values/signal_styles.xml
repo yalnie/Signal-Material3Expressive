@@ -171,10 +171,7 @@
         <item name="android:textColor">@color/signal_button_secondary_text_selector</item>
     </style>
 
-    <style name="Signal.ShapeOverlay.Rounded" parent="ShapeAppearance.Material3.MediumComponent">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">8dp</item>
-    </style>
+    <style name="Signal.ShapeOverlay.Rounded" parent="ShapeAppearance.Material3.Corner.ExtraLarge" />
 
     <style name="Signal.ShapeOverlay.Rounded.Fab" parent="ShapeAppearance.Material3.MediumComponent">
         <item name="cornerFamily">rounded</item>
@@ -183,7 +180,7 @@
 
     <style name="ShapeAppearance.Signal.MaterialAlertDialog" parent="ShapeAppearance.Material3.MediumComponent">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerRadius">28dp</item>
+        <item name="cornerRadius">32dp</item>
     </style>
 
     <style name="Signal.DayNight.Popup.OverflowMenu" parent="ThemeOverlay.Material3">
