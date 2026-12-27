@@ -26,6 +26,10 @@ plugins {
 val staticIps = Properties().apply { file("static-ips.properties").reader().use { load(it) } }
 staticIps.stringPropertyNames().forEach { rootProject.extra[it] = staticIps.getProperty(it) }
 
+configurations.configureEach {
+  exclude(group = "com.google.protobuf", module = "protobuf-javalite")
+}
+
 val canonicalVersionCode = 1800
 val canonicalVersionName = "8.40.2"
 val currentHotfixVersion = 0
@@ -619,9 +623,7 @@ dependencies {
   implementation(libs.androidx.emoji2)
   implementation(libs.androidx.paging.runtime)
   implementation(libs.androidx.paging.compose)
-  implementation(libs.unifiedpush.connector) {
-    exclude(group = "com.google.protobuf", module = "protobuf-javalite")
-  }
+  implementation(libs.unifiedpush.connector)
   implementation(libs.firebase.messaging) {
     exclude(group = "com.google.firebase", module = "firebase-core")
     exclude(group = "com.google.firebase", module = "firebase-analytics")
