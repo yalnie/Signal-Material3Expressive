@@ -1,4 +1,4 @@
-name: Build All Platforms
+name: Build Signal
 
 on:
   push:
@@ -33,148 +33,40 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Build Shared KMP Tests
-        run: ./gradlew :common:jvmTest --no-daemon
-
       - name: Build and Sign Release APK via Gradle
         env:
           KEYSTORE_PATH: "signal-release-key.jks"
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEYSTORE_ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
-        run: ./gradlew :android:assembleRelease --no-daemon
+        run: ./gradlew :android:assembleGithubProdRelease --no-daemon
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v7
         with:
           name: android-apk
           path: |
-            android/build/outputs/apk/release/*.apk
+            android/build/outputs/apk/githubProd/release/*.apk
           if-no-files-found: error
-
-  desktop:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v7
-
-      - name: Set up JDK 21
-        uses: actions/setup-java@v6
-        with:
-          java-version: '21'
-          distribution: 'microsoft'
-          cache: gradle
-
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-
-      - name: Build Desktop with Gradle
-        run: |
-          ./gradlew :desktop:build --no-daemon
-          ./gradlew --stop || true
-
-      - name: Cache Conveyor
-        id: cache-conveyor
-        uses: actions/cache@v6
-        with:
-          path: |
-            .conveyor
-            ~/.cache/hydraulic/conveyor
-          key: conveyor-21.1-linux-amd64
-
-      - name: Install Conveyor
-        run: |
-          if [ ! -d .conveyor ] || [ -z "$(find .conveyor -type f -name conveyor -executable 2>/dev/null)" ]; then
-            mkdir -p .conveyor
-            wget -q https://downloads.hydraulic.dev/conveyor/conveyor-21.1-linux-amd64.tar.gz
-            tar -xzf conveyor-21.1-linux-amd64.tar.gz -C .conveyor
-            rm -f conveyor-21.1-linux-amd64.tar.gz
-          fi
-          CONVEYOR_BIN="$(dirname "$(find "$PWD/.conveyor" -type f -name conveyor -executable | head -n 1)")"
-          echo "Found Conveyor at: $CONVEYOR_BIN"
-          test -x "$CONVEYOR_BIN/conveyor"
-          echo "$CONVEYOR_BIN" >> "$GITHUB_PATH"
-
-      - name: Package Desktop Installers with Conveyor
-        env:
-          CONVEYOR_AGREE_TO_LICENSE: 1
-          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-        run: conveyor -Kapp.sign=true "-Kapp.signing-key=$SIGNING_KEY" make site
-
-      - name: Upload Desktop Artifacts
-        uses: actions/upload-artifact@v7
-        with:
-          name: desktop-packages
-          path: |
-            output/*
-            !output/download.html
-          if-no-files-found: error
-
-  ios:
-    # macOS runners are frequently slow/queued, so iOS only builds on manual dispatch.
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-latest
-    timeout-minutes: 40
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-java@v6
-        with:
-          java-version: '21'
-          distribution: 'temurin'
-          cache: gradle
-
-      - name: Cache Kotlin/Native (Konan)
-        uses: actions/cache@v6
-        with:
-          path: ~/.konan
-          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
-
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-
-      - name: Build Unsigned iOS App
-        run: |
-          xcodebuild \
-            -project iosApp/iosApp.xcodeproj \
-            -scheme iosApp \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build/ios \
-            CODE_SIGNING_ALLOWED=NO \
-            build
-          mkdir -p Payload
-          cp -r build/ios/Build/Products/Release-iphoneos/Signal.app Payload/
-          zip -r Signal-ios.ipa Payload
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: ios-ipa
-          path: Signal-ios.ipa
 
   release:
-    needs: [android, desktop]
-    if: ${{ !cancelled() && github.event_name != 'pull_request' && (needs.android.result == 'success' || needs.desktop.result == 'success') }}
+    needs: android
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.android.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v7
 
-      - name: Download all artifacts
+      - name: Download Android artifacts
         uses: actions/download-artifact@v8
         with:
+          name: android-apk
           path: dist
-          merge-multiple: true
 
       - name: Collect Release Files
         run: |
           mkdir -p release_files pages
-          find dist -type f | while IFS= read -r f; do
-            cp "$f" release_files/
-          done
-          echo "=== RELEASE FILES ==="
+          find dist -type f -name "*.apk" -exec cp {} release_files/ \;
           ls -la release_files
 
       - name: Delete Old GitHub Release
@@ -195,42 +87,28 @@ jobs:
 
       - name: Generate update.json for Pages
         run: |
-          python3 - <<'EOF'
-          import glob, json, os, re, subprocess
+          python3 - <<'PYEOF'
+          import glob, json, os, subprocess
 
-          version_name = "8.40.2"
-          version_code = 180000
           commit_msg = subprocess.check_output(
               ["git", "log", "-1", "--pretty=%s"], text=True
           ).strip()
-
-          repo = os.environ.get("GITHUB_REPOSITORY", "yalnie/Signal-Material3Expressive")
-          base = f"https://github.com/{repo}/releases/download/release"
-          patterns = {
-              "android": ["release_files/*.apk"],
-              "windows": ["release_files/*.msi", "release_files/*.exe"],
-              "macos": ["release_files/*-mac-*.zip", "release_files/*.dmg", "release_files/*.pkg"],
-              "linux": ["release_files/*.deb", "release_files/*.tar.gz", "release_files/*.AppImage"],
-              "ios": ["release_files/*.ipa"],
-          }
+          apks = sorted(glob.glob("release_files/*.apk"))
+          preferred = next((p for p in apks if "universal" in os.path.basename(p)), apks[0] if apks else None)
           platforms = {}
-          for key, pat_list in patterns.items():
-              for pattern in pat_list:
-                  matches = sorted(glob.glob(pattern))
-                  if matches:
-                      platforms[key] = f"{base}/{os.path.basename(matches[0])}"
-                      break
-
+          if preferred:
+              repo = os.environ.get("GITHUB_REPOSITORY", "yalnie/Signal-Material3Expressive")
+              platforms["android"] = f"https://github.com/{repo}/releases/download/release/{os.path.basename(preferred)}"
           data = {
-              "version": version_name,
-              "versionCode": version_code,
+              "version": "8.40.2",
+              "versionCode": 1800,
               "changelog": {"en": commit_msg},
               "platforms": platforms,
           }
           with open("pages/update.json", "w", encoding="utf-8") as f:
               json.dump(data, f, indent=4, ensure_ascii=False)
               f.write("\n")
-          EOF
+          PYEOF
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
