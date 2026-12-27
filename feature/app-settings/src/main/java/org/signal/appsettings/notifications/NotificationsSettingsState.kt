@@ -18,8 +18,6 @@ data class NotificationsSettingsState(
   val notifyWhenContactJoinsSignal: Boolean = false,
   val deviceState: DeviceState = DeviceState(),
   val pushService: PushService = PushService.FCM,
-  val isFcmUsable: Boolean = true,
-  val isUnifiedPushUsable: Boolean = false,
   val dialog: Dialog = Dialog.None,
   val snackbar: Snackbar = Snackbar.None
 ) {
@@ -30,6 +28,12 @@ data class NotificationsSettingsState(
 
     /** Asks before resetting every notification setting, including each chat's. */
     data object ConfirmReset : Dialog
+
+    data object FcmUnavailable : Dialog
+
+    data object UnifiedPushUnavailable : Dialog
+
+    data object MollySocketSetup : Dialog
   }
 
   /** Whichever snackbar the screen is showing, if any. */

@@ -6,11 +6,13 @@
 package org.thoughtcrime.securesms.components.settings.app.notifications
 
 import androidx.lifecycle.viewModelScope
+import im.molly.unifiedpush.model.MollySocket
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -59,7 +61,10 @@ class NotificationsSettingsViewModel(
     }
 
     viewModelScope.launch {
-      NotificationsSettingsRepository.observeSelfChanges().collect { refresh() }
+      merge(
+        NotificationsSettingsRepository.observeSelfChanges(),
+        NotificationsSettingsRepository.observePushServiceChanges()
+      ).collect { refresh() }
     }
   }
 
@@ -93,12 +98,25 @@ class NotificationsSettingsViewModel(
       NotificationsSettingsEvent.NotificationProfilesClicked -> parentEventEmitter.navigateTo(AppSettingsRoute.NotificationsRoute.NotificationProfiles)
       is NotificationsSettingsEvent.PushServiceSelected -> {
         when (event.value) {
-          PushService.FCM -> if (NotificationsSettingsRepository.selectPushService(PushService.FCM)) refresh()
-          PushService.UNIFIED_PUSH -> {
-            if (NotificationsSettingsRepository.selectPushService(PushService.UNIFIED_PUSH)) {
+          PushService.FCM -> {
+            if (!NotificationsSettingsRepository.isFcmUsable()) {
+              _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.FcmUnavailable) }
+            } else if (NotificationsSettingsRepository.selectPushService(PushService.FCM)) {
               refresh()
-            } else {
-              _actions.send(NotificationsSettingsAction.OpenUnifiedPushDownload)
+            }
+          }
+          PushService.UNIFIED_PUSH -> {
+            when {
+              !NotificationsSettingsRepository.isUnifiedPushUsable() -> {
+                _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.UnifiedPushUnavailable) }
+              }
+              !NotificationsSettingsRepository.isUnifiedPushConfigured() -> {
+                _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.MollySocketSetup) }
+              }
+              NotificationsSettingsRepository.selectPushService(PushService.UNIFIED_PUSH) -> refresh()
+              else -> {
+                _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.MollySocketSetup) }
+              }
             }
           }
           PushService.BACKGROUND_CONNECTION -> {
@@ -111,6 +129,23 @@ class NotificationsSettingsViewModel(
           }
         }
       }
+      NotificationsSettingsEvent.FcmInstallConfirmed -> {
+        _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.None) }
+        _actions.send(NotificationsSettingsAction.OpenPlayServicesInstall)
+      }
+      NotificationsSettingsEvent.UnifiedPushInstallConfirmed -> {
+        _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.None) }
+        _actions.send(NotificationsSettingsAction.OpenUnifiedPushDownload)
+      }
+      NotificationsSettingsEvent.UnifiedPushSettingsClicked -> _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.MollySocketSetup) }
+      NotificationsSettingsEvent.MollySocketScanClicked -> {
+        _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.None) }
+        _actions.send(NotificationsSettingsAction.LaunchMollySocketQrScanner)
+      }
+      NotificationsSettingsEvent.MollySocketLearnMoreClicked -> {
+        _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.None) }
+        _actions.send(NotificationsSettingsAction.OpenMollySocketSetupGuide)
+      }
       NotificationsSettingsEvent.ResetClicked -> _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.ConfirmReset) }
       NotificationsSettingsEvent.ResetConfirmed -> {
         _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.None) }
@@ -118,6 +153,17 @@ class NotificationsSettingsViewModel(
       }
       NotificationsSettingsEvent.DialogDismissed -> _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.None) }
       NotificationsSettingsEvent.SnackbarDismissed -> _state.update { it.copy(snackbar = NotificationsSettingsState.Snackbar.None) }
+    }
+  }
+
+  fun onMollySocketScanned(mollySocket: MollySocket) {
+    viewModelScope.launch {
+      NotificationsSettingsRepository.setMollySocket(mollySocket)
+      if (NotificationsSettingsRepository.selectPushService(PushService.UNIFIED_PUSH)) {
+        refresh()
+      } else {
+        _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.UnifiedPushUnavailable) }
+      }
     }
   }
 

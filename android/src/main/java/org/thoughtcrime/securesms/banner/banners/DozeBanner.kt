@@ -30,7 +30,7 @@ import org.signal.core.ui.R as CoreUiR
 class DozeBanner(private val context: Context) : Banner<Unit>() {
 
   override val enabled: Boolean
-    get() = !SignalStore.account.fcmEnabled && !SignalStore.uiHints.hasPromptedOptimizeDoze() && !ServiceUtil.getPowerManager(context).isIgnoringBatteryOptimizations(context.packageName)
+    get() = !SignalStore.account.pushAvailable && !SignalStore.uiHints.hasPromptedOptimizeDoze() && !ServiceUtil.getPowerManager(context).isIgnoringBatteryOptimizations(context.packageName)
 
   override val dataFlow: Flow<Unit>
     get() = flowOf(Unit)

@@ -22,7 +22,9 @@ import androidx.annotation.Nullable;
 import com.google.android.gms.common.ConnectionResult;
 import com.google.android.gms.common.GoogleApiAvailability;
 
+import org.signal.core.util.eventbus.EventBus;
 import org.signal.core.util.logging.Log;
+import org.thoughtcrime.securesms.events.PushServiceEvent;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.gcm.FcmUtil;
 import org.thoughtcrime.securesms.jobmanager.Job;
@@ -43,12 +45,13 @@ import java.util.concurrent.TimeUnit;
 public class FcmRefreshJob extends BaseJob {
 
   public static final String KEY = "FcmRefreshJob";
+  public static final String QUEUE_KEY = KEY;
 
   private static final String TAG = Log.tag(FcmRefreshJob.class);
 
   public FcmRefreshJob() {
     this(new Job.Parameters.Builder()
-                           .setQueue("FcmRefreshJob")
+                           .setQueue(QUEUE_KEY)
                            .addConstraint(NetworkConstraint.KEY)
                            .setMaxAttempts(3)
                            .setLifespan(TimeUnit.HOURS.toMillis(6))
@@ -74,6 +77,20 @@ public class FcmRefreshJob extends BaseJob {
   public void onRun() throws Exception {
     if (SignalStore.account().isUnauthorizedReceived()) {
       Log.i(TAG, "No longer authorized. Ignoring.");
+      return;
+    }
+
+    if (!SignalStore.account().isFcmEnabled()) {
+      boolean wasFcmTokenSet = SignalStore.account().getFcmTokenLastSetTime() > 0;
+      if (wasFcmTokenSet) {
+        Log.i(TAG, "FCM is disabled: clearing existing token...");
+        try {
+          RequestResultUtil.successOrThrowNoError(SignalNetwork.accountApi().clearFcmToken());
+        } finally {
+          SignalStore.account().setFcmToken(null);
+        }
+      }
+      EventBus.getDefault().post(PushServiceEvent.INSTANCE);
       return;
     }
 
@@ -103,13 +120,10 @@ public class FcmRefreshJob extends BaseJob {
       RequestResultUtil.successOrThrowNoError(SignalNetwork.accountApi().setFcmToken(token.get()));
       SignalStore.account().setFcmToken(token.get());
 
-      if (!SignalStore.account().isFcmEnabled()) {
-        Log.w(TAG, "We had no Play Services, but were still able to get an FCM token! Re-enabling.");
-        SignalStore.account().setFcmEnabled(true);
-        AppDependencies.getJobManager().add(new RefreshAttributesJob());
+      if (oldToken == null) {
+        IncomingMessageObserver.stopForegroundService(context);
         AppDependencies.resetNetwork();
         AppDependencies.startNetwork();
-        IncomingMessageObserver.stopForegroundService(context);
       }
 
       if (SignalStore.settings().getForceWebsocketMode() == ForceWebsocketMode.ENABLED_AUTOMATICALLY) {
@@ -119,6 +133,8 @@ public class FcmRefreshJob extends BaseJob {
         AppDependencies.resetNetwork();
         AppDependencies.startNetwork();
       }
+
+      EventBus.getDefault().post(PushServiceEvent.INSTANCE);
     } else {
       throw new RetryLaterException(new IOException("Failed to retrieve a token."));
     }
@@ -141,6 +157,7 @@ public class FcmRefreshJob extends BaseJob {
         AppDependencies.getJobManager().add(new RefreshAttributesJob());
         AppDependencies.resetNetwork();
         AppDependencies.startNetwork();
+        EventBus.getDefault().post(PushServiceEvent.INSTANCE);
       }
     } else if (status == PlayServicesUtil.PlayServicesStatus.SUCCESS &&
                SignalStore.settings().getForceWebsocketMode() == ForceWebsocketMode.DISABLED_AUTOMATICALLY &&

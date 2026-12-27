@@ -1329,5 +1329,14 @@
     <string name="NotificationsSettingsScreen__push_service_fcm">Firebase Cloud Messaging (default)</string>
     <string name="NotificationsSettingsScreen__push_service_unifiedpush">UnifiedPush</string>
     <string name="NotificationsSettingsScreen__push_service_background">Signal Background Connection</string>
-    <string name="NotificationsSettingsScreen__push_service_fcm_unavailable">Firebase Cloud Messaging (unavailable)</string>
+    <string name="NotificationsSettingsScreen__push_service_fcm_unavailable_title">Google Play Services required</string>
+    <string name="NotificationsSettingsScreen__push_service_fcm_unavailable_message">Install or enable Google Play Services to use Firebase Cloud Messaging.</string>
+    <string name="NotificationsSettingsScreen__push_service_unifiedpush_unavailable_title">UnifiedPush not available</string>
+    <string name="NotificationsSettingsScreen__push_service_unifiedpush_unavailable_message">Install a UnifiedPush distributor to use UnifiedPush push notifications.</string>
+    <string name="NotificationsSettingsScreen__push_service_install">Install</string>
+    <string name="NotificationsSettingsScreen__push_service_configure_unifiedpush">Configure UnifiedPush</string>
+    <string name="NotificationDeliveryMethod__unifiedpush">UnifiedPush</string>
+    <string name="NotificationsSettingsFragment__to_use_unifiedpush_you_need_access_to_a_mollysocket_server">To use UnifiedPush, you need access to a MollySocket server to link your Signal account.\n\nStart by scanning the QR code provided by your server.</string>
+    <string name="NotificationsSettingsFragment__mollysocket_server">MollySocket server</string>
+    <string name="NotificationsSettingsFragment__scan_qr_code">Scan QR code</string>
 </resources>

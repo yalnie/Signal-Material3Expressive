@@ -8,6 +8,7 @@ package org.thoughtcrime.securesms.components.settings.app.notifications
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import androidx.activity.compose.LocalActivity
+import im.molly.unifiedpush.components.settings.app.notifications.MollySocketQrScannerActivity
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.runtime.Composable
@@ -23,6 +24,8 @@ import org.signal.appsettings.notifications.NotificationsSettingsScreen
 import org.signal.appsettings.routes.AppSettingsNavigationEvent
 import org.signal.core.ui.BottomSheetUtil
 import org.signal.core.ui.compose.CollectActions
+import org.signal.core.util.PlayServicesUtil
+import org.signal.core.util.PlayStoreUtil
 import org.signal.core.util.logging.Log
 import org.thoughtcrime.securesms.components.PromptBatterySaverDialogFragment
 import org.thoughtcrime.securesms.components.compose.DataSaverNotificationBottomSheet
@@ -33,6 +36,7 @@ import org.thoughtcrime.securesms.util.PowerManagerCompat
 
 private val TAG = Log.tag(NotificationsSettingsAction::class)
 private const val UNIFIED_PUSH_DOWNLOAD_URL = "https://unifiedpush.org/users/distributors/"
+private const val MOLLY_SOCKET_SETUP_URL = "https://github.com/mollyim/mollysocket"
 
 /**
  * App-wide notification settings, wired to their view model and to the system pickers and sheets they open.
@@ -61,6 +65,14 @@ fun NotificationsSettingsEntry(
     onResult = {}
   )
 
+  val mollySocketScanner = rememberLauncherForActivityResult(
+    contract = remember { MollySocketQrScannerActivity.Contract() }
+  ) { mollySocket ->
+    if (mollySocket != null) {
+      viewModel.onMollySocketScanned(mollySocket)
+    }
+  }
+
   CollectActions(viewModel.actions) { action ->
     when (action) {
       NotificationsSettingsAction.ShowTurnOnNotificationsSheet -> activity.asFragmentActivity(action) {
@@ -77,6 +89,9 @@ fun NotificationsSettingsEntry(
       NotificationsSettingsAction.ShowTroubleshootNotificationsDialog -> activity.asFragmentActivity(action) { PromptBatterySaverDialogFragment.show(it.supportFragmentManager) }
       NotificationsSettingsAction.ShowDataSaverDialog -> activity.asFragmentActivity(action) { DataSaverNotificationBottomSheet.show(it.supportFragmentManager) }
       NotificationsSettingsAction.OpenUnifiedPushDownload -> CommunicationActions.openBrowserLink(context, UNIFIED_PUSH_DOWNLOAD_URL)
+      NotificationsSettingsAction.OpenPlayServicesInstall -> PlayStoreUtil.openPlayStoreApp(context, PlayServicesUtil.PLAY_SERVICES_PACKAGE)
+      NotificationsSettingsAction.LaunchMollySocketQrScanner -> mollySocketScanner.launch(Unit)
+      NotificationsSettingsAction.OpenMollySocketSetupGuide -> CommunicationActions.openBrowserLink(context, MOLLY_SOCKET_SETUP_URL)
       NotificationsSettingsAction.RequestIgnoreBatteryOptimizations -> {
         if (activity != null) {
           PowerManagerCompat.requestIgnoreBatteryOptimizations(activity)

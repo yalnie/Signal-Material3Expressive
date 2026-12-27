@@ -99,6 +99,16 @@ sealed interface NotificationsSettingsEvent {
   /** A push service was picked. */
   data class PushServiceSelected(val value: PushService) : NotificationsSettingsEvent
 
+  data object FcmInstallConfirmed : NotificationsSettingsEvent
+
+  data object UnifiedPushInstallConfirmed : NotificationsSettingsEvent
+
+  data object UnifiedPushSettingsClicked : NotificationsSettingsEvent
+
+  data object MollySocketScanClicked : NotificationsSettingsEvent
+
+  data object MollySocketLearnMoreClicked : NotificationsSettingsEvent
+
   /** The reset row was tapped. */
   data object ResetClicked : NotificationsSettingsEvent
 

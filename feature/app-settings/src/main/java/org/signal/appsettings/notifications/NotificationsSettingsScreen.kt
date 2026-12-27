@@ -61,6 +61,7 @@ object NotificationsSettingsTestTags {
   const val ROW_NOTIFICATION_PROFILES = "notifications_settings_row_notification_profiles"
   const val ROW_RESET = "notifications_settings_row_reset"
   const val ROW_PUSH_SERVICE = "notifications_settings_row_push_service"
+  const val ROW_UNIFIEDPUSH_SETTINGS = "notifications_settings_row_unifiedpush_settings"
 }
 
 /**
@@ -380,11 +381,7 @@ fun NotificationsSettingsScreen(
         Rows.RadioListRow(
           text = stringResource(R.string.NotificationsSettingsScreen__push_service),
           labels = arrayOf(
-            if (state.isFcmUsable) {
-              stringResource(R.string.NotificationsSettingsScreen__push_service_fcm)
-            } else {
-              stringResource(R.string.NotificationsSettingsScreen__push_service_fcm_unavailable)
-            },
+            stringResource(R.string.NotificationsSettingsScreen__push_service_fcm),
             stringResource(R.string.NotificationsSettingsScreen__push_service_unifiedpush),
             stringResource(R.string.NotificationsSettingsScreen__push_service_background)
           ),
@@ -397,6 +394,16 @@ fun NotificationsSettingsScreen(
           onSelected = { onEvent(NotificationsSettingsEvent.PushServiceSelected(PushService.valueOf(it))) },
           modifier = Modifier.testTag(NotificationsSettingsTestTags.ROW_PUSH_SERVICE)
         )
+      }
+
+      if (state.pushService == PushService.UNIFIED_PUSH) {
+        item {
+          Rows.TextRow(
+            text = stringResource(R.string.NotificationsSettingsScreen__push_service_configure_unifiedpush),
+            onClick = { onEvent(NotificationsSettingsEvent.UnifiedPushSettingsClicked) },
+            modifier = Modifier.testTag(NotificationsSettingsTestTags.ROW_UNIFIEDPUSH_SETTINGS)
+          )
+        }
       }
     }
   }
@@ -413,6 +420,40 @@ fun NotificationsSettingsScreen(
         confirm = stringResource(R.string.NotificationsSettingsFragment__reset_confirm),
         onConfirm = { onEvent(NotificationsSettingsEvent.ResetConfirmed) },
         confirmColor = MaterialTheme.colorScheme.error
+      )
+    }
+    NotificationsSettingsState.Dialog.FcmUnavailable -> {
+      Dialogs.SimpleAlertDialog(
+        title = stringResource(R.string.NotificationsSettingsScreen__push_service_fcm_unavailable_title),
+        body = stringResource(R.string.NotificationsSettingsScreen__push_service_fcm_unavailable_message),
+        confirm = stringResource(R.string.NotificationsSettingsScreen__push_service_install),
+        dismiss = stringResource(android.R.string.cancel),
+        onConfirm = { onEvent(NotificationsSettingsEvent.FcmInstallConfirmed) },
+        onDeny = { onEvent(NotificationsSettingsEvent.DialogDismissed) },
+        onDismissRequest = { onEvent(NotificationsSettingsEvent.DialogDismissed) }
+      )
+    }
+    NotificationsSettingsState.Dialog.UnifiedPushUnavailable -> {
+      Dialogs.SimpleAlertDialog(
+        title = stringResource(R.string.NotificationsSettingsScreen__push_service_unifiedpush_unavailable_title),
+        body = stringResource(R.string.NotificationsSettingsScreen__push_service_unifiedpush_unavailable_message),
+        confirm = stringResource(R.string.NotificationsSettingsScreen__push_service_install),
+        dismiss = stringResource(android.R.string.cancel),
+        onConfirm = { onEvent(NotificationsSettingsEvent.UnifiedPushInstallConfirmed) },
+        onDeny = { onEvent(NotificationsSettingsEvent.DialogDismissed) },
+        onDismissRequest = { onEvent(NotificationsSettingsEvent.DialogDismissed) }
+      )
+    }
+    NotificationsSettingsState.Dialog.MollySocketSetup -> {
+      Dialogs.AdvancedAlertDialog(
+        title = stringResource(R.string.NotificationsSettingsFragment__mollysocket_server),
+        body = stringResource(R.string.NotificationsSettingsFragment__to_use_unifiedpush_you_need_access_to_a_mollysocket_server),
+        positive = stringResource(R.string.NotificationsSettingsFragment__scan_qr_code),
+        neutral = stringResource(CoreUiR.string.LearnMoreTextView_learn_more),
+        negative = stringResource(android.R.string.cancel),
+        onPositive = { onEvent(NotificationsSettingsEvent.MollySocketScanClicked) },
+        onNeutral = { onEvent(NotificationsSettingsEvent.MollySocketLearnMoreClicked) },
+        onNegative = { onEvent(NotificationsSettingsEvent.DialogDismissed) }
       )
     }
   }

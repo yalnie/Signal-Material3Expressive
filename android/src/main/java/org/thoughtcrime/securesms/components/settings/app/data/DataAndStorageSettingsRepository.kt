@@ -78,7 +78,7 @@ object DataAndStorageSettingsRepository {
 
   fun isStayConnectedInBackgroundEnabled(): Boolean = SignalStore.settings.shouldStayConnectedInBackground()
 
-  fun isPushAvailable(): Boolean = SignalStore.account.fcmEnabled
+  fun isPushAvailable(): Boolean = SignalStore.account.pushAvailable
 
   /** Stores the new mode and restarts the network so it takes effect. */
   suspend fun setStayConnectedInBackgroundEnabled(enabled: Boolean) {

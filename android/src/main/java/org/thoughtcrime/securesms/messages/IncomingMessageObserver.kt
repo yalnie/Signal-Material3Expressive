@@ -303,7 +303,7 @@ class IncomingMessageObserver(
 
     val registered = SignalStore.account.isRegistered
     val unauthorizedReceived = SignalStore.account.isUnauthorizedReceived
-    val fcmEnabled = SignalStore.account.fcmEnabled
+    val pushAvailable = SignalStore.account.pushAvailable
     val hasNetwork = internetConnection.isAssumedOnline
     val hasProxy = SignalStore.proxy.isProxyEnabled
     val stayConnected = SignalStore.settings.shouldStayConnectedInBackground()
@@ -323,7 +323,7 @@ class IncomingMessageObserver(
 
     Log.d(
       TAG,
-      "[$needsConnectionString] Network: $hasNetwork, Foreground: $isForeground, Time Since Last Interaction: $lastInteractionString, FCM: $fcmEnabled, WS Open or Keep-alives: $websocketAlreadyOpen, Registered: $registered, Unauthorized: $unauthorizedReceived, Proxy: $hasProxy, Stay connected: $stayConnected, Clock skew: $clockSkewDetected ($clockSkew)"
+      "[$needsConnectionString] Network: $hasNetwork, Foreground: $isForeground, Time Since Last Interaction: $lastInteractionString, Push available: $pushAvailable, WS Open or Keep-alives: $websocketAlreadyOpen, Registered: $registered, Unauthorized: $unauthorizedReceived, Proxy: $hasProxy, Stay connected: $stayConnected, Clock skew: $clockSkewDetected ($clockSkew)"
     )
     return reason
   }

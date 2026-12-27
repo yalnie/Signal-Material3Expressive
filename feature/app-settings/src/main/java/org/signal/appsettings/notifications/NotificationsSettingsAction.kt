@@ -37,6 +37,12 @@ sealed interface NotificationsSettingsAction {
   /** Open the UnifiedPush distributor download page. */
   data object OpenUnifiedPushDownload : NotificationsSettingsAction
 
+  data object OpenPlayServicesInstall : NotificationsSettingsAction
+
+  data object LaunchMollySocketQrScanner : NotificationsSettingsAction
+
+  data object OpenMollySocketSetupGuide : NotificationsSettingsAction
+
   /** Ask the system to let Signal ignore battery optimizations while using the background connection. */
   data object RequestIgnoreBatteryOptimizations : NotificationsSettingsAction
 }

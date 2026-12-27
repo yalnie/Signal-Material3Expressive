@@ -51,6 +51,22 @@ object PlayStoreUtil {
     }
   }
 
+  @JvmStatic
+  fun openPlayStoreApp(context: Context, packageName: String) {
+    val intent = Intent(Intent.ACTION_VIEW, "market://details?id=$packageName".toUri()).apply {
+      setPackage(PLAY_STORE_PACKAGE)
+      if (context !is Activity) {
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      }
+    }
+
+    try {
+      context.startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+      openBrowserLink(context, "https://play.google.com/store/apps/details?id=$packageName")
+    }
+  }
+
   /** Opens the system app info screen for the Play Store, where the user can enable it. */
   @JvmStatic
   fun openPlayStoreSettings(context: Context) {

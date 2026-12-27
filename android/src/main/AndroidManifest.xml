@@ -918,6 +918,12 @@
             android:theme="@style/Theme.Signal.DayNight.NoActionBar" />
 
         <activity
+            android:name="im.molly.unifiedpush.components.settings.app.notifications.MollySocketQrScannerActivity"
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
+            android:exported="false"
+            android:theme="@style/Theme.Signal.DayNight.NoActionBar" />
+
+        <activity
             android:name=".reactions.edit.EditReactionsActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
@@ -1390,13 +1396,17 @@
             </intent-filter>
         </service>
 
-        <service
-            android:name=".push.UnifiedPushService"
-            android:exported="false">
+        <receiver
+            android:name="im.molly.unifiedpush.receiver.UnifiedPushReceiver"
+            android:enabled="true"
+            android:exported="true">
             <intent-filter>
-                <action android:name="org.unifiedpush.android.connector.PUSH_EVENT" />
+                <action android:name="org.unifiedpush.android.connector.MESSAGE" />
+                <action android:name="org.unifiedpush.android.connector.UNREGISTERED" />
+                <action android:name="org.unifiedpush.android.connector.NEW_ENDPOINT" />
+                <action android:name="org.unifiedpush.android.connector.REGISTRATION_FAILED" />
             </intent-filter>
-        </service>
+        </receiver>
 
         <service
             android:name=".gcm.FcmJobService"

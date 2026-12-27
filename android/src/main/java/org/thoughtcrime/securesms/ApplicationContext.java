@@ -104,6 +104,7 @@ import org.thoughtcrime.securesms.jobs.RetrieveProfileJob;
 import org.thoughtcrime.securesms.jobs.RetrieveRemoteAnnouncementsJob;
 import org.thoughtcrime.securesms.jobs.StorageSyncJob;
 import org.thoughtcrime.securesms.jobs.StoryOnboardingDownloadJob;
+import org.thoughtcrime.securesms.jobs.UnifiedPushRefreshJob;
 import org.thoughtcrime.securesms.keyvalue.SignalStore;
 import org.thoughtcrime.securesms.logging.CustomSignalProtocolLogger;
 import org.thoughtcrime.securesms.logging.PersistentLogger;
@@ -114,7 +115,6 @@ import org.thoughtcrime.securesms.migrations.ApplicationMigrations;
 import org.thoughtcrime.securesms.mms.SignalGlideModule;
 import org.thoughtcrime.securesms.preferences.EditProxyActivity;
 import org.thoughtcrime.securesms.ratelimit.RateLimitUtil;
-import org.thoughtcrime.securesms.push.UnifiedPushIntegration;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.registration.util.RegistrationUtil;
 import org.thoughtcrime.securesms.registration.v2.AppContactSupportController;
@@ -142,6 +142,8 @@ import org.thoughtcrime.securesms.util.SignalLocalMetrics;
 import org.thoughtcrime.securesms.util.SignalUncaughtExceptionHandler;
 import org.thoughtcrime.securesms.util.SqlCipherLogTarget;
 import org.thoughtcrime.securesms.util.VersionTracker;
+import im.molly.unifiedpush.UnifiedPushDistributor;
+import org.signal.appsettings.notifications.PushService;
 import org.signal.locale.AppLocale;
 import org.whispersystems.signalservice.api.websocket.SignalWebSocket;
 
@@ -238,8 +240,7 @@ public class ApplicationContext extends Application implements AppForegroundObse
               .addNonBlocking(this::initializeRevealableMessageManager)
               .addNonBlocking(this::initializePendingRetryReceiptManager)
               .addNonBlocking(this::initializeScheduledMessageManager)
-              .addNonBlocking(this::initializeFcmCheck)
-              .addNonBlocking(() -> UnifiedPushIntegration.reRegisterIfNeeded(this))
+              .addNonBlocking(this::updatePushNotificationServices)
               .addNonBlocking(this::recordProcessExits)
               .addNonBlocking(PreKeysSyncJob::enqueueIfNeeded)
               .addNonBlocking(this::initializePeriodicTasks)
@@ -514,29 +515,59 @@ public class ApplicationContext extends Application implements AppForegroundObse
     }
   }
 
-  private void initializeFcmCheck() {
+  public void updatePushNotificationServices() {
     if (!SignalStore.account().isRegistered()) {
+      return;
+    }
+
+    PushService service = PushService.FCM;
+    try {
+      service = PushService.valueOf(SignalStore.settings().getPushService());
+    } catch (IllegalArgumentException ignored) {
+    }
+
+    boolean fcmEnabled         = SignalStore.account().isFcmEnabled();
+    boolean unifiedPushEnabled = SignalStore.unifiedpush().isEnabled();
+
+    if (service == PushService.UNIFIED_PUSH) {
+      if (fcmEnabled) {
+        Log.i(TAG, "UnifiedPush selected. Disabling FCM.");
+        updateFcmStatus(false);
+      }
+      if (!unifiedPushEnabled) {
+        Log.i(TAG, "Switching to UnifiedPush.");
+        updateUnifiedPushStatus(true);
+      } else {
+        AppDependencies.getJobManager().add(new UnifiedPushRefreshJob());
+      }
+      return;
+    }
+
+    if (unifiedPushEnabled) {
+      Log.i(TAG, "Switching away from UnifiedPush.");
+      updateUnifiedPushStatus(false);
+    }
+
+    if (service == PushService.BACKGROUND_CONNECTION) {
+      if (fcmEnabled) {
+        Log.i(TAG, "Background connection selected. Disabling FCM.");
+        updateFcmStatus(false);
+      }
       return;
     }
 
     PlayServicesUtil.PlayServicesStatus playServicesStatus = PlayServicesUtil.getPlayServicesStatus(this);
 
-    if (playServicesStatus == PlayServicesUtil.PlayServicesStatus.SUCCESS && !SignalStore.account().isFcmEnabled()) {
+    if (playServicesStatus == PlayServicesUtil.PlayServicesStatus.SUCCESS && !fcmEnabled) {
       Log.w(TAG, "Play Services are newly-available. Enabling FCM and updating server.");
-      SignalStore.account().setFcmEnabled(true);
-      AppDependencies.getJobManager().startChain(new FcmRefreshJob())
-                                      .then(new RefreshAttributesJob())
-                                      .enqueue();
+      updateFcmStatus(true);
       AppDependencies.resetNetwork();
       AppDependencies.startNetwork();
       IncomingMessageObserver.stopForegroundService(this);
-    } else if (playServicesStatus == PlayServicesUtil.PlayServicesStatus.MISSING && SignalStore.account().isFcmEnabled()) {
+    } else if (playServicesStatus == PlayServicesUtil.PlayServicesStatus.MISSING && fcmEnabled) {
       Log.w(TAG, "Play Services are no longer available. Attempting to get an FCM token anyway.");
       AppDependencies.getJobManager().add(new FcmRefreshJob());
-    } else if (playServicesStatus == PlayServicesUtil.PlayServicesStatus.MISSING && (System.currentTimeMillis() - SignalStore.misc().getLastMissingPlayServicesFcmVerificationTime()) > TimeUnit.DAYS.toMillis(3)) {
-      Log.i(TAG, "Play Services are unavailable, but it's been long enough that we should check and see if we can get an FCM token anyway.");
-      AppDependencies.getJobManager().add(new FcmRefreshJob());
-    } else if (SignalStore.account().isFcmEnabled()) {
+    } else if (fcmEnabled) {
       long lastSetTime = SignalStore.account().getFcmTokenLastSetTime();
       long nextSetTime = lastSetTime + TimeUnit.HOURS.toMillis(6);
       long now         = System.currentTimeMillis();
@@ -548,6 +579,23 @@ public class ApplicationContext extends Application implements AppForegroundObse
     } else {
       Log.d(TAG, "Play Services status: " + playServicesStatus + ", fcmEnabled: false. Skipping FCM check.");
     }
+  }
+
+  private void updateFcmStatus(boolean fcmEnabled) {
+    SignalStore.account().setFcmEnabled(fcmEnabled);
+    AppDependencies.getJobManager().startChain(new FcmRefreshJob())
+                                    .then(new RefreshAttributesJob())
+                                    .enqueue();
+  }
+
+  private void updateUnifiedPushStatus(boolean enabled) {
+    SignalStore.unifiedpush().setEnabled(enabled);
+    if (enabled) {
+      UnifiedPushDistributor.registerApp(SignalStore.unifiedpush().getVapidPublicKey());
+    } else if (!SignalStore.unifiedpush().getAirGapped()) {
+      UnifiedPushDistributor.unregisterApp();
+    }
+    AppDependencies.getJobManager().add(new UnifiedPushRefreshJob());
   }
 
   private void initializeExpiringMessageManager() {
