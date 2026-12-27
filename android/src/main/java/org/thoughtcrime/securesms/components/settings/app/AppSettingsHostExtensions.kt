@@ -19,9 +19,12 @@ import org.thoughtcrime.securesms.util.SignalE164Util
  */
 fun AppCompatActivity.recreateOnThemeChange() {
   SignalStore.settings.onConfigurationSettingChanged.observe(this) { key ->
-    if (key == SettingsValues.THEME) {
-      DynamicTheme.setDefaultDayNightMode(this)
-      recreate()
+    when (key) {
+      SettingsValues.THEME -> {
+        DynamicTheme.setDefaultDayNightMode(this)
+        recreate()
+      }
+      SettingsValues.DYNAMIC_COLORS -> recreate()
     }
   }
 }

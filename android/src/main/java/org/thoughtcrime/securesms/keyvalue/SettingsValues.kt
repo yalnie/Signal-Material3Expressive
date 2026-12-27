@@ -49,6 +49,7 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
     const val THREAD_TRIM_ENABLED = "pref_trim_threads"
 
     const val THEME = "settings.theme"
+    const val DYNAMIC_COLORS = "settings.dynamic.colors"
     const val MESSAGE_FONT_SIZE = "settings.message.font.size"
     const val PREFER_SYSTEM_EMOJI = "settings.use.system.emoji"
     const val ENTER_KEY_SENDS = "settings.enter.key.sends"
@@ -101,6 +102,7 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
     private const val MEDIA_DOWNLOAD_WIFI = "settings.media.download.wifi"
     private const val MEDIA_DOWNLOAD_ROAMING = "settings.media.download.roaming"
     private const val AUTOPLAY_STICKERS_AND_GIFS = "settings.chats.autoplayStickersAndGifs"
+    private const val PUSH_SERVICE = "settings.push.service"
     private const val ASSISTANT_SCREEN_SECURITY_DECLINED_AT = "settings.assistant.screen.security.declined.at"
 
     const val SCREEN_SECURITY_ENABLED = "settings.screen.security.enabled"
@@ -191,6 +193,10 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
 
   val onConfigurationSettingChanged: LiveData<String>
     get() = configurationSettingChanged
+
+  fun notifyDynamicColorsChanged() {
+    configurationSettingChanged.postValue(DYNAMIC_COLORS)
+  }
 
   var isLinkPreviewsEnabled: Boolean by booleanValue(LINK_PREVIEWS, false)
 
@@ -427,6 +433,8 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
   var useCompactNavigationBar: Boolean by booleanValue(USE_COMPACT_NAVIGATION_BAR, false)
 
   var isDynamicColorsEnabled: Boolean by booleanValue(USE_DYNAMIC_COLORS, true)
+
+  var pushService: String by stringValue(PUSH_SERVICE, "FCM")
 
   var passphraseDisabled: Boolean by booleanValue(PASSPHRASE_DISABLED, true)
 

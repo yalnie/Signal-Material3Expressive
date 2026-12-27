@@ -48,6 +48,7 @@ object DynamicColorsManager {
   fun setDynamicColorsEnabled(enabled: Boolean) {
     SignalStore.settings.isDynamicColorsEnabled = enabled
     _dynamicColorsEnabled.value = enabled
+    SignalStore.settings.notifyDynamicColorsChanged()
   }
 
   @JvmStatic
