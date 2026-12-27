@@ -16,7 +16,6 @@ sealed interface AppearanceSettingsAction {
   /** The theme changed, so the activity's splash screen theme has to follow it. */
   data class ApplySplashScreenTheme(val theme: AppearanceSettingsState.Theme) : AppearanceSettingsAction
 
-  /** Dynamic color changed, so the app restarts to recreate its activities with the new colors. */
   data object RestartForDynamicColors : AppearanceSettingsAction
 
   /** Opens [url] in the browser. */

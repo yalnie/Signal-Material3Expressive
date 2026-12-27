@@ -37,7 +37,6 @@ sealed interface AppearanceSettingsEvent {
   /** The user picked a theme from the theme list. */
   data class ThemeSelected(val theme: AppearanceSettingsState.Theme) : AppearanceSettingsEvent
 
-  /** The user toggled dynamic color. */
   data class DynamicColorsToggled(val enabled: Boolean) : AppearanceSettingsEvent
 
   /** The user tapped the chat color and wallpaper row. */
