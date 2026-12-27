@@ -7,7 +7,10 @@ package org.thoughtcrime.securesms.main
 
 import android.content.res.Configuration
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -22,10 +25,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationItemIconPosition
 import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarItem
-import androidx.compose.material3.ShortNavigationBarArrangement
 import androidx.compose.material3.ShortNavigationBarItemDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -71,44 +73,51 @@ fun MainNavigationBar(
   val configuration = LocalConfiguration.current
   val isHorizontal = navigationType == NavigationType.BAR_HORIZONTAL || configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
-  ShortNavigationBar(
-    containerColor = SignalTheme.colors.colorSurface2,
+  Surface(
+    color = SignalTheme.colors.colorSurface2,
     contentColor = MaterialTheme.colorScheme.onSurface,
-    modifier = Modifier.fillMaxWidth(),
-    windowInsets = WindowInsets(0, 0, 0, 0),
-    arrangement = if (isHorizontal) ShortNavigationBarArrangement.Centered else ShortNavigationBarArrangement.EqualWeight
+    modifier = Modifier.fillMaxWidth()
   ) {
-    state.destinations.forEach { destination ->
-      val badgeCount = when (destination) {
-        MainListRoute.Archive -> error("Not supported")
-        MainListRoute.Chats -> state.chatsCount
-        MainListRoute.Calls -> state.callsCount
-        MainListRoute.Stories -> state.storiesCount
-      }
+    Row(
+      modifier = Modifier
+        .fillMaxWidth()
+        .heightIn(min = 64.dp),
+      horizontalArrangement = if (isHorizontal) Arrangement.Center else Arrangement.Start,
+      verticalAlignment = Alignment.CenterVertically
+    ) {
+      MainNavigationBarState.ALL_DESTINATIONS.forEach { destination ->
+          val badgeCount = when (destination) {
+            MainListRoute.Archive -> error("Not supported")
+            MainListRoute.Chats -> state.chatsCount
+            MainListRoute.Calls -> state.callsCount
+            MainListRoute.Stories -> state.storiesCount
+          }
 
-      val selected = state.currentListLocation == destination
-      ShortNavigationBarItem(
-        selected = selected,
-        iconPosition = if (isHorizontal) NavigationItemIconPosition.Start else NavigationItemIconPosition.Top,
-        icon = {
-          NavigationDestinationIcon(destination, selected)
-        },
-        label = if (state.compact) null else {
-          { NavigationDestinationLabel(destination) }
-        },
-        colors = ShortNavigationBarItemDefaults.colors(
-          selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
-          selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
-          selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onSecondaryContainer,
-          selectedIndicatorColor = MaterialTheme.colorScheme.secondaryContainer,
-          unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-          unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-        ),
-        onClick = {
-          onDestinationSelected(destination)
-        },
-        modifier = Modifier.drawNavigationBarBadge(count = badgeCount, compact = state.compact)
-      )
+          val selected = state.currentListLocation == destination
+          ShortNavigationBarItem(
+            selected = selected,
+            iconPosition = if (isHorizontal) NavigationItemIconPosition.Start else NavigationItemIconPosition.Top,
+            icon = {
+              NavigationDestinationIcon(destination, selected)
+            },
+            label = if (state.compact) null else {
+              { NavigationDestinationLabel(destination) }
+            },
+            colors = ShortNavigationBarItemDefaults.colors(
+              selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+              selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
+              selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onSecondaryContainer,
+              selectedIndicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+              unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+              unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+            ),
+            onClick = {
+              onDestinationSelected(destination)
+            },
+            modifier = (if (isHorizontal) Modifier else Modifier.weight(1f))
+              .drawNavigationBarBadge(count = badgeCount, compact = state.compact)
+          )
+      }
     }
   }
 }
