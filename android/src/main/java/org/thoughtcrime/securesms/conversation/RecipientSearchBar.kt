@@ -11,12 +11,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,7 +55,6 @@ fun RecipientSearchBar(
   enabledKeyboardTypes: List<KeyboardType> = listOf(KeyboardType.Text, KeyboardType.Phone),
   onFocusChanged: (Boolean) -> Unit = {}
 ) {
-  val state = rememberSearchBarState()
   var keyboardType by remember(enabledKeyboardTypes) { mutableStateOf(enabledKeyboardTypes.first()) }
   val keyboardOptions = remember(keyboardType) {
     KeyboardOptions(
@@ -66,48 +63,42 @@ fun RecipientSearchBar(
     )
   }
 
-  SearchBar(
-    state = state,
-    inputField = {
-      TextField(
-        value = query,
-        onValueChange = onQueryChange,
-        modifier = inputModifier.onFocusChanged { onFocusChanged(it.isFocused) },
-        placeholder = { Text(hint, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        singleLine = true,
-        textStyle = TextStyle(textDirection = TextDirection.ContentOrLtr),
-        shape = SearchBarDefaults.inputFieldShape,
-        colors = TextFieldDefaults.colors(
-          unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-          focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-          disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-          focusedIndicatorColor = Color.Transparent,
-          disabledIndicatorColor = Color.Transparent,
-          unfocusedIndicatorColor = Color.Transparent
-        ),
-        keyboardOptions = keyboardOptions,
-        keyboardActions = KeyboardActions(
-          onSearch = { onSearch(query) }
-        ),
-        trailingIcon = {
-          val modifier = Modifier.padding(end = 4.dp)
-          if (query.isNotEmpty()) {
-            ClearQueryButton(
-              onClearQuery = { onQueryChange("") },
-              modifier = modifier
-            )
-          } else if (enabledKeyboardTypes.size > 1) {
-            KeyboardToggleButton(
-              keyboardType = keyboardType,
-              enabledKeyboardTypes = enabledKeyboardTypes,
-              onKeyboardTypeChange = { keyboardType = it },
-              modifier = modifier
-            )
-          }
-        }
-      )
-    },
-    modifier = modifier
+  TextField(
+    value = query,
+    onValueChange = onQueryChange,
+    modifier = modifier.then(inputModifier).onFocusChanged { onFocusChanged(it.isFocused) },
+    placeholder = { Text(hint, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+    singleLine = true,
+    textStyle = TextStyle(textDirection = TextDirection.ContentOrLtr),
+    shape = SearchBarDefaults.inputFieldShape,
+    colors = TextFieldDefaults.colors(
+      unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+      focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+      disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+      focusedIndicatorColor = Color.Transparent,
+      disabledIndicatorColor = Color.Transparent,
+      unfocusedIndicatorColor = Color.Transparent
+    ),
+    keyboardOptions = keyboardOptions,
+    keyboardActions = KeyboardActions(
+      onSearch = { onSearch(query) }
+    ),
+    trailingIcon = {
+      val trailingModifier = Modifier.padding(end = 4.dp)
+      if (query.isNotEmpty()) {
+        ClearQueryButton(
+          onClearQuery = { onQueryChange("") },
+          modifier = trailingModifier
+        )
+      } else if (enabledKeyboardTypes.size > 1) {
+        KeyboardToggleButton(
+          keyboardType = keyboardType,
+          enabledKeyboardTypes = enabledKeyboardTypes,
+          onKeyboardTypeChange = { keyboardType = it },
+          modifier = trailingModifier
+        )
+      }
+    }
   )
 }
 
