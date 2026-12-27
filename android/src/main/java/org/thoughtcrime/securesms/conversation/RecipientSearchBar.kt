@@ -53,6 +53,7 @@ fun RecipientSearchBar(
   onQueryChange: (String) -> Unit,
   onSearch: (String) -> Unit,
   modifier: Modifier = Modifier,
+  inputModifier: Modifier = Modifier,
   enabledKeyboardTypes: List<KeyboardType> = listOf(KeyboardType.Text, KeyboardType.Phone),
   onFocusChanged: (Boolean) -> Unit = {}
 ) {
@@ -71,7 +72,7 @@ fun RecipientSearchBar(
       TextField(
         value = query,
         onValueChange = onQueryChange,
-        modifier = Modifier.onFocusChanged { onFocusChanged(it.isFocused) },
+        modifier = inputModifier.onFocusChanged { onFocusChanged(it.isFocused) },
         placeholder = { Text(hint, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         singleLine = true,
         textStyle = TextStyle(textDirection = TextDirection.ContentOrLtr),

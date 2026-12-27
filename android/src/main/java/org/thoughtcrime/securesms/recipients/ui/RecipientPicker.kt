@@ -28,6 +28,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -91,11 +92,13 @@ fun RecipientPicker(
     modifier = modifier
   ) {
     val focusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
     var shouldRequestFocus by rememberSaveable { mutableStateOf(focusAndShowKeyboard) }
 
     LaunchedEffect(Unit) {
       if (shouldRequestFocus) {
         focusRequester.requestFocus()
+        keyboardController?.show()
       }
     }
 
@@ -111,9 +114,9 @@ fun RecipientPicker(
       onSearch = {},
       enabledKeyboardTypes = enabledKeyboardTypes,
       modifier = Modifier
-        .focusRequester(focusRequester)
         .fillMaxWidth()
-        .padding(horizontal = 16.dp)
+        .padding(horizontal = 16.dp),
+      inputModifier = Modifier.focusRequester(focusRequester)
     )
 
     belowSearchBar()

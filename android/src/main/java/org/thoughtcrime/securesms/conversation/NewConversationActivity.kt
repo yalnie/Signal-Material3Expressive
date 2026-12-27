@@ -20,6 +20,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -251,45 +252,48 @@ private fun NewConversationScreenUi(
 @Composable
 private fun TopAppBarActions(callbacks: NewConversationUiCallbacks) {
   val menuController = remember { DropdownMenus.MenuController() }
-  IconButton(
-    onClick = { menuController.show() },
-    modifier = Modifier.padding(horizontal = 8.dp)
-  ) {
-    Icon(
-      imageVector = ImageVector.vectorResource(R.drawable.symbol_more_vertical),
-      contentDescription = stringResource(R.string.NewConversationActivity__accessibility_open_top_bar_menu)
-    )
-  }
 
-  DropdownMenus.Menu(
-    controller = menuController,
-    offsetX = 24.dp,
-    offsetY = 0.dp,
-    modifier = Modifier
-  ) {
-    DropdownMenus.Item(
-      text = { Text(text = stringResource(R.string.new_conversation_activity__refresh)) },
-      onClick = {
-        callbacks.onRefresh()
-        menuController.hide()
-      }
-    )
+  Box {
+    IconButton(
+      onClick = { menuController.show() },
+      modifier = Modifier.padding(horizontal = 8.dp)
+    ) {
+      Icon(
+        imageVector = ImageVector.vectorResource(R.drawable.symbol_more_vertical),
+        contentDescription = stringResource(R.string.NewConversationActivity__accessibility_open_top_bar_menu)
+      )
+    }
 
-    DropdownMenus.Item(
-      text = { Text(text = stringResource(R.string.text_secure_normal__menu_new_group)) },
-      onClick = {
-        callbacks.onCreateNewGroup()
-        menuController.hide()
-      }
-    )
+    DropdownMenus.Menu(
+      controller = menuController,
+      offsetX = 0.dp,
+      offsetY = 0.dp,
+      modifier = Modifier
+    ) {
+      DropdownMenus.Item(
+        text = { Text(text = stringResource(R.string.new_conversation_activity__refresh)) },
+        onClick = {
+          callbacks.onRefresh()
+          menuController.hide()
+        }
+      )
 
-    DropdownMenus.Item(
-      text = { Text(text = stringResource(R.string.text_secure_normal__invite_friends)) },
-      onClick = {
-        callbacks.onInviteToSignal()
-        menuController.hide()
-      }
-    )
+      DropdownMenus.Item(
+        text = { Text(text = stringResource(R.string.text_secure_normal__menu_new_group)) },
+        onClick = {
+          callbacks.onCreateNewGroup()
+          menuController.hide()
+        }
+      )
+
+      DropdownMenus.Item(
+        text = { Text(text = stringResource(R.string.text_secure_normal__invite_friends)) },
+        onClick = {
+          callbacks.onInviteToSignal()
+          menuController.hide()
+        }
+      )
+    }
   }
 }
 
