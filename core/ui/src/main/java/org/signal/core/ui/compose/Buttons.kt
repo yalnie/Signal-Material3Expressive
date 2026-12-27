@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
@@ -28,6 +27,7 @@ import androidx.compose.material3.ButtonElevation
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
@@ -81,9 +81,9 @@ object Buttons {
   ) {
     Button(
       onClick = onClick,
+      shapes = ButtonDefaults.shapes(shape = shape),
       modifier = modifier,
       enabled = enabled,
-      shape = shape,
       colors = colors,
       elevation = elevation,
       border = border,
@@ -108,9 +108,9 @@ object Buttons {
   ) {
     FilledTonalButton(
       onClick = onClick,
+      shapes = ButtonDefaults.shapes(shape = shape),
       modifier = modifier,
       enabled = enabled,
-      shape = shape,
       colors = colors,
       elevation = elevation,
       border = border,
@@ -135,9 +135,9 @@ object Buttons {
   ) {
     FilledTonalButton(
       onClick = onClick,
+      shapes = ButtonDefaults.shapes(shape = shape),
       modifier = modifier,
       enabled = enabled,
-      shape = shape,
       colors = colors,
       elevation = elevation,
       border = border,
@@ -165,9 +165,9 @@ object Buttons {
   ) {
     Button(
       onClick = onClick,
+      shapes = ButtonDefaults.shapes(shape = shape),
       modifier = modifier.heightIn(min = 32.dp),
       enabled = enabled,
-      shape = shape,
       colors = colors,
       elevation = elevation,
       border = border,
@@ -241,7 +241,7 @@ object Buttons {
     ) {
       FilledTonalIconButton(
         onClick = onClick,
-        shape = RoundedCornerShape(18.dp),
+        shapes = IconButtonDefaults.shapes(),
         modifier = Modifier.size(56.dp),
         enabled = enabled,
         content = imageContent
