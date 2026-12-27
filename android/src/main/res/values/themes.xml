@@ -139,7 +139,7 @@
         <!-- Allows for Overrides -->
     </style>
 
-    <style name="TextSecure.BaseLightTheme" parent="@style/Theme.Material3.Light">
+    <style name="TextSecure.BaseLightTheme" parent="@style/Theme.Material3Expressive.Light">
         <item name="theme_type">light</item>
         <item name="fullScreenDialogStyle">@style/Signal.DayNight.Dialog.FullScreen</item>
         <item name="fixedRoundedCornerBottomSheetStyle">@style/Widget.Signal.FixedRoundedCorners</item>
@@ -161,7 +161,7 @@
         <item name="colorSecondaryContainer">@color/signal_colorSecondaryContainer</item>
         <item name="colorSurface">@color/signal_colorSurface</item>
         <item name="colorSurfaceVariant">@color/signal_colorSurfaceVariant</item>
-        <item name="colorSurfaceContainer">@color/signal_colorSurface</item>
+        <item name="colorSurfaceContainer">@color/signal_colorSurfaceContainer</item>
         <item name="colorOnPrimary">@color/signal_colorOnPrimary</item>
         <item name="colorOnPrimaryContainer">@color/signal_colorOnPrimaryContainer</item>
         <item name="colorOnSecondary">@color/signal_colorOnSecondary</item>
@@ -170,6 +170,36 @@
         <item name="colorOnSurfaceVariant">@color/signal_colorOnSurfaceVariant</item>
         <item name="colorOnBackground">@color/signal_colorOnBackground</item>
         <item name="colorOutline">@color/signal_colorOutline</item>
+        <item name="colorOutlineVariant">@color/signal_colorOutlineVariant</item>
+        <item name="colorTertiary">@color/signal_colorTertiary</item>
+        <item name="colorOnTertiary">@color/signal_colorOnTertiary</item>
+        <item name="colorTertiaryContainer">@color/signal_colorTertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/signal_colorOnTertiaryContainer</item>
+        <item name="colorError">@color/signal_colorError</item>
+        <item name="colorOnError">@color/signal_colorOnError</item>
+        <item name="colorErrorContainer">@color/signal_colorErrorContainer</item>
+        <item name="colorOnErrorContainer">@color/signal_colorOnErrorContainer</item>
+        <item name="colorSurfaceDim">@color/signal_colorSurfaceDim</item>
+        <item name="colorSurfaceBright">@color/signal_colorSurfaceBright</item>
+        <item name="colorSurfaceContainerLowest">@color/signal_colorSurfaceContainerLowest</item>
+        <item name="colorSurfaceContainerLow">@color/signal_colorSurfaceContainerLow</item>
+        <item name="colorSurfaceContainerHigh">@color/signal_colorSurfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/signal_colorSurfaceContainerHighest</item>
+        <item name="colorPrimaryFixed">@color/signal_colorPrimaryFixed</item>
+        <item name="colorPrimaryFixedDim">@color/signal_colorPrimaryFixedDim</item>
+        <item name="colorOnPrimaryFixed">@color/signal_colorOnPrimaryFixed</item>
+        <item name="colorOnPrimaryFixedVariant">@color/signal_colorOnPrimaryFixedVariant</item>
+        <item name="colorSecondaryFixed">@color/signal_colorSecondaryFixed</item>
+        <item name="colorSecondaryFixedDim">@color/signal_colorSecondaryFixedDim</item>
+        <item name="colorOnSecondaryFixed">@color/signal_colorOnSecondaryFixed</item>
+        <item name="colorOnSecondaryFixedVariant">@color/signal_colorOnSecondaryFixedVariant</item>
+        <item name="colorTertiaryFixed">@color/signal_colorTertiaryFixed</item>
+        <item name="colorTertiaryFixedDim">@color/signal_colorTertiaryFixedDim</item>
+        <item name="colorOnTertiaryFixed">@color/signal_colorOnTertiaryFixed</item>
+        <item name="colorOnTertiaryFixedVariant">@color/signal_colorOnTertiaryFixedVariant</item>
+        <item name="colorSurfaceInverse">@color/signal_colorInverseSurface</item>
+        <item name="colorOnSurfaceInverse">@color/signal_colorInverseOnSurface</item>
+        <item name="colorPrimaryInverse">@color/signal_colorInversePrimary</item>
         <item name="colorAccent">@color/signal_colorPrimary</item>
         <item name="colorControlActivated">@color/signal_colorPrimary</item>
         <item name="colorControlHighlight">@color/transparent_black_10</item>
@@ -242,7 +272,7 @@
         <!-- leave empty to allow overriding -->
     </style>
 
-    <style name="TextSecure.BaseDarkTheme" parent="@style/Theme.Material3.Dark">
+    <style name="TextSecure.BaseDarkTheme" parent="@style/Theme.Material3Expressive.Dark">
         <item name="theme_type">dark</item>
         <item name="fullScreenDialogStyle">@style/Signal.DayNight.Dialog.FullScreen</item>
         <item name="fixedRoundedCornerBottomSheetStyle">@style/Widget.Signal.FixedRoundedCorners</item>
@@ -260,7 +290,7 @@
         <item name="colorSecondaryContainer">@color/signal_colorSecondaryContainer</item>
         <item name="colorSurface">@color/signal_colorSurface</item>
         <item name="colorSurfaceVariant">@color/signal_colorSurfaceVariant</item>
-        <item name="colorSurfaceContainer">@color/signal_colorSurface</item>
+        <item name="colorSurfaceContainer">@color/signal_colorSurfaceContainer</item>
         <item name="colorOnPrimary">@color/signal_colorOnPrimary</item>
         <item name="colorOnPrimaryContainer">@color/signal_colorOnPrimaryContainer</item>
         <item name="colorOnSecondary">@color/signal_colorOnSecondary</item>
@@ -269,6 +299,36 @@
         <item name="colorOnSurfaceVariant">@color/signal_colorOnSurfaceVariant</item>
         <item name="colorOnBackground">@color/signal_colorOnBackground</item>
         <item name="colorOutline">@color/signal_colorOutline</item>
+        <item name="colorOutlineVariant">@color/signal_colorOutlineVariant</item>
+        <item name="colorTertiary">@color/signal_colorTertiary</item>
+        <item name="colorOnTertiary">@color/signal_colorOnTertiary</item>
+        <item name="colorTertiaryContainer">@color/signal_colorTertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/signal_colorOnTertiaryContainer</item>
+        <item name="colorError">@color/signal_colorError</item>
+        <item name="colorOnError">@color/signal_colorOnError</item>
+        <item name="colorErrorContainer">@color/signal_colorErrorContainer</item>
+        <item name="colorOnErrorContainer">@color/signal_colorOnErrorContainer</item>
+        <item name="colorSurfaceDim">@color/signal_colorSurfaceDim</item>
+        <item name="colorSurfaceBright">@color/signal_colorSurfaceBright</item>
+        <item name="colorSurfaceContainerLowest">@color/signal_colorSurfaceContainerLowest</item>
+        <item name="colorSurfaceContainerLow">@color/signal_colorSurfaceContainerLow</item>
+        <item name="colorSurfaceContainerHigh">@color/signal_colorSurfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/signal_colorSurfaceContainerHighest</item>
+        <item name="colorPrimaryFixed">@color/signal_colorPrimaryFixed</item>
+        <item name="colorPrimaryFixedDim">@color/signal_colorPrimaryFixedDim</item>
+        <item name="colorOnPrimaryFixed">@color/signal_colorOnPrimaryFixed</item>
+        <item name="colorOnPrimaryFixedVariant">@color/signal_colorOnPrimaryFixedVariant</item>
+        <item name="colorSecondaryFixed">@color/signal_colorSecondaryFixed</item>
+        <item name="colorSecondaryFixedDim">@color/signal_colorSecondaryFixedDim</item>
+        <item name="colorOnSecondaryFixed">@color/signal_colorOnSecondaryFixed</item>
+        <item name="colorOnSecondaryFixedVariant">@color/signal_colorOnSecondaryFixedVariant</item>
+        <item name="colorTertiaryFixed">@color/signal_colorTertiaryFixed</item>
+        <item name="colorTertiaryFixedDim">@color/signal_colorTertiaryFixedDim</item>
+        <item name="colorOnTertiaryFixed">@color/signal_colorOnTertiaryFixed</item>
+        <item name="colorOnTertiaryFixedVariant">@color/signal_colorOnTertiaryFixedVariant</item>
+        <item name="colorSurfaceInverse">@color/signal_colorInverseSurface</item>
+        <item name="colorOnSurfaceInverse">@color/signal_colorInverseOnSurface</item>
+        <item name="colorPrimaryInverse">@color/signal_colorInversePrimary</item>
         <item name="colorAccent">@color/signal_colorPrimary</item>
         <item name="colorControlActivated">@color/signal_colorPrimary</item>
         <item name="colorControlHighlight">@color/transparent_white_10</item>
@@ -339,11 +399,11 @@
         <item name="collapsingToolbarLayoutStyle">@style/Signal.Widget.CollapsingToolbar</item>
     </style>
 
-    <style name="Theme.Signal.AlertDialog.Light.Cornered" parent="MaterialAlertDialog.Material3">
+    <style name="Theme.Signal.AlertDialog.Light.Cornered" parent="MaterialAlertDialog.Material3Expressive">
         <item name="android:windowBackground">@drawable/dialog_corners</item>
     </style>
 
-    <style name="Theme.Signal.AlertDialog.Dark.Cornered" parent="MaterialAlertDialog.Material3">
+    <style name="Theme.Signal.AlertDialog.Dark.Cornered" parent="MaterialAlertDialog.Material3Expressive">
         <item name="android:windowBackground">@drawable/dialog_corners</item>
     </style>
 
@@ -556,7 +616,7 @@
         <item name="backgroundTint">@color/signal_colorSurface1</item>
     </style>
 
-    <style name="Widget.Signal.BottomSheet.MaterialButtonStyle" parent="Widget.Material3.Button.TextButton.Dialog.Flush">
+    <style name="Widget.Signal.BottomSheet.MaterialButtonStyle" parent="Widget.Material3Expressive.Button.TextButton.Dialog.Flush">
         <item name="android:lines">@null</item>
         <item name="android:singleLine">false</item>
     </style>
@@ -605,7 +665,7 @@
         <item name="android:statusBarColor" tools:ignore="NewApi">@color/transparent</item>
     </style>
 
-    <style name="Signal.Chip.Action" parent="Widget.MaterialComponents.Chip.Action">
+    <style name="Signal.Chip.Action" parent="Widget.Material3.Chip.Assist">
         <item name="chipIconSize">24dp</item>
         <item name="chipStartPadding">0dp</item>
         <item name="closeIconEndPadding">8dp</item>
@@ -619,7 +679,7 @@
         <item name="android:textColor">@color/signal_colorOnSurface</item>
         <item name="chipBackgroundColor">@color/signal_colorSurfaceVariant</item>
         <item name="closeIconTint">@color/signal_colorOnSurface</item>
-        <item name="chipCornerRadius">8dp</item>
+        <item name="chipCornerRadius">12dp</item>
         <item name="android:textAppearance">@style/Signal.Text.LabelLarge</item>
     </style>
 
