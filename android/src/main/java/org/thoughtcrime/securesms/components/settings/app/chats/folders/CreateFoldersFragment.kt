@@ -25,7 +25,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -63,6 +62,7 @@ import org.signal.core.ui.compose.Dividers
 import org.signal.core.ui.compose.Previews
 import org.signal.core.ui.compose.Scaffolds
 import org.signal.core.ui.compose.SignalIcons
+import org.signal.core.ui.compose.Switches
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.AvatarImage
 import org.thoughtcrime.securesms.components.settings.app.appSettingsRouter
@@ -459,7 +459,7 @@ private fun ShowUnreadSection(state: ChatFoldersSettingsState, onToggleShowUnrea
         color = MaterialTheme.colorScheme.onSurfaceVariant
       )
     }
-    Switch(
+    Switches.Switch(
       checked = state.currentFolder.folderRecord.showUnread,
       onCheckedChange = onToggleShowUnread
     )
@@ -481,7 +481,7 @@ private fun ShowMutedSection(state: ChatFoldersSettingsState, onToggleShowMuted:
         style = MaterialTheme.typography.bodyLarge
       )
     }
-    Switch(
+    Switches.Switch(
       checked = state.currentFolder.folderRecord.showMutedChats,
       onCheckedChange = onToggleShowMuted
     )

@@ -22,7 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -48,6 +47,7 @@ import org.signal.core.ui.compose.Pickers
 import org.signal.core.ui.compose.Scaffolds
 import org.signal.core.ui.compose.SignalIcons
 import org.signal.core.ui.compose.SignalPreviewWrapper
+import org.signal.core.ui.compose.Switches
 import org.signal.core.ui.util.ExpirationUtil
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
@@ -138,7 +138,7 @@ fun ScreenLockSettingsScreen(
             modifier = Modifier.weight(1f)
           )
           Spacer(Modifier.width(16.dp))
-          Switch(
+          Switches.Switch(
             checked = state.isScreenLockEnabled,
             enabled = state.canAuthenticate,
             onCheckedChange = { enabled ->

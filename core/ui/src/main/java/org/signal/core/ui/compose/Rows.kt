@@ -27,7 +27,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -395,7 +394,7 @@ object Rows {
             modifier = Modifier.minimumInteractiveComponentSize()
           )
         } else {
-          Switch(
+          Switches.Switch(
             checked = state.checked,
             enabled = state.enabled,
             onCheckedChange = state.onCheckChanged,

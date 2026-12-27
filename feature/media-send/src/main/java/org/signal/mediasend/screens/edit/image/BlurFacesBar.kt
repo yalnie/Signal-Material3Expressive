@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import org.signal.core.ui.compose.DayNightPreviews
 import org.signal.core.ui.compose.Previews
 import org.signal.core.ui.compose.theme.SignalTheme
+import org.signal.core.ui.compose.Switches
 import org.signal.mediasend.R
 
 /**
@@ -43,7 +43,7 @@ internal fun BlurFacesBar(
   ) {
     Text(text = stringResource(R.string.BlurFacesBar__blur_faces))
     Spacer(modifier = Modifier.weight(1f))
-    Switch(
+    Switches.Switch(
       checked = checked,
       onCheckedChange = onCheckedChange
     )

@@ -325,6 +325,7 @@
 
     <style name="Widget.Signal.CompoundButton.MaterialSwitch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
         <item name="materialThemeOverlay">@style/ThemeOverlay.Signal.MaterialSwitch</item>
+        <item name="thumbIcon">@drawable/ic_check_24</item>
     </style>
 
     <style name="Signal.ThemeOverlay.TextInputLayout" parent="ThemeOverlay.Material3">

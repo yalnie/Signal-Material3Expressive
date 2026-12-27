@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -32,6 +31,7 @@ import com.google.accompanist.drawablepainter.rememberDrawablePainter
 import org.signal.core.ui.compose.DayNightPreviews
 import org.signal.core.ui.compose.SignalPreviewWrapper
 import org.signal.core.ui.compose.horizontalGutters
+import org.signal.core.ui.compose.Switches
 import org.signal.emoji.EmojiUtil
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfile
@@ -110,7 +110,7 @@ fun NotificationProfileRow(
     }
 
     if (showSwitch) {
-      Switch(
+      Switches.Switch(
         checked = activeStatus != null,
         onCheckedChange = { onClick(profile.id) },
         enabled = enabled
