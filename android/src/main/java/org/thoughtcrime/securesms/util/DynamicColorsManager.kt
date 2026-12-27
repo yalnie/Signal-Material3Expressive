@@ -4,6 +4,8 @@ import android.app.Activity
 import android.app.Application
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -18,11 +20,18 @@ import com.google.android.material.color.SignalColorResourcesLoader
 import org.signal.core.ui.R as CoreUiR
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.keyvalue.SignalStore
+import java.util.Collections
+import java.util.WeakHashMap
 
 object DynamicColorsManager {
 
   private val _dynamicColorsEnabled = MutableStateFlow(false)
   val dynamicColorsEnabled: StateFlow<Boolean> = _dynamicColorsEnabled.asStateFlow()
+
+  private val activities = Collections.newSetFromMap(WeakHashMap<Activity, Boolean>())
+  private val startedActivities = Collections.newSetFromMap(WeakHashMap<Activity, Boolean>())
+  private val pendingRecreate = Collections.newSetFromMap(WeakHashMap<Activity, Boolean>())
+  private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
 
   @JvmStatic
   fun isSupported(): Boolean = DynamicColors.isDynamicColorAvailable()
@@ -46,9 +55,26 @@ object DynamicColorsManager {
 
   @JvmStatic
   fun setDynamicColorsEnabled(enabled: Boolean) {
+    val changed = SignalStore.settings.isDynamicColorsEnabled != enabled
     SignalStore.settings.isDynamicColorsEnabled = enabled
     _dynamicColorsEnabled.value = enabled
     SignalStore.settings.notifyDynamicColorsChanged()
+
+    if (changed) {
+      val snapshot = activities.toList()
+      mainHandler.post {
+        snapshot.forEach { activity ->
+          if (activity.isFinishing || activity.isDestroyed) {
+            return@forEach
+          }
+          if (startedActivities.contains(activity)) {
+            activity.recreate()
+          } else {
+            pendingRecreate.add(activity)
+          }
+        }
+      }
+    }
   }
 
   @JvmStatic
@@ -73,13 +99,35 @@ object DynamicColorsManager {
         }
       }
 
-      override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
-      override fun onActivityStarted(activity: Activity) = Unit
+      override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
+        activities.add(activity)
+      }
+
+      override fun onActivityStarted(activity: Activity) {
+        startedActivities.add(activity)
+        if (pendingRecreate.remove(activity)) {
+          mainHandler.post {
+            if (!activity.isFinishing && !activity.isDestroyed) {
+              activity.recreate()
+            }
+          }
+        }
+      }
+
       override fun onActivityResumed(activity: Activity) = Unit
       override fun onActivityPaused(activity: Activity) = Unit
-      override fun onActivityStopped(activity: Activity) = Unit
+
+      override fun onActivityStopped(activity: Activity) {
+        startedActivities.remove(activity)
+      }
+
       override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
-      override fun onActivityDestroyed(activity: Activity) = Unit
+
+      override fun onActivityDestroyed(activity: Activity) {
+        activities.remove(activity)
+        startedActivities.remove(activity)
+        pendingRecreate.remove(activity)
+      }
     })
   }
 
