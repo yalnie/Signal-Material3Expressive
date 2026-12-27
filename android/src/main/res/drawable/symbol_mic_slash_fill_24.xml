@@ -1,21 +1,9 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="28dp"
     android:height="28dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:fillColor="@color/signal_light_colorOnSecondaryContainer"
-        android:pathData="M7.5 12v-1.14l5.52 5.52C12.7 16.46 12.35 16.5 12 16.5c-2.49 0-4.5-2.01-4.5-4.5Z"/>
-    <path
-        android:fillColor="@color/signal_light_colorOnSecondaryContainer"
-        android:pathData="M12 18.13c0.82 0 1.6-0.17 2.31-0.46L15.63 19c-0.84 0.44-1.77 0.73-2.76 0.84v1.3H16c0.48 0 0.88 0.39 0.88 0.87s-0.4 0.88-0.88 0.88H8c-0.48 0-0.88-0.4-0.88-0.88s0.4-0.88 0.88-0.88h3.13v-1.3c-3.94-0.43-7-3.77-7-7.82v-1.5c0-0.48 0.39-0.88 0.87-0.88s0.88 0.4 0.88 0.88V12c0 3.38 2.74 6.13 6.12 6.13Z"/>
-    <path
-        android:fillColor="@color/signal_light_colorOnSecondaryContainer"
-        android:pathData="M17.67 14.31L19 15.63c0.57-1.09 0.89-2.32 0.89-3.63v-1.5c0-0.48-0.4-0.88-0.88-0.88s-0.88 0.4-0.88 0.88V12c0 0.82-0.16 1.6-0.45 2.31Z"/>
-    <path
-        android:fillColor="@color/signal_light_colorOnSecondaryContainer"
-        android:pathData="M7.78 4.42l8.6 8.6c0.08-0.32 0.12-0.67 0.12-1.02V6c0-2.49-2.01-4.5-4.5-4.5-1.93 0-3.58 1.22-4.22 2.92Z"/>
-    <path
-        android:fillColor="@color/signal_light_colorOnSecondaryContainer"
-        android:pathData="M4.12 2.88c-0.34-0.34-0.9-0.34-1.24 0-0.34 0.34-0.34 0.9 0 1.24l17 17c0.34 0.34 0.9 0.34 1.24 0 0.34-0.34 0.34-0.9 0-1.24l-17-17Z"/>
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+  <path
+      android:fillColor="@color/signal_light_colorOnSecondaryContainer"
+      android:pathData="M672,583Q658,575 654,558.5Q650,542 658,528Q665,517 669.5,504.5Q674,492 676,479Q680,462 691.5,451Q703,440 720,440Q737,440 748,452Q759,464 757,481Q754,504 746.5,526Q739,548 727,568Q719,582 702.5,586.5Q686,591 672,583ZM532,418L383,269Q372,258 366,243.5Q360,229 360,213L360,200Q360,150 395,115Q430,80 480,80Q530,80 565,115Q600,150 600,200L600,389Q600,416 575.5,426.5Q551,437 532,418ZM440,800L440,716Q348,704 282.5,639Q217,574 203,481Q201,464 212,452Q223,440 240,440Q257,440 268.5,451.5Q280,463 284,480Q298,550 353.5,595Q409,640 480,640Q514,640 544.5,629.5Q575,619 600,600L657,657Q628,680 593.5,695.5Q559,711 520,716L520,800Q520,817 508.5,828.5Q497,840 480,840Q463,840 451.5,828.5Q440,817 440,800ZM764,876L84,196Q73,185 73,168Q73,151 84,140Q95,129 112,129Q129,129 140,140L820,820Q831,831 831,848Q831,865 820,876Q809,887 792,887Q775,887 764,876Z"/>
 </vector>
