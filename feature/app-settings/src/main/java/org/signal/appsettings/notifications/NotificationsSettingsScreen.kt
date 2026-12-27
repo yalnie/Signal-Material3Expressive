@@ -413,7 +413,7 @@ fun NotificationsSettingsScreen(
           trailingIcon = if (showAlertIcon) {
             {
               Icon(
-                painter = painterResource(android.R.drawable.ic_dialog_alert),
+                painter = painterResource(CoreUiR.drawable.symbol_warning_24),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.error
               )
