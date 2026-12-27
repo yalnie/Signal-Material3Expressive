@@ -133,6 +133,7 @@ import org.thoughtcrime.securesms.service.webrtc.AndroidTelecomUtil;
 import org.thoughtcrime.securesms.storage.StorageSyncHelper;
 import org.thoughtcrime.securesms.util.AppStartup;
 import org.thoughtcrime.securesms.util.BatterySnapshotTracker;
+import org.thoughtcrime.securesms.util.DynamicColorsManager;
 import org.thoughtcrime.securesms.util.DynamicTheme;
 import org.thoughtcrime.securesms.util.Environment;
 import org.thoughtcrime.securesms.util.ProcessExitReasonTracker;
@@ -214,7 +215,10 @@ public class ApplicationContext extends Application implements AppForegroundObse
                 registerActivityLifecycleCallbacks(observer);
               })
               .addBlocking("message-retriever", this::initializeMessageRetrieval)
-              .addBlocking("dynamic-theme", () -> DynamicTheme.setDefaultDayNightMode(this))
+              .addBlocking("dynamic-theme", () -> {
+                DynamicTheme.setDefaultDayNightMode(this);
+                DynamicColorsManager.INSTANCE.install(this);
+              })
               .addBlocking("proxy-init", () -> {
                 if (SignalStore.proxy().isProxyEnabled()) {
                   Log.w(TAG, "Proxy detected. Enabling Conscrypt.setUseEngineSocketByDefault()");
