@@ -9,11 +9,13 @@ import com.google.android.gms.common.ConnectionResult;
 import com.google.android.gms.common.GoogleApiAvailability;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.FirebaseApp;
+import com.google.firebase.FirebaseOptions;
 import com.google.firebase.installations.FirebaseInstallations;
 import com.google.firebase.installations.FirebaseInstallationsException;
 import com.google.firebase.messaging.FirebaseMessaging;
 
 import org.signal.core.util.logging.Log;
+import org.thoughtcrime.securesms.R;
 
 import java.io.IOException;
 import java.util.Optional;
@@ -38,14 +40,29 @@ public final class FcmUtil {
   public static Optional<String> getTokenWithoutAvailCheck(Context context) {
     String token = null;
 
-    FirebaseApp.initializeApp(context);
-
     try {
-      token = Tasks.await(FirebaseMessaging.getInstance().getToken());
+      FirebaseApp app = FirebaseApp.initializeApp(context);
+      if (app == null) {
+        app = FirebaseApp.initializeApp(context, new FirebaseOptions.Builder()
+            .setApplicationId(context.getString(R.string.google_app_id))
+            .setGcmSenderId(context.getString(R.string.gcm_defaultSenderId))
+            .setApiKey(context.getString(R.string.google_api_key))
+            .setProjectId(context.getString(R.string.project_id))
+            .build());
+      }
+      if (app == null) {
+        Log.w(TAG, "Unable to initialize Firebase.");
+        return Optional.empty();
+      }
+
+      token = Tasks.await(FirebaseMessaging.getInstance(app).getToken());
     } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
       Log.w(TAG, "Was interrupted while waiting for the token.");
     } catch (ExecutionException e) {
       Log.w(TAG, "Failed to get the token.", e.getCause());
+    } catch (Throwable t) {
+      Log.w(TAG, "Failed to get the token.", t);
     }
 
     return Optional.ofNullable(TextUtils.isEmpty(token) ? null : token);

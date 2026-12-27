@@ -107,26 +107,22 @@ public class FcmRefreshJob extends BaseJob {
 
     Log.i(TAG, "Reregistering FCM...");
 
-    int result = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context);
+    int result;
+    try {
+      result = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context);
+    } catch (Throwable t) {
+      Log.w(TAG, "Play Services availability check failed", t);
+      result = ConnectionResult.SERVICE_MISSING;
+    }
     Log.i(TAG, "Play Services availability status: " + result);
-
-    if (result == ConnectionResult.SERVICE_UPDATING) {
-      throw new RetryLaterException();
-    }
-
-    if (result != ConnectionResult.SUCCESS) {
-      // MOLLY: Play Services unavailability does not necessarily invalidate the token with FCM.
-      // Preserve the server registration so FCM can recover; only stop using it locally until
-      // a later refresh re-registers it.
-      SignalStore.account().invalidateFcmToken();
-      notifyFcmFailure(result);
-      EventBus.getDefault().post(PushServiceEvent.INSTANCE);
-      return;
-    }
 
     Optional<String> token = FcmUtil.getTokenWithoutAvailCheck(context);
 
     if (token.isPresent()) {
+      if (result != ConnectionResult.SUCCESS) {
+        Log.w(TAG, "Obtained an FCM token despite Play Services status " + result);
+      }
+
       cancelFcmFailureNotification(context);
 
       String oldToken = SignalStore.account().getFcmToken();
@@ -146,6 +142,13 @@ public class FcmRefreshJob extends BaseJob {
         AppDependencies.resetNetwork();
         AppDependencies.startNetwork();
       }
+    } else if (result == ConnectionResult.SERVICE_UPDATING) {
+      throw new RetryLaterException();
+    } else if (result != ConnectionResult.SUCCESS) {
+      SignalStore.account().invalidateFcmToken();
+      notifyFcmFailure(result);
+      EventBus.getDefault().post(PushServiceEvent.INSTANCE);
+      return;
     } else {
       throw new RetryLaterException(new IOException("Failed to retrieve a token."));
     }
