@@ -28,13 +28,11 @@ object Switches {
       modifier = modifier,
       enabled = enabled,
       thumbContent = {
-        if (checked) {
-          Icon(
-            imageVector = SignalIcons.Check.imageVector,
-            contentDescription = null,
-            modifier = Modifier.size(SwitchDefaults.IconSize)
-          )
-        }
+        Icon(
+          imageVector = if (checked) SignalIcons.Check.imageVector else SignalIcons.X.imageVector,
+          contentDescription = null,
+          modifier = Modifier.size(SwitchDefaults.IconSize)
+        )
       },
       colors = colors
     )
