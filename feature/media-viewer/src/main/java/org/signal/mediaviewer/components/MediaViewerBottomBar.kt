@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
@@ -265,7 +266,8 @@ private fun PlayPauseButton(
 ) {
   IconButton(
     onClick = onClick,
-    modifier = modifier.testTag(MediaViewerScreenTestTags.PLAY_PAUSE_BUTTON)
+    modifier = modifier.testTag(MediaViewerScreenTestTags.PLAY_PAUSE_BUTTON),
+    shapes = IconButtonDefaults.shapes()
   ) {
     Icon(
       painter = painterResource(if (isPlaying) CoreUiR.drawable.symbol_pause_24 else CoreUiR.drawable.symbol_play_fill_24),
@@ -298,7 +300,8 @@ private fun SkipButton(
       onClick()
       scope.launch { animatable.animate(composition) }
     },
-    modifier = modifier.semantics { this.contentDescription = contentDescription }
+    modifier = modifier.semantics { this.contentDescription = contentDescription },
+    shapes = IconButtonDefaults.shapes()
   ) {
     LottieAnimation(
       composition = composition,

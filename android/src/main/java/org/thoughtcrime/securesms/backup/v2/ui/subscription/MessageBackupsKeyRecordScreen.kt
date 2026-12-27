@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.requiredWidthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -502,7 +503,8 @@ private fun SaveButtons(mode: MessageBackupsKeyRecordMode.Passkey) {
     onClick = mode.onSaveManually,
     modifier = Modifier
       .padding(vertical = 24.dp)
-      .horizontalGutters()
+      .horizontalGutters(),
+    shapes = ButtonDefaults.shapes()
   ) {
     Text(text = stringResource(R.string.MessageBackupsKeyRecordScreen__save_key_manually))
   }
@@ -547,7 +549,8 @@ private fun CreateNewKeyButton(
       .padding(bottom = 24.dp)
       .horizontalGutters()
       .fillMaxWidth()
-      .requiredWidthIn(min = Dp.Unspecified, max = 264.dp)
+      .requiredWidthIn(min = Dp.Unspecified, max = 264.dp),
+    shapes = ButtonDefaults.shapes()
   ) {
     Text(text = stringResource(R.string.MessageBackupsKeyRecordScreen__create_new_key))
   }
@@ -710,7 +713,8 @@ private fun ColumnScope.CreateNewBackupKeySheetContent(
       .padding(bottom = 48.dp)
       .fillMaxWidth()
       .requiredWidthIn(min = Dp.Unspecified, max = 220.dp)
-      .align(Alignment.CenterHorizontally)
+      .align(Alignment.CenterHorizontally),
+    shapes = ButtonDefaults.shapes()
   ) {
     Text(text = stringResource(android.R.string.cancel))
   }

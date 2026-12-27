@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -103,7 +104,8 @@ private fun Banner(contentPadding: PaddingValues, suggestionsSize: Int, onViewCl
         containerColor = colorResource(CoreUiR.color.signal_colorSurface5),
         contentColor = MaterialTheme.colorScheme.onSurface
       ),
-      modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+      modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+      shapes = ButtonDefaults.shapes()
     ) {
       Text(
         text = stringResource(id = R.string.PendingGroupJoinRequestsReminder_view),
@@ -114,7 +116,8 @@ private fun Banner(contentPadding: PaddingValues, suggestionsSize: Int, onViewCl
 
     IconButton(
       onClick = { visible = false },
-      modifier = Modifier.size(24.dp)
+      modifier = Modifier.size(24.dp),
+      shapes = IconButtonDefaults.shapes()
 
     ) {
       Icon(

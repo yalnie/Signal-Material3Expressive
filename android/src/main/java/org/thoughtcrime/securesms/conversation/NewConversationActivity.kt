@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -256,7 +257,8 @@ private fun TopAppBarActions(callbacks: NewConversationUiCallbacks) {
   Box {
     IconButton(
       onClick = { menuController.show() },
-      modifier = Modifier.padding(horizontal = 8.dp)
+      modifier = Modifier.padding(horizontal = 8.dp),
+      shapes = IconButtonDefaults.shapes()
     ) {
       Icon(
         imageVector = ImageVector.vectorResource(R.drawable.symbol_more_vertical),

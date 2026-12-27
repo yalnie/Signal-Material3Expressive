@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -178,7 +179,8 @@ fun MoveableLocalVideoRenderer(
           IconButton(
             onClick = onFocusLocalParticipantClick,
             modifier = Modifier
-              .background(color = MaterialTheme.colorScheme.secondaryContainer, shape = CircleShape)
+              .background(color = MaterialTheme.colorScheme.secondaryContainer, shape = CircleShape),
+            shapes = IconButtonDefaults.shapes()
           ) {
             Icon(
               imageVector = ImageVector.vectorResource(

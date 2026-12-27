@@ -340,7 +340,7 @@ internal fun CallCameraDirectionToggle(
       containerColor = MaterialTheme.colorScheme.secondaryContainer,
       contentColor = Color.White
     ),
-    shape = CircleShape,
+    shapes = IconButtonDefaults.shapes(shape = CircleShape),
     modifier = modifier.size(48.dp)
   ) {
     Icon(
@@ -391,7 +391,8 @@ fun CallScreenTopAppBar(
     },
     navigationIcon = {
       IconButton(
-        onClick = onNavigationClick
+        onClick = onNavigationClick,
+        shapes = IconButtonDefaults.shapes()
       ) {
         Icon(
           painter = SignalIcons.ArrowStart.painter,
@@ -403,7 +404,8 @@ fun CallScreenTopAppBar(
     actions = {
       IconButton(
         onClick = onCallInfoClick,
-        modifier = Modifier.padding(16.dp)
+        modifier = Modifier.padding(16.dp),
+        shapes = IconButtonDefaults.shapes()
       ) {
         Icon(
           painter = SignalIcons.Info.painter,

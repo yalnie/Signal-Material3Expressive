@@ -34,6 +34,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -303,7 +304,8 @@ private fun BoxScope.StandardCameraHudContent(
       modifier = Modifier
         .size(TOP_CONTROL_SIZE)
         .background(colorResource(R.color.CameraHud_control_background), shape = CircleShape)
-        .testTag(TestTags.CAMERA_HUD_CLOSE_BUTTON)
+        .testTag(TestTags.CAMERA_HUD_CLOSE_BUTTON),
+      shapes = IconButtonDefaults.shapes()
     ) {
       Icon(
         imageVector = SignalIcons.X.imageVector,
@@ -759,7 +761,8 @@ private fun CameraControlTogglePill(
 
     IconButton(
       onClick = { emitter(StandardCameraHudEvents.ToggleFlash) },
-      modifier = Modifier.testTag(TestTags.CAMERA_HUD_FLASH_BUTTON)
+      modifier = Modifier.testTag(TestTags.CAMERA_HUD_FLASH_BUTTON),
+      shapes = IconButtonDefaults.shapes()
     ) {
       FlashToggleButtonIcon(
         flashMode = flashMode,
@@ -769,7 +772,8 @@ private fun CameraControlTogglePill(
 
     IconButton(
       onClick = { emitter(StandardCameraHudEvents.SwitchCamera) },
-      modifier = Modifier.testTag(TestTags.CAMERA_HUD_SWITCH_BUTTON)
+      modifier = Modifier.testTag(TestTags.CAMERA_HUD_SWITCH_BUTTON),
+      shapes = IconButtonDefaults.shapes()
     ) {
       Icon(
         imageVector = SignalIcons.CameraSwitch.imageVector,
@@ -867,7 +871,8 @@ private fun CameraSwitchButton(
     modifier = modifier
       .size(52.dp)
       .background(colorResource(R.color.CameraHud_control_background), shape = CircleShape)
-      .testTag(TestTags.CAMERA_HUD_SWITCH_BUTTON)
+      .testTag(TestTags.CAMERA_HUD_SWITCH_BUTTON),
+    shapes = IconButtonDefaults.shapes()
   ) {
     Icon(
       imageVector = SignalIcons.CameraSwitch.imageVector,
@@ -924,7 +929,8 @@ private fun FlashToggleButton(
     onClick = onToggle,
     modifier = modifier
       .size(TOP_CONTROL_SIZE)
-      .testTag(TestTags.CAMERA_HUD_FLASH_BUTTON)
+      .testTag(TestTags.CAMERA_HUD_FLASH_BUTTON),
+    shapes = IconButtonDefaults.shapes()
   ) {
     FlashToggleButtonIcon(
       flashMode = flashMode,

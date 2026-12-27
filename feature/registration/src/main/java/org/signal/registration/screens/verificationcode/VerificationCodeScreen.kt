@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -302,7 +303,8 @@ private fun TroubleButton(onEvent: (VerificationCodeScreenEvents) -> Unit) {
     modifier = Modifier
       .fillMaxWidth()
       .wrapContentWidth(Alignment.CenterHorizontally)
-      .testTag(TestTags.VERIFICATION_CODE_HAVING_TROUBLE_BUTTON)
+      .testTag(TestTags.VERIFICATION_CODE_HAVING_TROUBLE_BUTTON),
+    shapes = ButtonDefaults.shapes()
   ) {
     Text(
       text = stringResource(R.string.VerificationCodeScreen__having_trouble),
@@ -344,7 +346,8 @@ private fun AlternateCodeOptions(state: VerificationCodeState, onEvent: (Verific
     onClick = { onEvent(VerificationCodeScreenEvents.ResendSms) },
     enabled = canResendSms,
     modifier = Modifier
-      .testTag(TestTags.VERIFICATION_CODE_RESEND_SMS_BUTTON)
+      .testTag(TestTags.VERIFICATION_CODE_RESEND_SMS_BUTTON),
+    shapes = ButtonDefaults.shapes()
   ) {
     Text(
       text = if (smsCountdown != null) {
@@ -369,7 +372,8 @@ private fun AlternateCodeOptions(state: VerificationCodeState, onEvent: (Verific
     onClick = { onEvent(VerificationCodeScreenEvents.CallMe) },
     enabled = canRequestCall,
     modifier = Modifier
-      .testTag(TestTags.VERIFICATION_CODE_CALL_ME_BUTTON)
+      .testTag(TestTags.VERIFICATION_CODE_CALL_ME_BUTTON),
+    shapes = ButtonDefaults.shapes()
   ) {
     Text(
       text = if (callCountdown != null) {
@@ -412,7 +416,8 @@ private fun Description(state: VerificationCodeState, onEvent: (VerificationCode
     modifier = Modifier
       .fillMaxWidth()
       .wrapContentWidth(Alignment.Start)
-      .testTag(TestTags.VERIFICATION_CODE_WRONG_NUMBER_BUTTON)
+      .testTag(TestTags.VERIFICATION_CODE_WRONG_NUMBER_BUTTON),
+    shapes = ButtonDefaults.shapes()
   ) {
     Text(
       text = stringResource(R.string.VerificationCodeScreen__wrong_number),

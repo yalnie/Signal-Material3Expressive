@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
@@ -55,7 +56,8 @@ internal fun Banner(
         onClick = onActionClick,
         modifier = Modifier
           .align(Alignment.End)
-          .padding(horizontal = 8.dp)
+          .padding(horizontal = 8.dp),
+        shapes = ButtonDefaults.shapes()
       ) {
         Text(text = action)
       }

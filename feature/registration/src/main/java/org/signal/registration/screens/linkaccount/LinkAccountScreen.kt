@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
@@ -335,7 +336,8 @@ private fun GetHelp(
 ) {
   TextButton(
     onClick = { onEvent(LinkAccountScreenEvent.GetHelpClick) },
-    modifier = modifier.testTag(TestTags.LINK_ACCOUNT_GET_HELP_BUTTON)
+    modifier = modifier.testTag(TestTags.LINK_ACCOUNT_GET_HELP_BUTTON),
+    shapes = ButtonDefaults.shapes()
   ) {
     Text(text = stringResource(R.string.LinkAccountScreen__get_help_with_these_steps))
   }

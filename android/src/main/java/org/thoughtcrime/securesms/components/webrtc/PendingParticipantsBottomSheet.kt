@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -218,7 +219,8 @@ private fun PendingParticipantsSheet(
       Spacer(modifier = Modifier.weight(1f))
 
       TextButton(
-        onClick = onDenyAll
+        onClick = onDenyAll,
+        shapes = ButtonDefaults.shapes()
       ) {
         Text(
           text = stringResource(id = R.string.PendingParticipantsBottomSheet__deny_all),

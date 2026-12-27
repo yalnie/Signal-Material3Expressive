@@ -34,6 +34,7 @@ import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -360,7 +361,7 @@ private fun SearchFieldPreview() {
       onValueChange = {},
       placeholder = "Search",
       leadingIcon = {
-        IconButton(onClick = {}) {
+        IconButton(onClick = {}, shapes = IconButtonDefaults.shapes()) {
           Icon(imageVector = SignalIcons.ArrowStart.imageVector, contentDescription = null)
         }
       },
@@ -374,12 +375,12 @@ private fun SearchFieldPreview() {
       onValueChange = {},
       placeholder = "Search",
       leadingIcon = {
-        IconButton(onClick = {}) {
+        IconButton(onClick = {}, shapes = IconButtonDefaults.shapes()) {
           Icon(imageVector = SignalIcons.ArrowStart.imageVector, contentDescription = null)
         }
       },
       trailingIcon = {
-        IconButton(onClick = {}) {
+        IconButton(onClick = {}, shapes = IconButtonDefaults.shapes()) {
           Icon(imageVector = SignalIcons.X.imageVector, contentDescription = null)
         }
       },

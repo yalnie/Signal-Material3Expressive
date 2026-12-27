@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,7 +65,8 @@ internal fun MediaViewerTopBar(
   ) {
     IconButton(
       onClick = { onEvent(MediaViewerEvent.BackClicked) },
-      modifier = Modifier.testTag(MediaViewerScreenTestTags.BACK_BUTTON)
+      modifier = Modifier.testTag(MediaViewerScreenTestTags.BACK_BUTTON),
+      shapes = IconButtonDefaults.shapes()
     ) {
       Icon(
         painter = painterResource(CoreUiR.drawable.symbol_arrow_start_24),
@@ -88,7 +90,8 @@ internal fun MediaViewerTopBar(
         playbackController.pause()
         onEvent(MediaViewerEvent.ForwardClicked)
       },
-      modifier = Modifier.testTag(MediaViewerScreenTestTags.FORWARD_BUTTON)
+      modifier = Modifier.testTag(MediaViewerScreenTestTags.FORWARD_BUTTON),
+      shapes = IconButtonDefaults.shapes()
     ) {
       Icon(
         painter = painterResource(CoreUiR.drawable.symbol_forward_24),
@@ -102,7 +105,8 @@ internal fun MediaViewerTopBar(
         playbackController.pause()
         onEvent(MediaViewerEvent.ShareClicked)
       },
-      modifier = Modifier.testTag(MediaViewerScreenTestTags.SHARE_BUTTON)
+      modifier = Modifier.testTag(MediaViewerScreenTestTags.SHARE_BUTTON),
+      shapes = IconButtonDefaults.shapes()
     ) {
       Icon(
         painter = painterResource(CoreUiR.drawable.symbol_share_android_24),
@@ -202,7 +206,8 @@ private fun OverflowMenu(
 
     IconButton(
       onClick = { controller.show() },
-      modifier = Modifier.testTag(MediaViewerScreenTestTags.OVERFLOW_BUTTON)
+      modifier = Modifier.testTag(MediaViewerScreenTestTags.OVERFLOW_BUTTON),
+      shapes = IconButtonDefaults.shapes()
     ) {
       Icon(
         painter = painterResource(CoreUiR.drawable.symbol_more_vertical_24),

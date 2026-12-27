@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -292,7 +293,8 @@ private fun PermissionButtons(
         modifier = Modifier
           .weight(weight = 1f, fill = false)
           .testTag(TestTags.PERMISSIONS_NOT_NOW_BUTTON),
-        onClick = onProceed
+        onClick = onProceed,
+        shapes = ButtonDefaults.shapes()
       ) {
         Text(
           text = stringResource(id = R.string.GrantPermissionsFragment__not_now)

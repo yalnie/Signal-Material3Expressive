@@ -24,6 +24,7 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -173,7 +174,8 @@ private fun TopBar(
     navigationIcon = {
       IconButton(
         onClick = { onEvent(UsernameLinkSettingsEvent.NavigateBackClicked) },
-        modifier = Modifier.testTag(UsernameLinkSettingsTestTags.BUTTON_CLOSE)
+        modifier = Modifier.testTag(UsernameLinkSettingsTestTags.BUTTON_CLOSE),
+        shapes = IconButtonDefaults.shapes()
       ) {
         Icon(
           imageVector = SignalIcons.X.imageVector,

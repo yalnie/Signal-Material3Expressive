@@ -25,10 +25,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -442,7 +444,8 @@ private fun RevealRecoveryKeyButton(
 ) {
   IconButton(
     onClick = { onEvent(SignalLoginCredentialEntryScreenEvents.RecoveryKeyVisibilityToggled) },
-    modifier = modifier.testTag(TestTags.SIGNAL_LOGIN_CREDENTIAL_REVEAL_RECOVERY_KEY_BUTTON)
+    modifier = modifier.testTag(TestTags.SIGNAL_LOGIN_CREDENTIAL_REVEAL_RECOVERY_KEY_BUTTON),
+    shapes = IconButtonDefaults.shapes()
   ) {
     Icon(
       painter = if (revealed) SignalIcons.VisibleSlash.painter else SignalIcons.Visible.painter,
@@ -492,7 +495,7 @@ private fun Footer(
 @Composable
 private fun NeedHelpButton(onEvent: (SignalLoginCredentialEntryScreenEvents) -> Unit) {
   TextButton(
-    shape = RoundedCornerShape(0.dp),
+    shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(0.dp)),
     onClick = { onEvent(SignalLoginCredentialEntryScreenEvents.NeedHelpClicked) },
     modifier = Modifier.testTag(TestTags.SIGNAL_LOGIN_CREDENTIAL_NEED_HELP_BUTTON)
   ) {
@@ -503,7 +506,7 @@ private fun NeedHelpButton(onEvent: (SignalLoginCredentialEntryScreenEvents) -> 
 @Composable
 private fun ShowLoginInfoAgainButton(onEvent: (SignalLoginCredentialEntryScreenEvents) -> Unit) {
   TextButton(
-    shape = RoundedCornerShape(0.dp),
+    shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(0.dp)),
     onClick = { onEvent(SignalLoginCredentialEntryScreenEvents.ShowLoginInfoAgainClicked) },
     modifier = Modifier.testTag(TestTags.SIGNAL_LOGIN_CREDENTIAL_SHOW_LOGIN_INFO_AGAIN_BUTTON)
   ) {

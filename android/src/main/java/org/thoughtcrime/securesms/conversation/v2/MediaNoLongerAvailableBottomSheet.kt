@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -106,7 +107,8 @@ private fun MediaNoLongerAvailableBottomSheetContent(
       onClick = onNotNowClick,
       modifier = Modifier
         .padding(bottom = 32.dp)
-        .defaultMinSize(minWidth = 220.dp)
+        .defaultMinSize(minWidth = 220.dp),
+      shapes = ButtonDefaults.shapes()
     ) {
       Text(
         text = stringResource(R.string.MediaNoLongerAvailableSheet__not_now)

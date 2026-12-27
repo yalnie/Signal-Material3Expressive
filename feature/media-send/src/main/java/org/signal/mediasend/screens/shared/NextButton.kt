@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -77,7 +78,8 @@ internal fun NextButton(
         .align(Alignment.BottomCenter)
         .padding(top = NEXT_COUNT_OVERHANG)
         .size(NEXT_BUTTON_TOUCH_TARGET)
-        .testTag(TestTags.MEDIA_SEND_NEXT_BUTTON)
+        .testTag(TestTags.MEDIA_SEND_NEXT_BUTTON),
+      shapes = IconButtonDefaults.shapes()
     ) {
       Box(
         contentAlignment = Alignment.Center,

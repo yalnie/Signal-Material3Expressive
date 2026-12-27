@@ -263,7 +263,8 @@ private fun SafetyTipsDetailContent(modifier: Modifier = Modifier) {
           ),
           modifier = Modifier
             .size(48.dp)
-            .clip(CircleShape)
+            .clip(CircleShape),
+          shapes = IconButtonDefaults.shapes()
         ) {
           Icon(
             imageVector = ImageVector.vectorResource(R.drawable.symbol_arrow_right_24),
@@ -307,7 +308,8 @@ private fun SafetyTipsDetailContent(modifier: Modifier = Modifier) {
           ),
           modifier = Modifier
             .size(48.dp)
-            .clip(CircleShape)
+            .clip(CircleShape),
+          shapes = IconButtonDefaults.shapes()
         ) {
           Icon(
             imageVector = ImageVector.vectorResource(R.drawable.symbol_arrow_right_24),

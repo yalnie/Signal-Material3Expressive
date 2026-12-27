@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ContainedLoadingIndicator
@@ -90,7 +91,8 @@ fun TwoFactorVerifyScreen(
       ) {
         TextButton(
           onClick = { onEvent(TwoFactorVerifyEvent.CancelClicked) },
-          modifier = Modifier.testTag(TwoFactorVerifyTestTags.BUTTON_CANCEL)
+          modifier = Modifier.testTag(TwoFactorVerifyTestTags.BUTTON_CANCEL),
+          shapes = ButtonDefaults.shapes()
         ) {
           Text(
             text = stringResource(R.string.TwoFactorVerifyScreen__cancel),

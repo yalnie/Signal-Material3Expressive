@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -152,7 +153,8 @@ fun BankTransferScreen(
         navigationIcon = {
           IconButton(
             onClick = onNavigationClick,
-            Modifier.padding(end = 16.dp)
+            Modifier.padding(end = 16.dp),
+            shapes = IconButtonDefaults.shapes()
           ) {
             Icon(
               painter = SignalIcons.ArrowStart.painter,

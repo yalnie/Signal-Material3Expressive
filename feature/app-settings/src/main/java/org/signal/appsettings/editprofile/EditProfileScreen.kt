@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -366,7 +367,8 @@ private fun UsernameLinkTooltip(onDismiss: () -> Unit) {
       modifier = Modifier
         .align(Alignment.TopEnd)
         .padding(top = 2.dp, end = 2.dp)
-        .testTag(EditProfileTestTags.BUTTON_TOOLTIP_CLOSE)
+        .testTag(EditProfileTestTags.BUTTON_TOOLTIP_CLOSE),
+      shapes = IconButtonDefaults.shapes()
     ) {
       Icon(
         imageVector = SignalIcons.X.imageVector,

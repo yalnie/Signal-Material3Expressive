@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Text
@@ -87,7 +88,8 @@ private fun ConfirmButtons(step: Step, onEvent: (ShakeToReportEvent) -> Unit) {
   when (step) {
     Step.Prompt -> {
       TextButton(
-        onClick = { onEvent(ShakeToReportEvent.SubmitClicked) }
+        onClick = { onEvent(ShakeToReportEvent.SubmitClicked) },
+        shapes = ButtonDefaults.shapes()
       ) {
         Text(text = stringResource(R.string.ShakeToReport_submit))
       }
@@ -96,12 +98,14 @@ private fun ConfirmButtons(step: Step, onEvent: (ShakeToReportEvent) -> Unit) {
     is Step.Submitted -> {
       Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         TextButton(
-          onClick = { onEvent(ShakeToReportEvent.CopyClicked) }
+          onClick = { onEvent(ShakeToReportEvent.CopyClicked) },
+          shapes = ButtonDefaults.shapes()
         ) {
           Text(text = stringResource(R.string.ShakeToReport_copy))
         }
         TextButton(
-          onClick = { onEvent(ShakeToReportEvent.ShareClicked) }
+          onClick = { onEvent(ShakeToReportEvent.ShareClicked) },
+          shapes = ButtonDefaults.shapes()
         ) {
           Text(text = stringResource(R.string.ShakeToReport_share))
         }
@@ -109,7 +113,8 @@ private fun ConfirmButtons(step: Step, onEvent: (ShakeToReportEvent) -> Unit) {
     }
     Step.Failed -> {
       TextButton(
-        onClick = { onEvent(ShakeToReportEvent.RetryClicked) }
+        onClick = { onEvent(ShakeToReportEvent.RetryClicked) },
+        shapes = ButtonDefaults.shapes()
       ) {
         Text(text = stringResource(R.string.ShakeToReport_retry))
       }
@@ -122,7 +127,8 @@ private fun DismissButton(step: Step, onEvent: (ShakeToReportEvent) -> Unit) {
   when (step) {
     Step.Prompt -> {
       TextButton(
-        onClick = { onEvent(ShakeToReportEvent.DismissRequested) }
+        onClick = { onEvent(ShakeToReportEvent.DismissRequested) },
+        shapes = ButtonDefaults.shapes()
       ) {
         Text(text = stringResource(android.R.string.cancel))
       }
@@ -130,7 +136,8 @@ private fun DismissButton(step: Step, onEvent: (ShakeToReportEvent) -> Unit) {
     Step.Submitting -> Unit
     is Step.Submitted, Step.Failed -> {
       TextButton(
-        onClick = { onEvent(ShakeToReportEvent.DismissRequested) }
+        onClick = { onEvent(ShakeToReportEvent.DismissRequested) },
+        shapes = ButtonDefaults.shapes()
       ) {
         Text(text = stringResource(R.string.ShakeToReport_close))
       }

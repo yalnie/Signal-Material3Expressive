@@ -45,7 +45,8 @@ internal fun ImageEditorUndoRedoButtons(
         onClick = {
           imageEditorController?.undo()
         },
-        colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        shapes = IconButtonDefaults.shapes()
       ) {
         Icon(
           imageVector = SignalIcons.Undo.imageVector,
@@ -58,7 +59,8 @@ internal fun ImageEditorUndoRedoButtons(
         onClick = {
           imageEditorController?.redo()
         },
-        colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        shapes = IconButtonDefaults.shapes()
       ) {
         Icon(
           imageVector = SignalIcons.Redo.imageVector,

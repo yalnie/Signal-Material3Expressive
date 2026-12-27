@@ -18,6 +18,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -179,7 +180,8 @@ private fun ClearButton(
     exit = fadeOut()
   ) {
     IconButton(
-      onClick = onClick
+      onClick = onClick,
+      shapes = IconButtonDefaults.shapes()
     ) {
       Icon(
         painter = SignalIcons.X.painter,

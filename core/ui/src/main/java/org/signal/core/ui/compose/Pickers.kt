@@ -25,6 +25,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -204,7 +205,8 @@ object Pickers {
       confirmButton = {
         TextButton(
           onClick = { onConfirm(unit.unitDuration * value) },
-          modifier = Modifier.testTag(Dialogs.TEST_TAG_ALERT_DIALOG_CONFIRM_BUTTON)
+          modifier = Modifier.testTag(Dialogs.TEST_TAG_ALERT_DIALOG_CONFIRM_BUTTON),
+          shapes = ButtonDefaults.shapes()
         ) {
           Text(text = confirm)
         }
@@ -212,7 +214,8 @@ object Pickers {
       dismissButton = {
         TextButton(
           onClick = onDismiss,
-          modifier = Modifier.testTag(Dialogs.TEST_TAG_ALERT_DIALOG_DISMISS_BUTTON)
+          modifier = Modifier.testTag(Dialogs.TEST_TAG_ALERT_DIALOG_DISMISS_BUTTON),
+          shapes = ButtonDefaults.shapes()
         ) {
           Text(text = dismiss)
         }

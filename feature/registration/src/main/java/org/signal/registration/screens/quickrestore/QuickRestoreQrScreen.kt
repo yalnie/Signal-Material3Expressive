@@ -32,6 +32,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -289,7 +290,8 @@ private fun QrCodePane(
 
                 Button(
                   onClick = { onEvent(QuickRestoreQrEvents.RetryQrCode) },
-                  modifier = Modifier.testTag(TestTags.QUICK_RESTORE_QR_RETRY_BUTTON)
+                  modifier = Modifier.testTag(TestTags.QUICK_RESTORE_QR_RETRY_BUTTON),
+                  shapes = ButtonDefaults.shapes()
                 ) {
                   Text(stringResource(R.string.QuickRestoreQRScreen__retry))
                 }
@@ -312,7 +314,8 @@ private fun QrCodePane(
 
                 Button(
                   onClick = { onEvent(QuickRestoreQrEvents.RetryQrCode) },
-                  modifier = Modifier.testTag(TestTags.QUICK_RESTORE_QR_RETRY_BUTTON)
+                  modifier = Modifier.testTag(TestTags.QUICK_RESTORE_QR_RETRY_BUTTON),
+                  shapes = ButtonDefaults.shapes()
                 ) {
                   Text(stringResource(R.string.QuickRestoreQRScreen__retry))
                 }
@@ -357,7 +360,8 @@ private fun CancelFooter(onEvent: (QuickRestoreQrEvents) -> Unit) {
   ) {
     TextButton(
       onClick = { onEvent(QuickRestoreQrEvents.Cancel) },
-      modifier = Modifier.testTag(TestTags.QUICK_RESTORE_QR_CANCEL_BUTTON)
+      modifier = Modifier.testTag(TestTags.QUICK_RESTORE_QR_CANCEL_BUTTON),
+      shapes = ButtonDefaults.shapes()
     ) {
       Text(stringResource(android.R.string.cancel))
     }

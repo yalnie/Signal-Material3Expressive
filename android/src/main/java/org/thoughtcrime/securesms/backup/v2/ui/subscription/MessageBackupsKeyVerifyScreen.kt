@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -94,7 +95,8 @@ fun MessageBackupsKeyVerifyScreen(
       },
       seeKeyButton = {
         TextButton(
-          onClick = onNavigationClick
+          onClick = onNavigationClick,
+          shapes = ButtonDefaults.shapes()
         ) {
           Text(
             text = stringResource(id = R.string.MessageBackupsKeyVerifyScreen__see_key_again)
@@ -197,7 +199,8 @@ private fun BottomSheetContent(
         onClick = onSeeKeyAgainClick,
         modifier = Modifier
           .padding(bottom = 24.dp)
-          .defaultMinSize(minWidth = 220.dp)
+          .defaultMinSize(minWidth = 220.dp),
+        shapes = ButtonDefaults.shapes()
       ) {
         Text(
           text = stringResource(R.string.MessageBackupsKeyRecordScreen__see_key_again)

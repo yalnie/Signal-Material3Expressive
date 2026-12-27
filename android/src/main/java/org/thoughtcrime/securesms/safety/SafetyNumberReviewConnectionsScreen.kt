@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -149,7 +150,7 @@ private fun SafetyNumberBucketHeader(
 
     if (bucket is SafetyNumberBucket.DistributionListBucket) {
       Box {
-        IconButton(onClick = { menuController.show() }) {
+        IconButton(onClick = { menuController.show() }, shapes = IconButtonDefaults.shapes()) {
           Icon(
             imageVector = SignalIcons.MoreVertical.imageVector,
             contentDescription = stringResource(R.string.SafetyNumberRecipientRowItem__open_context_menu),

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -219,7 +220,8 @@ private fun BackupFoundContent(
 
       if (allBackups.size > 1) {
         TextButton(
-          onClick = { showBottomSheet = true }
+          onClick = { showBottomSheet = true },
+          shapes = ButtonDefaults.shapes()
         ) {
           Icon(
             imageVector = SignalIcons.Backup.imageVector,
@@ -450,7 +452,8 @@ private fun NoBackupFoundContent(
     primaryButton = { buttonModifier ->
       OutlinedButton(
         onClick = { onEvent(LocalBackupRestoreEvents.PickBackupFolder) },
-        modifier = buttonModifier
+        modifier = buttonModifier,
+        shapes = ButtonDefaults.shapes()
       ) {
         Text(text = stringResource(R.string.LocalBackupRestoreScreen__try_different_folder))
       }
@@ -588,7 +591,8 @@ private fun IncorrectCredentialContent(
     primaryButton = { buttonModifier ->
       OutlinedButton(
         onClick = { onEvent(LocalBackupRestoreEvents.RestoreBackup) },
-        modifier = buttonModifier
+        modifier = buttonModifier,
+        shapes = ButtonDefaults.shapes()
       ) {
         Text(text = stringResource(R.string.LocalBackupRestoreScreen__try_again))
       }
@@ -618,7 +622,8 @@ private fun ErrorContent(
     primaryButton = { buttonModifier ->
       OutlinedButton(
         onClick = { onEvent(LocalBackupRestoreEvents.PickBackupFolder) },
-        modifier = buttonModifier
+        modifier = buttonModifier,
+        shapes = ButtonDefaults.shapes()
       ) {
         Text(text = stringResource(R.string.LocalBackupRestoreScreen__try_again))
       }

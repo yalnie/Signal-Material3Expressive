@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -129,7 +130,8 @@ fun ExpiredBadgeSheetContent(
         .fillMaxWidth()
         .horizontalGutters()
         .padding(top = 8.dp, bottom = 16.dp)
-        .testTag(ExpiredBadgeSheetTestTags.BUTTON_NOT_NOW)
+        .testTag(ExpiredBadgeSheetTestTags.BUTTON_NOT_NOW),
+      shapes = ButtonDefaults.shapes()
     ) {
       Text(text = stringResource(R.string.ExpiredBadgeBottomSheetDialogFragment__not_now))
     }

@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -90,7 +91,7 @@ internal fun StickerSearchScreen(
           state = searchFieldState,
           placeholder = stringResource(R.string.MediaKeyboard__search_stickers),
           leadingIcon = {
-            IconButton(onClick = { onEvent(StickerSearchEvents.NavigateBack) }) {
+            IconButton(onClick = { onEvent(StickerSearchEvents.NavigateBack) }, shapes = IconButtonDefaults.shapes()) {
               Icon(
                 imageVector = SignalIcons.ArrowStart.imageVector,
                 contentDescription = stringResource(R.string.MediaKeyboard__close_search)
@@ -99,7 +100,7 @@ internal fun StickerSearchScreen(
           },
           trailingIcon = if (searchFieldState.text.isNotEmpty()) {
             {
-              IconButton(onClick = { searchFieldState.clearText() }) {
+              IconButton(onClick = { searchFieldState.clearText() }, shapes = IconButtonDefaults.shapes()) {
                 Icon(
                   imageVector = SignalIcons.X.imageVector,
                   contentDescription = stringResource(R.string.MediaKeyboard__clear_search)

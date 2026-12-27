@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -208,7 +209,7 @@ private fun SafetyNumberBottomSheetContentInternal(
         .padding(start = 4.dp, end = 16.dp, top = 8.dp, bottom = 16.dp)
     ) {
       if (hasLargeList) {
-        TextButton(onClick = onReviewConnectionsClick) {
+        TextButton(onClick = onReviewConnectionsClick, shapes = ButtonDefaults.shapes()) {
           Text(text = stringResource(R.string.SafetyNumberBottomSheetFragment__review_connections))
         }
       }

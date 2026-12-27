@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -167,7 +168,7 @@ private fun PrivateStorySettingsScreen(
     onNavigationClick = callback::onNavigationClick,
     navigationIcon = SignalIcons.ArrowStart.imageVector,
     actions = {
-      IconButton(onClick = callback::onEditClick) {
+      IconButton(onClick = callback::onEditClick, shapes = IconButtonDefaults.shapes()) {
         Icon(
           imageVector = SignalIcons.Edit.imageVector,
           contentDescription = stringResource(R.string.EditPrivateStoryNameFragment__edit_story_name)

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -150,7 +151,8 @@ private fun SheetContent(
     TextButton(
       enabled = isSubscribeEnabled,
       onClick = onNotNowClick,
-      modifier = Modifier.padding(bottom = 32.dp)
+      modifier = Modifier.padding(bottom = 32.dp),
+      shapes = ButtonDefaults.shapes()
     ) {
       Text(text = stringResource(id = org.thoughtcrime.securesms.R.string.BackupAlertBottomSheet__not_now))
     }

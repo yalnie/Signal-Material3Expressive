@@ -115,7 +115,8 @@ private fun AssistantScreenSecuritySheetContent(
 
     TextButton(
       onClick = onTurnOffClick,
-      modifier = Modifier.padding(top = 12.dp)
+      modifier = Modifier.padding(top = 12.dp),
+      shapes = ButtonDefaults.shapes()
     ) {
       Text(
         text = stringResource(R.string.AssistantScreenSecurityBottomSheet__turn_off_screen_security),

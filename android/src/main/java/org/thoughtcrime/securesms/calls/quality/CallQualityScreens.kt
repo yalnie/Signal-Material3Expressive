@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
@@ -637,7 +638,7 @@ fun CancelButton(
   onClick: () -> Unit,
   modifier: Modifier = Modifier
 ) {
-  TextButton(onClick = onClick, modifier = modifier) {
+  TextButton(onClick = onClick, modifier = modifier, shapes = ButtonDefaults.shapes()) {
     Text(text = stringResource(android.R.string.cancel))
   }
 }

@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -280,7 +281,7 @@ fun MemberSearchScreen(
       TopAppBar(
         title = { Text(text = stringResource(R.string.MemberSearchFragment__search_members)) },
         navigationIcon = {
-          IconButton(onClick = { onBackPressedDispatcher?.onBackPressed() }) {
+          IconButton(onClick = { onBackPressedDispatcher?.onBackPressed() }, shapes = IconButtonDefaults.shapes()) {
             Icon(
               imageVector = SignalIcons.ArrowStart.imageVector,
               contentDescription = stringResource(R.string.DSLSettingsToolbar__navigate_up)
@@ -289,7 +290,7 @@ fun MemberSearchScreen(
         },
         actions = {
           val filterActive = memberFilter != MemberSearchViewModel.MemberFilter.ALL
-          IconButton(onClick = { showFilterDialog = true }) {
+          IconButton(onClick = { showFilterDialog = true }, shapes = IconButtonDefaults.shapes()) {
             Icon(
               imageVector = ImageVector.vectorResource(R.drawable.symbol_filter_20),
               tint = if (filterActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,

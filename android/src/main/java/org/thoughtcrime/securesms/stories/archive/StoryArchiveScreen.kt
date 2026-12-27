@@ -27,6 +27,7 @@ import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -114,7 +115,7 @@ fun StoryArchiveScreen(
     actions = {
       if (!state.multiSelectEnabled) {
         Box {
-          IconButton(onClick = { sortMenuController.show() }) {
+          IconButton(onClick = { sortMenuController.show() }, shapes = IconButtonDefaults.shapes()) {
             Icon(
               imageVector = ImageVector.vectorResource(R.drawable.symbol_more_vertical),
               contentDescription = stringResource(R.string.StoryArchive__sort_by)

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -144,7 +145,8 @@ fun NotificationProfileRecipient(
 
     IconButton(onClick = {
       onRemoveClick(recipient.id)
-    }) {
+    },
+shapes = IconButtonDefaults.shapes()) {
       Icon(
         imageVector = ImageVector.vectorResource(R.drawable.ic_minus_circle_20),
         contentDescription = stringResource(R.string.delete),

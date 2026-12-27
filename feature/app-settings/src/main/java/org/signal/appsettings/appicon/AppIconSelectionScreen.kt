@@ -24,6 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -125,7 +126,8 @@ private fun ChangeIconDialog(pendingIcon: AppIconPreset, onEvent: (AppIconSelect
     confirmButton = {
       TextButton(
         onClick = { onEvent(AppIconSelectionEvent.ChangeConfirmed) },
-        modifier = Modifier.testTag(AppIconSelectionTestTags.DIALOG_CONFIRM)
+        modifier = Modifier.testTag(AppIconSelectionTestTags.DIALOG_CONFIRM),
+        shapes = ButtonDefaults.shapes()
       ) {
         Text(text = stringResource(R.string.preferences__app_icon_dialog_ok))
       }
@@ -133,7 +135,8 @@ private fun ChangeIconDialog(pendingIcon: AppIconPreset, onEvent: (AppIconSelect
     dismissButton = {
       TextButton(
         onClick = { onEvent(AppIconSelectionEvent.DialogDismissed) },
-        modifier = Modifier.testTag(AppIconSelectionTestTags.DIALOG_CANCEL)
+        modifier = Modifier.testTag(AppIconSelectionTestTags.DIALOG_CANCEL),
+        shapes = ButtonDefaults.shapes()
       ) {
         Text(text = stringResource(R.string.preferences__app_icon_dialog_cancel))
       }

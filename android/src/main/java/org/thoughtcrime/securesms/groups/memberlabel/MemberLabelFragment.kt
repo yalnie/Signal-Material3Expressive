@@ -24,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.SnackbarHost
@@ -318,7 +319,8 @@ private fun EmojiPickerButton(
   selectedEmoji: String?
 ) {
   IconButton(
-    onClick = onEmojiSelected
+    onClick = onEmojiSelected,
+    shapes = IconButtonDefaults.shapes()
   ) {
     if (selectedEmoji.isNotNullOrBlank()) {
       ProvideTextStyle(MaterialTheme.typography.bodyLarge.copy(fontSize = 20.sp)) {

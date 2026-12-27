@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -309,7 +310,7 @@ private fun FooterButtons(
           .weight(weight = 1f, fill = false)
           .testTag(TestTags.ENTER_LOCAL_BACKUP_PASSPHRASE_NO_PASSPHRASE_BUTTON),
         onClick = onCancel,
-        shape = RoundedCornerShape(0.dp)
+        shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(0.dp))
       ) {
         Text(text = stringResource(R.string.LocalBackupRestoreScreen__no_passphrase))
       }

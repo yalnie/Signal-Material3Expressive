@@ -22,9 +22,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
@@ -342,7 +344,7 @@ fun Tabs(
             Text("Backup Playground")
           },
           navigationIcon = {
-            IconButton(onClick = onBack) {
+            IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
               Icon(
                 painter = SignalIcons.ArrowStart.painter,
                 tint = MaterialTheme.colorScheme.onSurface,
@@ -419,10 +421,10 @@ fun Screen(
         title = { Text("Plaintext backup") },
         text = { Text("Include media in the backup?") },
         confirmButton = {
-          TextButton(onClick = onPlaintextExportWithMedia) { Text("With media") }
+          TextButton(onClick = onPlaintextExportWithMedia, shapes = ButtonDefaults.shapes()) { Text("With media") }
         },
         dismissButton = {
-          TextButton(onClick = onPlaintextExportWithoutMedia) { Text("Without media") }
+          TextButton(onClick = onPlaintextExportWithoutMedia, shapes = ButtonDefaults.shapes()) { Text("Without media") }
         }
       )
     }
@@ -715,7 +717,8 @@ private fun ImportCredentialsDialog(onSubmit: (aci: String, backupKey: String) -
     confirmButton = {
       TextButton(onClick = {
         onSubmit(aci, backupKey)
-      }) {
+      },
+shapes = ButtonDefaults.shapes()) {
         Text(text = "Wipe and restore")
       }
     },

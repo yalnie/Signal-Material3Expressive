@@ -25,10 +25,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -552,7 +554,8 @@ private fun TwoFactorMethodMenuButton(
   Box(modifier = modifier) {
     IconButton(
       onClick = menuController::show,
-      modifier = Modifier.testTag(AccountSettingsTestTags.BUTTON_METHOD_MENU)
+      modifier = Modifier.testTag(AccountSettingsTestTags.BUTTON_METHOD_MENU),
+      shapes = IconButtonDefaults.shapes()
     ) {
       Icon(
         imageVector = SignalIcons.MoreVertical.imageVector,
@@ -758,7 +761,8 @@ private fun RegistrationLockConfirmationDialog(
     confirmButton = {
       TextButton(
         onClick = { onEvent(AccountSettingsEvent.RegistrationLockConfirmed) },
-        modifier = Modifier.testTag(Dialogs.TEST_TAG_ALERT_DIALOG_CONFIRM_BUTTON)
+        modifier = Modifier.testTag(Dialogs.TEST_TAG_ALERT_DIALOG_CONFIRM_BUTTON),
+        shapes = ButtonDefaults.shapes()
       ) {
         Text(
           text = if (dialog.enable) {
@@ -772,7 +776,8 @@ private fun RegistrationLockConfirmationDialog(
     dismissButton = {
       TextButton(
         onClick = { onEvent(AccountSettingsEvent.DialogDismissed) },
-        modifier = Modifier.testTag(Dialogs.TEST_TAG_ALERT_DIALOG_DISMISS_BUTTON)
+        modifier = Modifier.testTag(Dialogs.TEST_TAG_ALERT_DIALOG_DISMISS_BUTTON),
+        shapes = ButtonDefaults.shapes()
       ) {
         Text(text = stringResource(android.R.string.cancel))
       }
@@ -821,7 +826,8 @@ private fun ConfirmPinToDisableRemindersDialog(
 
         TextButton(
           onClick = { onEvent(AccountSettingsEvent.PinKeyboardToggled) },
-          modifier = Modifier.testTag(AccountSettingsTestTags.PIN_KEYBOARD_TOGGLE)
+          modifier = Modifier.testTag(AccountSettingsTestTags.PIN_KEYBOARD_TOGGLE),
+          shapes = ButtonDefaults.shapes()
         ) {
           Icon(
             painter = if (dialog.isAlphanumericKeyboard) SignalIcons.NumberPad.painter else SignalIcons.Keyboard.painter,
@@ -845,7 +851,8 @@ private fun ConfirmPinToDisableRemindersDialog(
       TextButton(
         onClick = { onEvent(AccountSettingsEvent.DisablePinRemindersConfirmed) },
         enabled = dialog.canSubmit,
-        modifier = Modifier.testTag(Dialogs.TEST_TAG_ALERT_DIALOG_CONFIRM_BUTTON)
+        modifier = Modifier.testTag(Dialogs.TEST_TAG_ALERT_DIALOG_CONFIRM_BUTTON),
+        shapes = ButtonDefaults.shapes()
       ) {
         Text(text = stringResource(R.string.preferences_app_protection__turn_off))
       }
@@ -853,7 +860,8 @@ private fun ConfirmPinToDisableRemindersDialog(
     dismissButton = {
       TextButton(
         onClick = { onEvent(AccountSettingsEvent.DialogDismissed) },
-        modifier = Modifier.testTag(Dialogs.TEST_TAG_ALERT_DIALOG_DISMISS_BUTTON)
+        modifier = Modifier.testTag(Dialogs.TEST_TAG_ALERT_DIALOG_DISMISS_BUTTON),
+        shapes = ButtonDefaults.shapes()
       ) {
         Text(text = stringResource(android.R.string.cancel))
       }

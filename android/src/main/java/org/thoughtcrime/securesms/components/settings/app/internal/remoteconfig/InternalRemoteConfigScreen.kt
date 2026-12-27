@@ -20,9 +20,11 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -59,7 +61,7 @@ fun InternalRemoteConfigScreen(
     navigationIcon = SignalIcons.ArrowStart.imageVector,
     actions = {
       if (state.overrideCount > 0) {
-        IconButton(onClick = { onEvent(InternalRemoteConfigEvent.ClearAllClicked) }) {
+        IconButton(onClick = { onEvent(InternalRemoteConfigEvent.ClearAllClicked) }, shapes = IconButtonDefaults.shapes()) {
           Icon(painter = SignalIcons.Trash.painter, contentDescription = "Clear all overrides")
         }
       }
@@ -250,18 +252,18 @@ private fun EditOverrideDialog(
       }
     },
     confirmButton = {
-      TextButton(onClick = { onEvent(InternalRemoteConfigEvent.EditorSaveClicked) }) {
+      TextButton(onClick = { onEvent(InternalRemoteConfigEvent.EditorSaveClicked) }, shapes = ButtonDefaults.shapes()) {
         Text(text = "Save")
       }
     },
     dismissButton = {
       Row {
         if (item.isOverridden) {
-          TextButton(onClick = { onEvent(InternalRemoteConfigEvent.EditorClearClicked) }) {
+          TextButton(onClick = { onEvent(InternalRemoteConfigEvent.EditorClearClicked) }, shapes = ButtonDefaults.shapes()) {
             Text(text = "Clear")
           }
         }
-        TextButton(onClick = { onEvent(InternalRemoteConfigEvent.EditorDismissed) }) {
+        TextButton(onClick = { onEvent(InternalRemoteConfigEvent.EditorDismissed) }, shapes = ButtonDefaults.shapes()) {
           Text(text = "Cancel")
         }
       }

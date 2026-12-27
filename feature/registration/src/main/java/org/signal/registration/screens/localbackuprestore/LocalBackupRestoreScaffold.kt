@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -172,7 +173,8 @@ internal fun CancelButton(
 ) {
   TextButton(
     onClick = { onEvent(LocalBackupRestoreEvents.Cancel) },
-    modifier = modifier
+    modifier = modifier,
+    shapes = ButtonDefaults.shapes()
   ) {
     Text(text = stringResource(android.R.string.cancel))
   }

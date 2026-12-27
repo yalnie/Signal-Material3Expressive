@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -85,7 +86,8 @@ fun BackupStatusRow(
 
       if (onCancelClick != null) {
         IconButton(
-          onClick = onCancelClick
+          onClick = onCancelClick,
+          shapes = IconButtonDefaults.shapes()
         ) {
           Icon(
             painter = SignalIcons.X.painter,

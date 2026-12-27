@@ -117,7 +117,8 @@ fun CopyActionButtons(events: (RecoveryKeyWarningSheetEvent) -> Unit) {
 
   TextButton(onClick = {
     events(RecoveryKeyWarningSheetEvent.LearnMoreClick)
-  }) {
+  },
+shapes = ButtonDefaults.shapes()) {
     Text(text = stringResource(R.string.RecoveryKeyWarningSheetContent__learn_more))
   }
 }
@@ -136,7 +137,8 @@ fun PasteActionButtons(events: (RecoveryKeyWarningSheetEvent) -> Unit) {
     ),
     onClick = {
       events(RecoveryKeyWarningSheetEvent.ShareKeyClick)
-    }
+    },
+    shapes = ButtonDefaults.shapes()
   ) {
     Text(text = stringResource(R.string.RecoveryKeyWarningSheetContent__share_key))
   }

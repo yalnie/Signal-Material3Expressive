@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -390,7 +391,8 @@ private fun AnimatedInfoPillsRowPreview() {
           .padding(16.dp)
       ) {
         TextButton(
-          onClick = { handRaiseCount = if (handRaiseCount > 0) 0 else 3 }
+          onClick = { handRaiseCount = if (handRaiseCount > 0) 0 else 3 },
+          shapes = ButtonDefaults.shapes()
         ) {
           Text(
             text = if (handRaiseCount > 0) "Hide Hands" else "Show Hands",
@@ -398,7 +400,8 @@ private fun AnimatedInfoPillsRowPreview() {
           )
         }
         TextButton(
-          onClick = { pendingCount = if (pendingCount > 0) 0 else 2 }
+          onClick = { pendingCount = if (pendingCount > 0) 0 else 2 },
+          shapes = ButtonDefaults.shapes()
         ) {
           Text(
             text = if (pendingCount > 0) "Hide Pending" else "Show Pending",

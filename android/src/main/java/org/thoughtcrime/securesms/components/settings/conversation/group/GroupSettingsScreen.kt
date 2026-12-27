@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -90,7 +91,7 @@ fun GroupSettingsScreen(
     onNavigationClick = onNavigationClick,
     actions = {
       if (state.canEditGroupAttributes) {
-        IconButton(onClick = { onEvent(GroupSettingsEvent.EditGroupClicked) }) {
+        IconButton(onClick = { onEvent(GroupSettingsEvent.EditGroupClicked) }, shapes = IconButtonDefaults.shapes()) {
           Icon(
             painter = painterResource(CoreUiR.drawable.symbol_edit_24),
             contentDescription = stringResource(R.string.ManageGroupActivity_edit_name_and_picture)

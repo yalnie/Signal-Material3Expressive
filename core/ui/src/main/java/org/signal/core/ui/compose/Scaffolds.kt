@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -135,7 +136,7 @@ object Scaffolds {
             }
           },
           navigationIcon = {
-            IconButton(onClick = onNavigationClick) {
+            IconButton(onClick = onNavigationClick, shapes = IconButtonDefaults.shapes()) {
               Icon(
                 painter = painterResource(navigationIconRes),
                 tint = MaterialTheme.colorScheme.onSurface,
@@ -247,7 +248,7 @@ object Scaffolds {
       },
       navigationIcon = {
         if (navigationIcon != null) {
-          IconButton(onClick = onNavigationClick) {
+          IconButton(onClick = onNavigationClick, shapes = IconButtonDefaults.shapes()) {
             Icon(
               imageVector = navigationIcon,
               contentDescription = navigationContentDescription ?: stringResource(R.string.DefaultTopAppBar__navigate_up_content_description)
@@ -288,7 +289,8 @@ object Scaffolds {
         if (navigationIcon != null) {
           IconButton(
             onClick = onNavigationClick,
-            Modifier.padding(end = 16.dp)
+            Modifier.padding(end = 16.dp),
+            shapes = IconButtonDefaults.shapes()
           ) {
             Icon(
               imageVector = navigationIcon,
@@ -508,7 +510,7 @@ private fun SettingsScaffoldPreview() {
       onNavigationClick = {},
       navigationIcon = vector,
       actions = {
-        IconButton(onClick = {}) {
+        IconButton(onClick = {}, shapes = IconButtonDefaults.shapes()) {
           Icon(painterResource(android.R.drawable.ic_menu_camera), contentDescription = null)
         }
       }
@@ -533,7 +535,7 @@ private fun SettingsScaffoldNoNavIconPreview() {
       "Settings Scaffold",
       onNavigationClick = {},
       actions = {
-        IconButton(onClick = {}) {
+        IconButton(onClick = {}, shapes = IconButtonDefaults.shapes()) {
           Icon(painterResource(android.R.drawable.ic_menu_camera), contentDescription = null)
         }
       }

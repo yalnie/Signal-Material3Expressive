@@ -20,6 +20,7 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -88,7 +89,7 @@ internal fun GifSearchScreen(
           state = searchFieldState,
           placeholder = searchHint,
           leadingIcon = {
-            IconButton(onClick = { onEvent(GifSearchEvents.NavigateBack) }) {
+            IconButton(onClick = { onEvent(GifSearchEvents.NavigateBack) }, shapes = IconButtonDefaults.shapes()) {
               Icon(
                 imageVector = SignalIcons.ArrowStart.imageVector,
                 contentDescription = stringResource(R.string.MediaKeyboard__close_search)
@@ -97,7 +98,7 @@ internal fun GifSearchScreen(
           },
           trailingIcon = if (searchFieldState.text.isNotEmpty()) {
             {
-              IconButton(onClick = { searchFieldState.clearText() }) {
+              IconButton(onClick = { searchFieldState.clearText() }, shapes = IconButtonDefaults.shapes()) {
                 Icon(
                   imageVector = SignalIcons.X.imageVector,
                   contentDescription = stringResource(R.string.MediaKeyboard__clear_search)

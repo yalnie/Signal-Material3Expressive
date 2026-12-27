@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -151,7 +152,8 @@ private fun NewWaysToConnectDialogContent(
             bottom = 16.dp
           )
           .defaultMinSize(minWidth = 221.dp)
-          .align(alignment = Alignment.CenterHorizontally)
+          .align(alignment = Alignment.CenterHorizontally),
+        shapes = ButtonDefaults.shapes()
       ) {
         Text(text = stringResource(id = R.string.NewWaysToConnectDialogFragment__not_now))
       }

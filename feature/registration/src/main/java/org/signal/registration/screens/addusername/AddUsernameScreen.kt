@@ -27,6 +27,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalTextStyle
@@ -429,7 +430,8 @@ private fun Footer(
       TextButton(
         onClick = { onEvent(AddUsernameScreenEvents.SkipClicked) },
         enabled = !state.showSpinner,
-        modifier = Modifier.testTag(TestTags.ADD_USERNAME_SKIP_BUTTON)
+        modifier = Modifier.testTag(TestTags.ADD_USERNAME_SKIP_BUTTON),
+        shapes = ButtonDefaults.shapes()
       ) {
         Text(stringResource(R.string.AddUsernameScreen__skip))
       }

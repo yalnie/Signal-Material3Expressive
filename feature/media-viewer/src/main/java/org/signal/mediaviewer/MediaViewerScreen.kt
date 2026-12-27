@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -290,19 +291,21 @@ private fun MediaViewerDialogs(dialog: MediaViewerState.Dialog, onEvent: (MediaV
             if (dialog.canDeleteForEveryone) {
               TextButton(
                 onClick = { onEvent(MediaViewerEvent.DeleteConfirmed(deleteForEveryone = true)) },
-                modifier = Modifier.testTag(MediaViewerScreenTestTags.DELETE_FOR_EVERYONE_BUTTON)
+                modifier = Modifier.testTag(MediaViewerScreenTestTags.DELETE_FOR_EVERYONE_BUTTON),
+                shapes = ButtonDefaults.shapes()
               ) {
                 Text(text = stringResource(R.string.MediaViewerScreen__delete_for_everyone))
               }
             }
 
-            TextButton(onClick = { onEvent(MediaViewerEvent.DialogDismissed) }) {
+            TextButton(onClick = { onEvent(MediaViewerEvent.DialogDismissed) }, shapes = ButtonDefaults.shapes()) {
               Text(text = stringResource(R.string.MediaViewerScreen__cancel))
             }
 
             TextButton(
               onClick = { onEvent(MediaViewerEvent.DeleteConfirmed(deleteForEveryone = false)) },
-              modifier = Modifier.testTag(MediaViewerScreenTestTags.DELETE_BUTTON)
+              modifier = Modifier.testTag(MediaViewerScreenTestTags.DELETE_BUTTON),
+              shapes = ButtonDefaults.shapes()
             ) {
               Text(
                 text = stringResource(

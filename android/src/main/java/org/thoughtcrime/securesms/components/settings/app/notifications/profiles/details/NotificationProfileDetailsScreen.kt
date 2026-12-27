@@ -10,6 +10,7 @@ import androidx.annotation.VisibleForTesting
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -83,7 +84,8 @@ fun NotificationProfileDetailsScreen(
       if (state.profile != null) {
         IconButton(
           onClick = { onEvent(NotificationProfileDetailsEvent.EditClicked) },
-          modifier = Modifier.testTag(NotificationProfileDetailsTestTags.BUTTON_EDIT)
+          modifier = Modifier.testTag(NotificationProfileDetailsTestTags.BUTTON_EDIT),
+          shapes = IconButtonDefaults.shapes()
         ) {
           Icon(
             imageVector = SignalIcons.Edit.imageVector,

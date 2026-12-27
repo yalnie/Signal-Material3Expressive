@@ -23,6 +23,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -73,13 +74,13 @@ fun InternalIssuesScreen(
     snackbarHost = {},
     actions = {
       if (state.names.isNotEmpty()) {
-        IconButton(onClick = { showFilterSheet = true }) {
+        IconButton(onClick = { showFilterSheet = true }, shapes = IconButtonDefaults.shapes()) {
           Icon(painter = painterResource(R.drawable.symbol_filter_24), contentDescription = "Filter")
         }
-        IconButton(onClick = { showSortSheet = true }) {
+        IconButton(onClick = { showSortSheet = true }, shapes = IconButtonDefaults.shapes()) {
           Icon(painter = painterResource(R.drawable.symbol_list_bullet_24), contentDescription = "Sort")
         }
-        IconButton(onClick = { showClearDialog = true }) {
+        IconButton(onClick = { showClearDialog = true }, shapes = IconButtonDefaults.shapes()) {
           Icon(painter = SignalIcons.Trash.painter, contentDescription = "Clear")
         }
       }

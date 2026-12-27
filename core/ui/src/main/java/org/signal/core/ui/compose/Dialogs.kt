@@ -30,12 +30,14 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
@@ -182,7 +184,8 @@ object Dialogs {
           onClick = {
             onDismiss()
           },
-          modifier = Modifier.testTag(TEST_TAG_MESSAGE_DIALOG_DISMISS_BUTTON)
+          modifier = Modifier.testTag(TEST_TAG_MESSAGE_DIALOG_DISMISS_BUTTON),
+          shapes = ButtonDefaults.shapes()
         ) {
           Text(text = dismiss, color = dismissColor)
         }
@@ -254,7 +257,8 @@ object Dialogs {
             onDismiss()
             onConfirm()
           },
-          modifier = Modifier.testTag(TEST_TAG_ALERT_DIALOG_CONFIRM_BUTTON)
+          modifier = Modifier.testTag(TEST_TAG_ALERT_DIALOG_CONFIRM_BUTTON),
+          shapes = ButtonDefaults.shapes()
         ) {
           Text(text = confirm, color = confirmColor)
         }
@@ -267,7 +271,8 @@ object Dialogs {
               onDismiss()
               onDeny()
             },
-            modifier = Modifier.testTag(TEST_TAG_ALERT_DIALOG_DISMISS_BUTTON)
+            modifier = Modifier.testTag(TEST_TAG_ALERT_DIALOG_DISMISS_BUTTON),
+            shapes = ButtonDefaults.shapes()
           ) {
             Text(text = dismiss, color = dismissColor)
           }
@@ -447,7 +452,8 @@ object Dialogs {
         TextButton(
           onClick = onDismiss,
           modifier = Modifier.fillMaxWidth(),
-          content = { Text(text = dismiss) }
+          content = { Text(text = dismiss) },
+          shapes = ButtonDefaults.shapes()
         )
       },
       text = {
@@ -501,7 +507,8 @@ object Dialogs {
         TextButton(
           onClick = onDismiss,
           modifier = Modifier.fillMaxWidth(),
-          content = { Text(text = dismiss) }
+          content = { Text(text = dismiss) },
+          shapes = ButtonDefaults.shapes()
         )
       },
       text = {
@@ -590,11 +597,11 @@ object Dialogs {
               .fillMaxWidth()
               .padding(start = 24.dp, end = 24.dp, bottom = 24.dp)
           ) {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
               Text(text = dismiss)
             }
 
-            TextButton(onClick = onConfirm) {
+            TextButton(onClick = onConfirm, shapes = ButtonDefaults.shapes()) {
               Text(text = confirm)
             }
           }
@@ -704,7 +711,8 @@ object Dialogs {
       buttons = {
         TextButton(
           onClick = onDismissRequest,
-          modifier = Modifier.testTag(TEST_TAG_RADIO_LIST_DIALOG_DISMISS_BUTTON)
+          modifier = Modifier.testTag(TEST_TAG_RADIO_LIST_DIALOG_DISMISS_BUTTON),
+          shapes = ButtonDefaults.shapes()
         ) {
           Text(text = dismiss)
         }
@@ -715,7 +723,8 @@ object Dialogs {
             onDismissRequest()
           },
           modifier = Modifier.testTag(TEST_TAG_RADIO_LIST_DIALOG_CONFIRM_BUTTON),
-          enabled = pendingIndex in values.indices
+          enabled = pendingIndex in values.indices,
+          shapes = ButtonDefaults.shapes()
         ) {
           Text(text = confirm)
         }
@@ -897,14 +906,15 @@ object Dialogs {
               .fillMaxWidth()
               .padding(bottom = 16.dp)
           ) {
-            TextButton(onClick = onDismissRequest) {
+            TextButton(onClick = onDismissRequest, shapes = ButtonDefaults.shapes()) {
               Text(text = stringResource(R.string.cancel))
             }
 
             TextButton(onClick = {
               onSelectionChanged(selectedIndicies.sorted().map { values[it] }.toTypedArray())
               onDismissRequest()
-            }) {
+            },
+shapes = ButtonDefaults.shapes()) {
               Text(text = stringResource(R.string.ok))
             }
           }
@@ -998,13 +1008,13 @@ object Dialogs {
             horizontalAlignment = Alignment.End,
             modifier = Modifier.fillMaxWidth()
           ) {
-            TextButton(onClick = onPositive, modifier = Modifier.testTag(TEST_TAG_ADVANCED_ALERT_DIALOG_POSITIVE_BUTTON)) {
+            TextButton(onClick = onPositive, modifier = Modifier.testTag(TEST_TAG_ADVANCED_ALERT_DIALOG_POSITIVE_BUTTON), shapes = ButtonDefaults.shapes()) {
               Text(text = positive)
             }
-            TextButton(onClick = onNeutral, modifier = Modifier.testTag(TEST_TAG_ADVANCED_ALERT_DIALOG_NEUTRAL_BUTTON)) {
+            TextButton(onClick = onNeutral, modifier = Modifier.testTag(TEST_TAG_ADVANCED_ALERT_DIALOG_NEUTRAL_BUTTON), shapes = ButtonDefaults.shapes()) {
               Text(text = neutral)
             }
-            TextButton(onClick = onNegative, modifier = Modifier.testTag(TEST_TAG_ADVANCED_ALERT_DIALOG_NEGATIVE_BUTTON)) {
+            TextButton(onClick = onNegative, modifier = Modifier.testTag(TEST_TAG_ADVANCED_ALERT_DIALOG_NEGATIVE_BUTTON), shapes = ButtonDefaults.shapes()) {
               Text(text = negative)
             }
           }
@@ -1056,18 +1066,19 @@ object Dialogs {
       confirmButton = {
         TextButton(
           onClick = { onTimeSelected(LocalTime.of(state.hour, state.minute)) },
-          modifier = Modifier.testTag(TEST_TAG_TIME_PICKER_CONFIRM)
+          modifier = Modifier.testTag(TEST_TAG_TIME_PICKER_CONFIRM),
+          shapes = ButtonDefaults.shapes()
         ) {
           Text(text = confirm)
         }
       },
       dismissButton = {
-        TextButton(onClick = onDismissRequest) {
+        TextButton(onClick = onDismissRequest, shapes = ButtonDefaults.shapes()) {
           Text(text = dismiss)
         }
       },
       modeToggleButton = {
-        IconButton(onClick = { showClock = !showClock }) {
+        IconButton(onClick = { showClock = !showClock }, shapes = IconButtonDefaults.shapes()) {
           if (showClock) {
             Icon(imageVector = SignalIcons.Keyboard.imageVector, contentDescription = stringResource(CoreUiR.string.Dialogs__switch_to_text_input))
           } else {

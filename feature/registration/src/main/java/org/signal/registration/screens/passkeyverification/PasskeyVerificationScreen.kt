@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -232,7 +233,8 @@ private fun ContinueButton(
 private fun CancelButton(onEvent: (PasskeyVerificationScreenEvents) -> Unit) {
   TextButton(
     onClick = { onEvent(PasskeyVerificationScreenEvents.CancelClicked) },
-    modifier = Modifier.testTag(TestTags.PASSKEY_VERIFICATION_CANCEL_BUTTON)
+    modifier = Modifier.testTag(TestTags.PASSKEY_VERIFICATION_CANCEL_BUTTON),
+    shapes = ButtonDefaults.shapes()
   ) {
     Text(
       text = stringResource(R.string.PasskeyVerificationScreen__cancel),

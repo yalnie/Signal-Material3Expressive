@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidthIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -114,7 +115,8 @@ private fun ResetRecoveryKeySheetContent(
       modifier = Modifier
         .padding(bottom = 48.dp)
         .fillMaxWidth()
-        .requiredWidthIn(min = Dp.Unspecified, max = BUTTON_MAX_WIDTH)
+        .requiredWidthIn(min = Dp.Unspecified, max = BUTTON_MAX_WIDTH),
+      shapes = ButtonDefaults.shapes()
     ) {
       Text(text = stringResource(android.R.string.cancel))
     }

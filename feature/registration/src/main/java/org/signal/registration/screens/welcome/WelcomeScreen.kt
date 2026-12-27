@@ -352,7 +352,8 @@ private fun TermsAndPrivacy(
     colors = ButtonDefaults.textButtonColors(
       contentColor = MaterialTheme.colorScheme.onSurfaceVariant
     ),
-    modifier = modifier
+    modifier = modifier,
+    shapes = ButtonDefaults.shapes()
   ) {
     Text(
       text = stringResource(R.string.RegistrationActivity_terms_and_privacy),
@@ -418,7 +419,8 @@ private fun ColumnScope.SecondaryDeviceCallToActionButtons(
 
     TextButton(
       onClick = { onEvent(WelcomeScreenEvents.Continue) },
-      modifier = Modifier.testTag(TestTags.WELCOME_GET_STARTED_BUTTON)
+      modifier = Modifier.testTag(TestTags.WELCOME_GET_STARTED_BUTTON),
+      shapes = ButtonDefaults.shapes()
     ) {
       Text(
         text = stringResource(R.string.WelcomeScreen__create_account)

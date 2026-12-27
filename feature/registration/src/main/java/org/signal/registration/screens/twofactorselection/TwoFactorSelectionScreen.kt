@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -283,7 +284,8 @@ private fun SelectionCard(
 private fun CancelButton(onEvent: (TwoFactorSelectionScreenEvents) -> Unit) {
   TextButton(
     onClick = { onEvent(TwoFactorSelectionScreenEvents.CancelClicked) },
-    modifier = Modifier.testTag(TestTags.TWO_FACTOR_SELECTION_CANCEL_BUTTON)
+    modifier = Modifier.testTag(TestTags.TWO_FACTOR_SELECTION_CANCEL_BUTTON),
+    shapes = ButtonDefaults.shapes()
   ) {
     Text(
       text = stringResource(R.string.TwoFactorSelectionScreen__cancel),

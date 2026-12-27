@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -136,7 +137,8 @@ private fun UpgradeToEnableOptimizedStorageSheetContent(
       modifier = Modifier
         .defaultMinSize(minWidth = 256.dp)
         .padding(horizontal = dimensionResource(id = CoreUiR.dimen.gutter))
-        .padding(bottom = 16.dp)
+        .padding(bottom = 16.dp),
+      shapes = ButtonDefaults.shapes()
     ) {
       Text(
         text = stringResource(id = android.R.string.cancel)

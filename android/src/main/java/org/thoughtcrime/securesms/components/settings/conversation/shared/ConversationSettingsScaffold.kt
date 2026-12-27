@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -132,7 +133,7 @@ private fun ConversationSettingsScaffoldPreview() {
       recipient = previewRecipient(1L, groupName = "Deep Space Nine"),
       onNavigationClick = {},
       actions = {
-        IconButton(onClick = {}) {
+        IconButton(onClick = {}, shapes = IconButtonDefaults.shapes()) {
           Icon(
             painter = painterResource(CoreUiR.drawable.symbol_edit_24),
             contentDescription = null

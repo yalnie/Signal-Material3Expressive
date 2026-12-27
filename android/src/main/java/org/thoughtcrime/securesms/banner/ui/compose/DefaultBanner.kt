@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -142,7 +143,8 @@ fun DefaultBanner(
                   onHideListener?.invoke()
                   onDismissListener()
                 },
-                modifier = Modifier.size(40.dp)
+                modifier = Modifier.size(40.dp),
+                shapes = IconButtonDefaults.shapes()
               ) {
                 Icon(
                   imageVector = SignalIcons.X.imageVector,
@@ -175,7 +177,8 @@ fun DefaultBanner(
                   contentColor = if (isDarkTheme) Color(0xFFC79869) else colorResource(id = CoreUiR.color.signal_colorNeutralInverse)
                 )
               },
-              modifier = Modifier.padding(horizontal = 8.dp)
+              modifier = Modifier.padding(horizontal = 8.dp),
+              shapes = ButtonDefaults.shapes()
             ) {
               Text(
                 text = if (!action.isPluralizedLabel) {

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -105,12 +106,12 @@ object MediaEditScreenDialogs {
         }
       },
       confirmButton = {
-        TextButton(onClick = { onSave(doNotShowAgain) }) {
+        TextButton(onClick = { onSave(doNotShowAgain) }, shapes = ButtonDefaults.shapes()) {
           Text(text = stringResource(R.string.MediaSendDialogs__save))
         }
       },
       dismissButton = {
-        TextButton(onClick = onDismissRequest) {
+        TextButton(onClick = onDismissRequest, shapes = ButtonDefaults.shapes()) {
           Text(text = stringResource(android.R.string.cancel))
         }
       },

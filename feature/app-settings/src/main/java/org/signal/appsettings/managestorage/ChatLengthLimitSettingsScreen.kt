@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -200,13 +201,14 @@ private fun CustomLimitDialog(
       TextButton(
         enabled = limit != null,
         onClick = { limit?.let { onEvent(ChatLengthLimitSettingsEvent.CustomLimitEntered(it)) } },
-        modifier = Modifier.testTag(ChatLengthLimitSettingsTestTags.BUTTON_CUSTOM_LIMIT_OK)
+        modifier = Modifier.testTag(ChatLengthLimitSettingsTestTags.BUTTON_CUSTOM_LIMIT_OK),
+        shapes = ButtonDefaults.shapes()
       ) {
         Text(text = stringResource(android.R.string.ok))
       }
     },
     dismissButton = {
-      TextButton(onClick = { onEvent(ChatLengthLimitSettingsEvent.DialogDismissed) }) {
+      TextButton(onClick = { onEvent(ChatLengthLimitSettingsEvent.DialogDismissed) }, shapes = ButtonDefaults.shapes()) {
         Text(text = stringResource(android.R.string.cancel))
       }
     },

@@ -28,6 +28,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -230,7 +231,7 @@ private fun GifLoadError(onEvent: (GifPageScreenEvents) -> Unit) {
       modifier = Modifier.padding(top = 24.dp)
     )
 
-    TextButton(onClick = { onEvent(GifPageScreenEvents.RetryClicked) }) {
+    TextButton(onClick = { onEvent(GifPageScreenEvents.RetryClicked) }, shapes = ButtonDefaults.shapes()) {
       Text(text = stringResource(R.string.MediaKeyboard__retry))
     }
   }

@@ -122,7 +122,8 @@ private fun ConfirmLoginSavedBottomSheetContent(
       modifier = Modifier
         .widthIn(max = maxButtonWidth)
         .fillMaxWidth()
-        .testTag(TestTags.CONFIRM_LOGIN_SAVED_SHOW_LOGIN_INFO_AGAIN_BUTTON)
+        .testTag(TestTags.CONFIRM_LOGIN_SAVED_SHOW_LOGIN_INFO_AGAIN_BUTTON),
+      shapes = ButtonDefaults.shapes()
     ) {
       Text(stringResource(R.string.ConfirmLoginSavedBottomSheet__show_login_info_again))
     }

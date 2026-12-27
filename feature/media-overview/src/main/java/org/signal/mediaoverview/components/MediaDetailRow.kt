@@ -274,7 +274,8 @@ private fun MediaAudioButton(
       ),
       modifier = Modifier
         .size(40.dp)
-        .testTag(MediaOverviewTestTags.audioButton(item.key))
+        .testTag(MediaOverviewTestTags.audioButton(item.key)),
+      shapes = IconButtonDefaults.shapes()
     ) {
       when {
         needsDownload -> {

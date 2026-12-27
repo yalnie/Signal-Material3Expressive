@@ -10,8 +10,10 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.IconButton as Material3IconButton
+import androidx.compose.material3.IconButtonDefaults as Material3IconButtonDefaults
+import androidx.compose.material3.IconToggleButton as Material3IconToggleButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -77,28 +79,50 @@ object IconButtons {
     onLongClickLabel: String? = null,
     content: @Composable () -> Unit
   ) {
-    Box(
-      modifier = modifier
-        .minimumInteractiveComponentSize()
-        .size(size)
-        .clip(shape)
-        .background(color = colors.containerColor(enabled).value)
-        .combinedClickable(
-          onClick = onClick,
-          onLongClick = onLongClick,
-          onLongClickLabel = onLongClickLabel,
-          enabled = enabled,
-          role = Role.Button,
-          interactionSource = interactionSource,
-          indication = ripple(
-            bounded = false,
-            radius = size / 2
-          )
-        ),
-      contentAlignment = Alignment.Center
-    ) {
+    if (onLongClick == null) {
+      val containerColor = colors.containerColor(enabled).value
       val contentColor = colors.contentColor(enabled).value
-      CompositionLocalProvider(LocalContentColor provides contentColor, content = content)
+
+      Material3IconButton(
+        onClick = onClick,
+        shapes = Material3IconButtonDefaults.shapes(shape = shape),
+        modifier = modifier
+          .minimumInteractiveComponentSize()
+          .size(size),
+        enabled = enabled,
+        colors = Material3IconButtonDefaults.iconButtonColors(
+          containerColor = containerColor,
+          contentColor = contentColor,
+          disabledContainerColor = containerColor,
+          disabledContentColor = contentColor
+        ),
+        interactionSource = interactionSource,
+        content = content
+      )
+    } else {
+      Box(
+        modifier = modifier
+          .minimumInteractiveComponentSize()
+          .size(size)
+          .clip(shape)
+          .background(color = colors.containerColor(enabled).value)
+          .combinedClickable(
+            onClick = onClick,
+            onLongClick = onLongClick,
+            onLongClickLabel = onLongClickLabel,
+            enabled = enabled,
+            role = Role.Button,
+            interactionSource = interactionSource,
+            indication = ripple(
+              bounded = false,
+              radius = size / 2
+            )
+          ),
+        contentAlignment = Alignment.Center
+      ) {
+        val contentColor = colors.contentColor(enabled).value
+        CompositionLocalProvider(LocalContentColor provides contentColor, content = content)
+      }
     }
   }
 
@@ -114,30 +138,30 @@ object IconButtons {
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     content: @Composable () -> Unit
   ) {
-    @Suppress("DEPRECATION_ERROR")
-    (
-      Box(
-        modifier = modifier
-          .minimumInteractiveComponentSize()
-          .size(size)
-          .clip(shape)
-          .background(color = colors.containerColor(enabled, checked).value)
-          .toggleable(
-            value = checked,
-            onValueChange = onCheckedChange,
-            enabled = enabled,
-            role = Role.Checkbox,
-            interactionSource = interactionSource,
-            indication = ripple(
-              bounded = false,
-              radius = size / 2
-            )
-          ),
-        contentAlignment = Alignment.Center
-      ) {
-        val contentColor = colors.contentColor(enabled, checked).value
-        CompositionLocalProvider(LocalContentColor provides contentColor, content = content)
-      }
-      )
+    val containerColor = colors.containerColor(enabled, checked).value
+    val contentColor = colors.contentColor(enabled, checked).value
+
+    Material3IconToggleButton(
+      checked = checked,
+      onCheckedChange = onCheckedChange,
+      shapes = Material3IconButtonDefaults.toggleableShapes(
+        shape = shape,
+        checkedShape = shape
+      ),
+      modifier = modifier
+        .minimumInteractiveComponentSize()
+        .size(size),
+      enabled = enabled,
+      colors = Material3IconButtonDefaults.iconToggleButtonColors(
+        containerColor = containerColor,
+        contentColor = contentColor,
+        disabledContainerColor = containerColor,
+        disabledContentColor = contentColor,
+        checkedContainerColor = containerColor,
+        checkedContentColor = contentColor
+      ),
+      interactionSource = interactionSource,
+      content = content
+    )
   }
 }

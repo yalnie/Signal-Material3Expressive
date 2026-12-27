@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Text
@@ -101,7 +102,7 @@ fun InternalBackupStatsTab(stats: InternalBackupPlaygroundViewModel.StatsState, 
     Texts.SectionHeader(text = "Remote State")
 
     if (!stats.loadingRemoteStats && stats.remoteState == null && stats.remoteFailureMsg == null) {
-      Button(onClick = callbacks::loadRemoteState) {
+      Button(onClick = callbacks::loadRemoteState, shapes = ButtonDefaults.shapes()) {
         Text(text = "Load remote stats (expensive and long)")
       }
     } else if (stats.remoteFailureMsg != null) {

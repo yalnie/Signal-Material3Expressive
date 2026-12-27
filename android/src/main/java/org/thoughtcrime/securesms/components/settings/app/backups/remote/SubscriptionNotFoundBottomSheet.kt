@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -128,7 +129,8 @@ private fun ColumnScope.SubscriptionNotFoundContent(
     modifier = Modifier
       .defaultMinSize(minWidth = 220.dp)
       .padding(top = 16.dp, bottom = 48.dp)
-      .align(Alignment.CenterHorizontally)
+      .align(Alignment.CenterHorizontally),
+    shapes = ButtonDefaults.shapes()
   ) {
     Text(
       text = stringResource(R.string.SubscriptionNotFoundBottomSheet__contact_support)

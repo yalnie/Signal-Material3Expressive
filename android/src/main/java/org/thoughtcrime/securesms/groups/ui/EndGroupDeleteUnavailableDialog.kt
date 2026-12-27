@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -105,12 +106,12 @@ private fun EndGroupDeleteUnavailableDialogContent(
       }
     },
     confirmButton = {
-      TextButton(onClick = onDeleteAnyway) {
+      TextButton(onClick = onDeleteAnyway, shapes = ButtonDefaults.shapes()) {
         Text(text = stringResource(R.string.EndGroupDialog__delete_messages_anyway), color = MaterialTheme.colorScheme.error)
       }
     },
     dismissButton = {
-      TextButton(onClick = onDismiss) {
+      TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
         Text(text = stringResource(android.R.string.cancel))
       }
     },

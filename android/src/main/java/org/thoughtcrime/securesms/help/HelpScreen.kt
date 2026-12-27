@@ -25,6 +25,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -246,7 +247,7 @@ fun HelpScreenContent(
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            TextButton(onClick = { onEvent(HelpScreenEvents.WhatIsDebugLogClick) }) {
+            TextButton(onClick = { onEvent(HelpScreenEvents.WhatIsDebugLogClick) }, shapes = ButtonDefaults.shapes()) {
               Text(
                 text = stringResource(id = R.string.HelpFragment__whats_this),
                 color = MaterialTheme.colorScheme.primary

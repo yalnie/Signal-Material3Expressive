@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
@@ -668,10 +669,10 @@ private fun CallGridPreview() {
       Row(
         modifier = Modifier.align(Alignment.TopStart)
       ) {
-        Button(onClick = { if (items.size > 1) items.removeAt(items.size - 1) }) {
+        Button(onClick = { if (items.size > 1) items.removeAt(items.size - 1) }, shapes = ButtonDefaults.shapes()) {
           Text("-")
         }
-        Button(onClick = { if (items.size < 12) { items.add(nextId); nextId++ } }) {
+        Button(onClick = { if (items.size < 12) { items.add(nextId); nextId++ } }, shapes = ButtonDefaults.shapes()) {
           Text("+")
         }
         Button(onClick = {
@@ -679,7 +680,8 @@ private fun CallGridPreview() {
             val index = (0 until items.size).random()
             items.removeAt(index)
           }
-        }) {
+        },
+shapes = ButtonDefaults.shapes()) {
           Text("-R")
         }
         Button(onClick = {
@@ -688,7 +690,8 @@ private fun CallGridPreview() {
             items.add(index, nextId)
             nextId++
           }
-        }) {
+        },
+shapes = ButtonDefaults.shapes()) {
           Text("+R")
         }
       }

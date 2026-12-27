@@ -21,6 +21,7 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -169,7 +170,7 @@ private fun SearchField(
     },
     trailingIcon = if (searchFieldState.text.isNotEmpty()) {
       {
-        IconButton(onClick = { searchFieldState.clearText() }) {
+        IconButton(onClick = { searchFieldState.clearText() }, shapes = IconButtonDefaults.shapes()) {
           Icon(
             imageVector = SignalIcons.X.imageVector,
             contentDescription = stringResource(R.string.MediaKeyboard__clear_search)
@@ -191,7 +192,8 @@ private fun SearchField(
 private fun CustomizeReactionsButton(onClick: () -> Unit) {
   IconButton(
     onClick = onClick,
-    modifier = Modifier.testTag(EmojiSheetTestTags.CUSTOMIZE_REACTIONS)
+    modifier = Modifier.testTag(EmojiSheetTestTags.CUSTOMIZE_REACTIONS),
+    shapes = IconButtonDefaults.shapes()
   ) {
     Icon(
       imageVector = SignalIcons.Settings.imageVector,

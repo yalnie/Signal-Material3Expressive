@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -189,14 +190,16 @@ private fun RaiseHand(
                 onClick = {
                   AppDependencies.signalCallManager.raiseHand(false)
                 },
-                modifier = Modifier.wrapContentWidth(Alignment.End)
+                modifier = Modifier.wrapContentWidth(Alignment.End),
+                shapes = ButtonDefaults.shapes()
               ) {
                 Text(text = stringResource(id = R.string.CallOverflowPopupWindow__lower_hand), maxLines = 1)
               }
             } else {
               TextButton(
                 onClick = showCallInfoListener,
-                modifier = Modifier.wrapContentWidth(Alignment.End)
+                modifier = Modifier.wrapContentWidth(Alignment.End),
+                shapes = ButtonDefaults.shapes()
               ) {
                 Text(text = stringResource(id = R.string.CallOverflowPopupWindow__view), maxLines = 1)
               }

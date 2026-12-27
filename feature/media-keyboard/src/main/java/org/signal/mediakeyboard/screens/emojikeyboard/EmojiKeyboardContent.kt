@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Backspace
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -118,7 +119,8 @@ private fun EmojiGrid(
         enabled = searchAlpha > 0f,
         modifier = Modifier
           .graphicsLayer { alpha = searchAlpha }
-          .testTag(EmojiKeyboardTestTags.SEARCH)
+          .testTag(EmojiKeyboardTestTags.SEARCH),
+        shapes = IconButtonDefaults.shapes()
       ) {
         Icon(
           imageVector = SignalIcons.Search.imageVector,
@@ -131,7 +133,8 @@ private fun EmojiGrid(
 
       IconButton(
         onClick = { onEvent(EmojiKeyboardEvents.BackspaceClicked) },
-        modifier = Modifier.testTag(EmojiKeyboardTestTags.BACKSPACE)
+        modifier = Modifier.testTag(EmojiKeyboardTestTags.BACKSPACE),
+        shapes = IconButtonDefaults.shapes()
       ) {
         Icon(
           imageVector = Icons.AutoMirrored.Outlined.Backspace,
@@ -196,7 +199,8 @@ private fun EmojiSearch(
         leadingIcon = {
           IconButton(
             onClick = { onEvent(EmojiKeyboardEvents.SearchCloseClicked) },
-            modifier = Modifier.testTag(EmojiKeyboardTestTags.CLOSE_SEARCH)
+            modifier = Modifier.testTag(EmojiKeyboardTestTags.CLOSE_SEARCH),
+            shapes = IconButtonDefaults.shapes()
           ) {
             Icon(
               imageVector = SignalIcons.ArrowStart.imageVector,
@@ -206,7 +210,7 @@ private fun EmojiSearch(
         },
         trailingIcon = if (searchFieldState.text.isNotEmpty()) {
           {
-            IconButton(onClick = { searchFieldState.clearText() }) {
+            IconButton(onClick = { searchFieldState.clearText() }, shapes = IconButtonDefaults.shapes()) {
               Icon(
                 imageVector = SignalIcons.X.imageVector,
                 contentDescription = stringResource(R.string.MediaKeyboard__clear_search)

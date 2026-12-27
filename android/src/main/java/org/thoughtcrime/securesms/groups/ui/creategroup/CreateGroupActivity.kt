@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
@@ -198,7 +199,8 @@ private fun CreateGroupScreenUi(
                 imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_end_24),
                 contentDescription = stringResource(R.string.CreateGroupActivity__accessibility_next)
               )
-            }
+            },
+            shapes = IconButtonDefaults.shapes()
           )
         } else {
           Buttons.MediumTonal(

@@ -119,7 +119,8 @@ private fun DoNotShareLoginBottomSheetContent(
 
     TextButton(
       onClick = onLearnMoreClick,
-      modifier = Modifier.testTag(SignalLoginTestTags.DO_NOT_SHARE_LEARN_MORE_BUTTON)
+      modifier = Modifier.testTag(SignalLoginTestTags.DO_NOT_SHARE_LEARN_MORE_BUTTON),
+      shapes = ButtonDefaults.shapes()
     ) {
       Text(stringResource(R.string.DoNotShareLoginBottomSheet__learn_more))
     }

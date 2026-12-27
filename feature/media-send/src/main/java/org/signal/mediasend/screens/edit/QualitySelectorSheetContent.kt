@@ -91,7 +91,7 @@ fun QualitySelectorSheetContent(
           .defaultMinSize(minWidth = 174.dp, minHeight = 60.dp)
           .weight(1f),
         onClick = { onQualitySelected(SentMediaQuality.STANDARD) },
-        shape = RoundedCornerShape(percent = 25),
+        shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(percent = 25)),
         colors = if (standardQuality) ButtonDefaults.filledTonalButtonColors() else ButtonDefaults.textButtonColors(),
         elevation = if (standardQuality) ButtonDefaults.filledTonalButtonElevation() else null,
         contentPadding = if (standardQuality) ButtonDefaults.ContentPadding else ButtonDefaults.TextButtonContentPadding
@@ -103,7 +103,7 @@ fun QualitySelectorSheetContent(
           .defaultMinSize(minWidth = 174.dp, minHeight = 60.dp)
           .weight(1f),
         onClick = { onQualitySelected(SentMediaQuality.HIGH) },
-        shape = RoundedCornerShape(percent = 25),
+        shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(percent = 25)),
         colors = if (!standardQuality) ButtonDefaults.filledTonalButtonColors() else ButtonDefaults.textButtonColors(),
         elevation = if (!standardQuality) ButtonDefaults.filledTonalButtonElevation() else null,
         contentPadding = if (!standardQuality) ButtonDefaults.ContentPadding else ButtonDefaults.TextButtonContentPadding

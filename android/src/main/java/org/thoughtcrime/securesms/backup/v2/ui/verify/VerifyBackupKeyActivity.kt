@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -139,7 +140,8 @@ fun VerifyBackupPinScreen(
           onClick = {
             keyboardController?.hide()
             onForgotKeyClick()
-          }
+          },
+          shapes = ButtonDefaults.shapes()
         ) {
           Text(text = stringResource(id = R.string.VerifyBackupPinScreen__forgot_key))
         }

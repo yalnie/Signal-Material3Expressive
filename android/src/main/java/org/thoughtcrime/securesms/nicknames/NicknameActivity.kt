@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -311,7 +312,8 @@ private fun NicknameContent(
               displayDeletionDialog = true
             },
             modifier = Modifier
-              .align(Alignment.BottomStart)
+              .align(Alignment.BottomStart),
+            shapes = ButtonDefaults.shapes()
           ) {
             Text(
               text = stringResource(id = R.string.delete),

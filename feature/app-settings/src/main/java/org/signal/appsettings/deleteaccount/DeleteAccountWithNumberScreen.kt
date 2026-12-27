@@ -298,7 +298,8 @@ private fun DeleteButton(
       containerColor = MaterialTheme.colorScheme.error,
       contentColor = MaterialTheme.colorScheme.onError
     ),
-    modifier = modifier.testTag(DeleteAccountTestTags.BUTTON_DELETE)
+    modifier = modifier.testTag(DeleteAccountTestTags.BUTTON_DELETE),
+    shapes = ButtonDefaults.shapes()
   ) {
     Text(text = stringResource(R.string.DeleteAccountFragment__delete_account))
   }

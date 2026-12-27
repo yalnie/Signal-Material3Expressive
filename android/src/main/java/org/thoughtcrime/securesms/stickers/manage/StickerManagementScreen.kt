@@ -38,6 +38,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
@@ -332,7 +333,8 @@ private fun TopAppBar(
       if (showNavigateBack) {
         IconButton(
           onClick = onBackPress,
-          modifier = Modifier.padding(end = 16.dp)
+          modifier = Modifier.padding(end = 16.dp),
+          shapes = IconButtonDefaults.shapes()
         ) {
           Icon(
             imageVector = SignalIcons.ArrowStart.imageVector,
@@ -346,7 +348,8 @@ private fun TopAppBar(
     actions = {
       IconButton(
         onClick = onSearchClick,
-        modifier = Modifier.padding(horizontal = if (showMenuButton) 0.dp else 8.dp)
+        modifier = Modifier.padding(horizontal = if (showMenuButton) 0.dp else 8.dp),
+        shapes = IconButtonDefaults.shapes()
       ) {
         Icon(
           imageVector = SignalIcons.Search.imageVector,
@@ -358,7 +361,8 @@ private fun TopAppBar(
         val menuController = remember { DropdownMenus.MenuController() }
         IconButton(
           onClick = { menuController.show() },
-          modifier = Modifier.padding(horizontal = 8.dp)
+          modifier = Modifier.padding(horizontal = 8.dp),
+          shapes = IconButtonDefaults.shapes()
         ) {
           Icon(
             imageVector = ImageVector.vectorResource(R.drawable.symbol_more_vertical),
@@ -419,7 +423,7 @@ private fun SearchTopAppBar(
       onValueChange = onQueryChange,
       placeholder = stringResource(R.string.StickerManagement_search),
       leadingIcon = {
-        IconButton(onClick = onCloseClick) {
+        IconButton(onClick = onCloseClick, shapes = IconButtonDefaults.shapes()) {
           Icon(
             imageVector = SignalIcons.ArrowStart.imageVector,
             contentDescription = stringResource(R.string.StickerManagement_accessibility_close_search)
@@ -428,7 +432,7 @@ private fun SearchTopAppBar(
       },
       trailingIcon = {
         if (query.isNotEmpty()) {
-          IconButton(onClick = { onQueryChange("") }) {
+          IconButton(onClick = { onQueryChange("") }, shapes = IconButtonDefaults.shapes()) {
             Icon(
               imageVector = SignalIcons.X.imageVector,
               contentDescription = stringResource(R.string.StickerManagement_accessibility_clear_search)

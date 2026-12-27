@@ -25,6 +25,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -265,7 +266,8 @@ private fun NameTextField(
       {
         IconButton(
           onClick = { onEvent(EditNotificationProfileEvent.ClearClicked) },
-          modifier = Modifier.testTag(EditNotificationProfileTestTags.BUTTON_CLEAR)
+          modifier = Modifier.testTag(EditNotificationProfileTestTags.BUTTON_CLEAR),
+          shapes = IconButtonDefaults.shapes()
         ) {
           Icon(imageVector = SignalIcons.X.imageVector, contentDescription = stringResource(R.string.EditNotificationProfileFragment__clear_name_and_emoji))
         }

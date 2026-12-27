@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -187,7 +188,7 @@ private fun RegistrationScreenPreview() {
       title = "Title",
       subtitle = "Subtitle",
       bottomContent = {
-        TextButton(onClick = {}) {
+        TextButton(onClick = {}, shapes = ButtonDefaults.shapes()) {
           Text("Bottom Button")
         }
       }
@@ -205,7 +206,7 @@ private fun RegistrationScreenNoTitlePreview() {
       menu = null,
       topContent = { Text("Top content") },
       bottomContent = {
-        TextButton(onClick = {}) {
+        TextButton(onClick = {}, shapes = ButtonDefaults.shapes()) {
           Text("Bottom Button")
         }
       }

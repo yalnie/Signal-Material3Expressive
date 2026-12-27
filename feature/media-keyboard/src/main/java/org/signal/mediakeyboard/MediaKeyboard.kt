@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -410,7 +411,7 @@ private fun MediaKeyboardSearchBar(
       .fillMaxWidth()
       .padding(horizontal = 8.dp, vertical = 4.dp)
   ) {
-    IconButton(onClick = onCloseSearch) {
+    IconButton(onClick = onCloseSearch, shapes = IconButtonDefaults.shapes()) {
       Icon(
         imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
         contentDescription = stringResource(R.string.MediaKeyboard__close_search),
@@ -431,7 +432,7 @@ private fun MediaKeyboardSearchBar(
       },
       trailingIcon = {
         if (state.searchQuery.isNotEmpty()) {
-          IconButton(onClick = { onEvent(MediaKeyboardScreenEvents.SearchQueryChanged("")) }) {
+          IconButton(onClick = { onEvent(MediaKeyboardScreenEvents.SearchQueryChanged("")) }, shapes = IconButtonDefaults.shapes()) {
             Icon(
               imageVector = Icons.Outlined.Clear,
               contentDescription = stringResource(R.string.MediaKeyboard__clear_search),

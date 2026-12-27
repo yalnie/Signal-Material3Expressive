@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -207,7 +208,8 @@ private fun Description(twoPane: Boolean = false) {
 private fun CancelButton(onEvent: (TotpEntryScreenEvents) -> Unit) {
   TextButton(
     onClick = { onEvent(TotpEntryScreenEvents.CancelClicked) },
-    modifier = Modifier.testTag(TestTags.TOTP_ENTRY_CANCEL_BUTTON)
+    modifier = Modifier.testTag(TestTags.TOTP_ENTRY_CANCEL_BUTTON),
+    shapes = ButtonDefaults.shapes()
   ) {
     Text(
       text = stringResource(R.string.TotpEntryScreen__cancel),

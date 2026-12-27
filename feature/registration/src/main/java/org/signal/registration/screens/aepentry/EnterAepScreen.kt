@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
@@ -400,7 +401,7 @@ private fun FillFromPasswordManagerButton(onEvent: (EnterAepEvents) -> Unit, mod
 private fun NoRecoveryKeyButton(onEvent: (EnterAepEvents) -> Unit, modifier: Modifier = Modifier) {
   TextButton(
     modifier = modifier.testTag(TestTags.ENTER_AEP_NO_KEY_BUTTON),
-    shape = RoundedCornerShape(0.dp),
+    shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(0.dp)),
     onClick = { onEvent(EnterAepEvents.Cancel) }
   ) {
     Text(text = stringResource(R.string.EnterAepScreen__no_recovery_key))

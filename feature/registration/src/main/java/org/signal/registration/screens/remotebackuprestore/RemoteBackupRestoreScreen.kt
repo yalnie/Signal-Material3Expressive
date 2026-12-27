@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
@@ -300,7 +301,8 @@ private fun CancelButton(
   TextButton(
     enabled = !state.isSkipping,
     onClick = { onEvent(RemoteBackupRestoreScreenEvents.Cancel) },
-    modifier = modifier.testTag(TestTags.REMOTE_BACKUP_RESTORE_CANCEL_BUTTON)
+    modifier = modifier.testTag(TestTags.REMOTE_BACKUP_RESTORE_CANCEL_BUTTON),
+    shapes = ButtonDefaults.shapes()
   ) {
     if (state.isSkipping) {
       LoadingIndicator(

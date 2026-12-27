@@ -35,6 +35,7 @@ import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -275,7 +276,7 @@ private fun SearchField(
     keyboardActions = KeyboardActions(onSearch = { onSearch() }),
     trailingIcon = {
       if (query.isNotEmpty()) {
-        IconButton(onClick = { onQueryChange("") }) {
+        IconButton(onClick = { onQueryChange("") }, shapes = IconButtonDefaults.shapes()) {
           Icon(
             painter = painterResource(CoreUiR.drawable.symbol_x_24),
             contentDescription = stringResource(R.string.SelectContactScreen__clear_search)

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -139,7 +140,8 @@ private fun CallReactionScrubber(
 
     IconButton(
       onClick = listener::onReactWithAnyClick,
-      modifier = Modifier.size(32.dp)
+      modifier = Modifier.size(32.dp),
+      shapes = IconButtonDefaults.shapes()
     ) {
       Image(
         imageVector = ImageVector.vectorResource(R.drawable.ic_any_emoji_32),

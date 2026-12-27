@@ -23,6 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
@@ -413,7 +414,8 @@ private fun PinInputField(
     if (state.showNeedHelp) {
       OutlinedButton(
         onClick = onNeedsHelp,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
+        shapes = ButtonDefaults.shapes()
       ) {
         Text(stringResource(R.string.PinEntryScreen__need_help))
       }
@@ -445,7 +447,8 @@ private fun KeyboardToggleButton(
     onClick = onToggleKeyboard,
     modifier = modifier
       .fillMaxWidth()
-      .testTag(TestTags.PIN_ENTRY_TOGGLE_KEYBOARD_BUTTON)
+      .testTag(TestTags.PIN_ENTRY_TOGGLE_KEYBOARD_BUTTON),
+    shapes = ButtonDefaults.shapes()
   ) {
     Icon(
       painter = SignalIcons.Keyboard.painter,
@@ -501,7 +504,8 @@ private fun SkipButton(
 ) {
   TextButton(
     onClick = onSkip,
-    modifier = modifier.testTag(TestTags.PIN_ENTRY_SKIP_BUTTON)
+    modifier = modifier.testTag(TestTags.PIN_ENTRY_SKIP_BUTTON),
+    shapes = ButtonDefaults.shapes()
   ) {
     Text(
       text = stringResource(R.string.PinEntryScreen__skip),

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -161,7 +162,7 @@ private fun MainScreen(
     navigationIcon = ImageVector.vectorResource(id = R.drawable.ic_x),
     navigationContentDescription = stringResource(id = CoreUiR.string.CloseButton__content_description),
     actions = {
-      IconButton(onClick = onSwitchCamera) {
+      IconButton(onClick = onSwitchCamera, shapes = IconButtonDefaults.shapes()) {
         Icon(painterResource(id = R.drawable.symbol_switch_24), contentDescription = null)
       }
     }

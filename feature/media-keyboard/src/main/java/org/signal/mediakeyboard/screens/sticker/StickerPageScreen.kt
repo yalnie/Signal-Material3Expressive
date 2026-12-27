@@ -32,6 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -443,7 +444,8 @@ private fun StickerPackHeader(
       Box {
         IconButton(
           onClick = { menuController.show() },
-          modifier = Modifier.size(32.dp)
+          modifier = Modifier.size(32.dp),
+          shapes = IconButtonDefaults.shapes()
         ) {
           Icon(
             imageVector = SignalIcons.MoreVertical.imageVector,

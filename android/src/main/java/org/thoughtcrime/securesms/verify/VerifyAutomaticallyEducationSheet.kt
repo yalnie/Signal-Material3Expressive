@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -98,7 +99,8 @@ fun VerifyEducationSheet(
       modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(top = 60.dp, bottom = 28.dp)
     ) {
       TextButton(
-        onClick = onLearnMore
+        onClick = onLearnMore,
+        shapes = ButtonDefaults.shapes()
       ) {
         Text(
           text = stringResource(id = R.string.VerifyAutomaticallyEducationSheet__learn_more)

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
@@ -176,7 +177,8 @@ private fun TopAppBarActions(callbacks: NewCallUiCallbacks) {
   Box {
     IconButton(
       onClick = { menuController.show() },
-      modifier = Modifier.padding(horizontal = 8.dp)
+      modifier = Modifier.padding(horizontal = 8.dp),
+      shapes = IconButtonDefaults.shapes()
     ) {
       Icon(
         imageVector = ImageVector.vectorResource(R.drawable.symbol_more_vertical),

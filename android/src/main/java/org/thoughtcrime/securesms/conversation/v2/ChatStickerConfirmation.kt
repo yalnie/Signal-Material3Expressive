@@ -216,7 +216,8 @@ private fun StickerConfirmationPanel(
         ),
         modifier = Modifier
           .size(ButtonSize)
-          .align(Alignment.CenterStart)
+          .align(Alignment.CenterStart),
+        shapes = IconButtonDefaults.shapes()
       ) {
         Icon(
           imageVector = SignalIcons.ArrowStart.imageVector,
@@ -241,7 +242,8 @@ private fun StickerConfirmationPanel(
         ),
         modifier = Modifier
           .size(ButtonSize)
-          .align(Alignment.CenterEnd)
+          .align(Alignment.CenterEnd),
+        shapes = IconButtonDefaults.shapes()
       ) {
         Icon(
           imageVector = SignalIcons.SendFill.imageVector,
@@ -301,7 +303,8 @@ private fun StickerActionsPill(
     IconButton(
       onClick = onToggleFavorite,
       colors = buttonColors,
-      modifier = Modifier.size(ButtonSize)
+      modifier = Modifier.size(ButtonSize),
+      shapes = IconButtonDefaults.shapes()
     ) {
       if (sticker.isFavorite) {
         Icon(
@@ -320,7 +323,8 @@ private fun StickerActionsPill(
       IconButton(
         onClick = onMoveFavoriteToTop,
         colors = buttonColors,
-        modifier = Modifier.size(ButtonSize)
+        modifier = Modifier.size(ButtonSize),
+        shapes = IconButtonDefaults.shapes()
       ) {
         Icon(
           imageVector = SignalIcons.Transfer.imageVector,
@@ -332,7 +336,8 @@ private fun StickerActionsPill(
     IconButton(
       onClick = onViewPack,
       colors = buttonColors,
-      modifier = Modifier.size(ButtonSize)
+      modifier = Modifier.size(ButtonSize),
+      shapes = IconButtonDefaults.shapes()
     ) {
       Icon(
         imageVector = SignalIcons.StickerPack.imageVector,

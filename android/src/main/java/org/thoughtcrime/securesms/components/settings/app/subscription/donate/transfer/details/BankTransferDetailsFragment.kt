@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -369,7 +370,8 @@ fun BankTransferDetailsContent(
               .padding(top = 8.dp)
           ) {
             TextButton(
-              onClick = { setDisplayFindAccountInfoSheet(true) }
+              onClick = { setDisplayFindAccountInfoSheet(true) },
+              shapes = ButtonDefaults.shapes()
             ) {
               Text(text = stringResource(id = R.string.BankTransferDetailsFragment__find_account_info))
             }

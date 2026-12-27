@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -187,7 +188,8 @@ private fun AllSignalConnectionsRow(
 
         TextButton(
           onClick = { onEvent(MyStorySettingsEvent.ViewAllSignalConnectionsClicked) },
-          modifier = Modifier.testTag(MyStorySettingsTestTags.BUTTON_VIEW_ALL_SIGNAL_CONNECTIONS)
+          modifier = Modifier.testTag(MyStorySettingsTestTags.BUTTON_VIEW_ALL_SIGNAL_CONNECTIONS),
+          shapes = ButtonDefaults.shapes()
         ) {
           Text(text = stringResource(R.string.MyStorySettingsFragment__view))
         }

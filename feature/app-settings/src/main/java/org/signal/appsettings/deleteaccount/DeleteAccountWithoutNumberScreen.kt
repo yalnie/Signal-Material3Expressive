@@ -247,13 +247,14 @@ private fun ConfirmDeletionDialog(
       TextButton(
         enabled = confirmationChecked,
         onClick = { onEvent(DeleteAccountEvent.DeletionConfirmed) },
-        modifier = Modifier.testTag(DeleteAccountTestTags.NUMBERLESS_BUTTON_CONFIRM)
+        modifier = Modifier.testTag(DeleteAccountTestTags.NUMBERLESS_BUTTON_CONFIRM),
+        shapes = ButtonDefaults.shapes()
       ) {
         Text(text = stringResource(R.string.DeleteAccountFragment__delete_account))
       }
     },
     dismissButton = {
-      TextButton(onClick = { onEvent(DeleteAccountEvent.DialogDismissed) }) {
+      TextButton(onClick = { onEvent(DeleteAccountEvent.DialogDismissed) }, shapes = ButtonDefaults.shapes()) {
         Text(text = stringResource(android.R.string.cancel))
       }
     },

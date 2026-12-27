@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -146,7 +147,8 @@ private fun BasicMegaphone(
 
         if (megaphone.hasSecondaryButton()) {
           TextButton(
-            onClick = { megaphone.secondaryButtonClickListener?.onEvent(megaphone, megaphoneActionController) }
+            onClick = { megaphone.secondaryButtonClickListener?.onEvent(megaphone, megaphoneActionController) },
+            shapes = ButtonDefaults.shapes()
           ) {
             Text(
               text = megaphone.secondaryButtonText?.resolve(context)!!
@@ -159,7 +161,8 @@ private fun BasicMegaphone(
             onClick = {
               megaphoneActionController.onMegaphoneSnooze(megaphone.event)
               megaphone.snoozeListener?.onEvent(megaphone, megaphoneActionController)
-            }
+            },
+            shapes = ButtonDefaults.shapes()
           ) {
             Text(
               text = megaphone.buttonText?.resolve(context)!!
@@ -167,7 +170,8 @@ private fun BasicMegaphone(
           }
         } else if (megaphone.hasButton()) {
           TextButton(
-            onClick = { megaphone.buttonClickListener?.onEvent(megaphone, megaphoneActionController) }
+            onClick = { megaphone.buttonClickListener?.onEvent(megaphone, megaphoneActionController) },
+            shapes = ButtonDefaults.shapes()
           ) {
             Text(
               text = megaphone.buttonText?.resolve(context)!!

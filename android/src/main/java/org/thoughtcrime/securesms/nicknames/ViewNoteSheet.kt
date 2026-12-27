@@ -16,6 +16,7 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -131,7 +132,7 @@ private fun ViewNoteBottomSheetContent(
         )
       },
       actions = {
-        IconButton(onClick = onEditNoteClick) {
+        IconButton(onClick = onEditNoteClick, shapes = IconButtonDefaults.shapes()) {
           Icon(
             painter = SignalIcons.Edit.painter,
             contentDescription = stringResource(id = R.string.ViewNoteSheet__edit_note)

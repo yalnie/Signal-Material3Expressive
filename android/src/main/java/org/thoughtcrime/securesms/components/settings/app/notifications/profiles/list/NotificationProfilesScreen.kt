@@ -22,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -208,7 +209,8 @@ private fun NoNotificationProfilesEmpty(
       onClick = { onEvent(NotificationProfilesEvent.NewProfileClicked) },
       modifier = Modifier
         .fillMaxWidth()
-        .testTag(NotificationProfilesTestTags.BUTTON_CREATE_PROFILE)
+        .testTag(NotificationProfilesTestTags.BUTTON_CREATE_PROFILE),
+      shapes = ButtonDefaults.shapes()
     ) {
       Text(text = stringResource(R.string.NotificationProfilesFragment__create_profile))
     }

@@ -34,6 +34,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -1053,7 +1054,7 @@ private fun OutOfStorageSpaceBlock(
         modifier = Modifier.padding(start = 12.dp)
       )
 
-      TextButton(onClick = onManageStorageClick) {
+      TextButton(onClick = onManageStorageClick, shapes = ButtonDefaults.shapes()) {
         Text(text = stringResource(R.string.RemoteBackupsSettingsFragment__manage_storage))
       }
     }
@@ -1359,7 +1360,7 @@ private fun ArchiveProgressIndicator(
     )
 
     if (isCancelable) {
-      IconButton(onClick = cancel) {
+      IconButton(onClick = cancel, shapes = IconButtonDefaults.shapes()) {
         Icon(
           imageVector = SignalIcons.X.imageVector,
           contentDescription = stringResource(R.string.RemoteBackupsSettingsFragment__cancel_upload)
@@ -1672,7 +1673,8 @@ private fun ReadyToTransferContent(
 
     TextButton(
       onClick = onCancelClick,
-      modifier = Modifier.padding(top = 8.dp)
+      modifier = Modifier.padding(top = 8.dp),
+      shapes = ButtonDefaults.shapes()
     ) {
       Text(
         text = stringResource(android.R.string.cancel),

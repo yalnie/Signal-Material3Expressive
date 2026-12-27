@@ -122,7 +122,8 @@ private fun ConfirmLoginSavedToPasswordManagerBottomSheetContent(
       modifier = Modifier
         .widthIn(max = maxButtonWidth)
         .fillMaxWidth()
-        .testTag(TestTags.CONFIRM_LOGIN_SAVED_TO_PASSWORD_MANAGER_SEE_LOGIN_INFO_AGAIN_BUTTON)
+        .testTag(TestTags.CONFIRM_LOGIN_SAVED_TO_PASSWORD_MANAGER_SEE_LOGIN_INFO_AGAIN_BUTTON),
+      shapes = ButtonDefaults.shapes()
     ) {
       Text(stringResource(R.string.ConfirmLoginSavedToPasswordManagerBottomSheet__see_login_info_again))
     }

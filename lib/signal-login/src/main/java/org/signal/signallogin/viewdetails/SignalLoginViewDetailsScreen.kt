@@ -382,7 +382,8 @@ private fun Footer(
             modifier = Modifier
               .widthIn(max = maxButtonWidth)
               .fillMaxWidth()
-              .testTag(SignalLoginTestTags.VIEW_DETAILS_RESET_RECOVERY_KEY_BUTTON)
+              .testTag(SignalLoginTestTags.VIEW_DETAILS_RESET_RECOVERY_KEY_BUTTON),
+            shapes = ButtonDefaults.shapes()
           ) {
             Text(stringResource(R.string.SignalLoginViewDetailsScreen__reset_recovery_key))
           }

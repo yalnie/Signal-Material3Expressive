@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -200,7 +201,8 @@ private fun AboutField(
         IconButton(
           onClick = { onEvent(EditAboutEvent.ClearClicked) },
           enabled = !state.saving,
-          modifier = Modifier.testTag(EditAboutTestTags.BUTTON_CLEAR)
+          modifier = Modifier.testTag(EditAboutTestTags.BUTTON_CLEAR),
+          shapes = IconButtonDefaults.shapes()
         ) {
           Icon(imageVector = SignalIcons.X.imageVector, contentDescription = stringResource(R.string.EditAboutScreen__clear))
         }

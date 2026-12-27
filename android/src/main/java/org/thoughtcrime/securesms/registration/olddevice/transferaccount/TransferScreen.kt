@@ -20,6 +20,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
@@ -163,7 +164,7 @@ private fun TopAppBarContent(onBackClicked: () -> Unit) {
       Text(text = stringResource(R.string.TransferAccount_title))
     },
     navigationIcon = {
-      IconButton(onClick = onBackClicked) {
+      IconButton(onClick = onBackClicked, shapes = IconButtonDefaults.shapes()) {
         Icon(
           painter = SignalIcons.X.painter,
           tint = MaterialTheme.colorScheme.onSurface,

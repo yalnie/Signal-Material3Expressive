@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -500,7 +501,8 @@ private fun CallParticipantRow(
         if (recipient.isSelf) {
           showLowerHandDialog(context)
         }
-      }) {
+      },
+shapes = ButtonDefaults.shapes()) {
         Text(text = stringResource(id = R.string.CallOverflowPopupWindow__lower_hand))
       }
       Spacer(modifier = Modifier.width(16.dp))
