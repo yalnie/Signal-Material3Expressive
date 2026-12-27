@@ -101,7 +101,7 @@ jobs:
               platforms["android"] = f"https://github.com/{repo}/releases/download/release/{os.path.basename(preferred)}"
           data = {
               "version": "8.40.2",
-              "versionCode": 1800,
+              "versionCode": 180001,
               "changelog": {"en": commit_msg},
               "platforms": platforms,
           }
