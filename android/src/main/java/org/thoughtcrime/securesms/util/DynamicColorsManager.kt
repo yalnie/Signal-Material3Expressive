@@ -17,8 +17,10 @@ import org.thoughtcrime.securesms.keyvalue.SignalStore
 
 object DynamicColorsManager {
 
+  @JvmStatic
   fun isSupported(): Boolean = DynamicColors.isDynamicColorAvailable()
 
+  @JvmStatic
   fun install(application: Application) {
     if (!isSupported()) {
       return
