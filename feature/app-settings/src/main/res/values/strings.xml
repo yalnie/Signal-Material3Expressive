@@ -1325,4 +1325,9 @@
     <string name="AppSettingsNavigation__you_will_lose_changes">You\'ll lose the changes you\'ve made.</string>
     <!-- Button in a dialog that throws away unsaved edits and leaves the screen they were made on in settings -->
     <string name="AppSettingsNavigation__discard">Discard</string>
+    <string name="NotificationsSettingsScreen__push_service">Push service</string>
+    <string name="NotificationsSettingsScreen__push_service_fcm">Firebase Cloud Messaging (default)</string>
+    <string name="NotificationsSettingsScreen__push_service_unifiedpush">UnifiedPush</string>
+    <string name="NotificationsSettingsScreen__push_service_background">Signal Background Connection</string>
+    <string name="NotificationsSettingsScreen__push_service_fcm_unavailable">Firebase Cloud Messaging (unavailable)</string>
 </resources>

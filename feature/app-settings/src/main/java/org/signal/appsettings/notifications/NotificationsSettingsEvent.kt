@@ -96,6 +96,9 @@ sealed interface NotificationsSettingsEvent {
   /** The notification profiles row was tapped. */
   data object NotificationProfilesClicked : NotificationsSettingsEvent
 
+  /** A push service was picked. */
+  data class PushServiceSelected(val value: PushService) : NotificationsSettingsEvent
+
   /** The reset row was tapped. */
   data object ResetClicked : NotificationsSettingsEvent
 

@@ -17,6 +17,9 @@ data class NotificationsSettingsState(
   val callNotificationsState: CallNotificationsState = CallNotificationsState(),
   val notifyWhenContactJoinsSignal: Boolean = false,
   val deviceState: DeviceState = DeviceState(),
+  val pushService: PushService = PushService.FCM,
+  val isFcmUsable: Boolean = true,
+  val isUnifiedPushUsable: Boolean = false,
   val dialog: Dialog = Dialog.None,
   val snackbar: Snackbar = Snackbar.None
 ) {

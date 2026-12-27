@@ -27,8 +27,11 @@ import org.thoughtcrime.securesms.components.PromptBatterySaverDialogFragment
 import org.thoughtcrime.securesms.components.compose.DataSaverNotificationBottomSheet
 import org.thoughtcrime.securesms.notifications.NotificationChannels
 import org.thoughtcrime.securesms.notifications.TurnOnNotificationsBottomSheet
+import org.thoughtcrime.securesms.util.CommunicationActions
+import org.thoughtcrime.securesms.util.PowerManagerCompat
 
 private val TAG = Log.tag(NotificationsSettingsAction::class)
+private const val UNIFIED_PUSH_DOWNLOAD_URL = "https://unifiedpush.org/users/distributors/"
 
 /**
  * App-wide notification settings, wired to their view model and to the system pickers and sheets they open.
@@ -71,6 +74,12 @@ fun NotificationsSettingsEntry(
       NotificationsSettingsAction.LaunchNotificationPrioritySettings -> prioritySettings.launch(Unit)
       NotificationsSettingsAction.ShowTroubleshootNotificationsDialog -> activity.asFragmentActivity(action) { PromptBatterySaverDialogFragment.show(it.supportFragmentManager) }
       NotificationsSettingsAction.ShowDataSaverDialog -> activity.asFragmentActivity(action) { DataSaverNotificationBottomSheet.show(it.supportFragmentManager) }
+      NotificationsSettingsAction.OpenUnifiedPushDownload -> CommunicationActions.openBrowserLink(context, UNIFIED_PUSH_DOWNLOAD_URL)
+      NotificationsSettingsAction.RequestIgnoreBatteryOptimizations -> {
+        if (activity != null) {
+          PowerManagerCompat.requestIgnoreBatteryOptimizations(activity)
+        }
+      }
     }
   }
 

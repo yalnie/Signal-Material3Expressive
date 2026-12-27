@@ -60,6 +60,7 @@ object NotificationsSettingsTestTags {
   const val ROW_CALL_VIBRATE = "notifications_settings_row_call_vibrate"
   const val ROW_NOTIFICATION_PROFILES = "notifications_settings_row_notification_profiles"
   const val ROW_RESET = "notifications_settings_row_reset"
+  const val ROW_PUSH_SERVICE = "notifications_settings_row_push_service"
 }
 
 /**
@@ -368,6 +369,33 @@ fun NotificationsSettingsScreen(
           label = stringResource(R.string.NotificationsSettingsFragment__reset_notifications),
           onClick = { onEvent(NotificationsSettingsEvent.ResetClicked) },
           modifier = Modifier.testTag(NotificationsSettingsTestTags.ROW_RESET)
+        )
+      }
+
+      item {
+        Dividers.Default()
+      }
+
+      item {
+        Rows.RadioListRow(
+          text = stringResource(R.string.NotificationsSettingsScreen__push_service),
+          labels = arrayOf(
+            if (state.isFcmUsable) {
+              stringResource(R.string.NotificationsSettingsScreen__push_service_fcm)
+            } else {
+              stringResource(R.string.NotificationsSettingsScreen__push_service_fcm_unavailable)
+            },
+            stringResource(R.string.NotificationsSettingsScreen__push_service_unifiedpush),
+            stringResource(R.string.NotificationsSettingsScreen__push_service_background)
+          ),
+          values = arrayOf(
+            PushService.FCM.name,
+            PushService.UNIFIED_PUSH.name,
+            PushService.BACKGROUND_CONNECTION.name
+          ),
+          selectedValue = state.pushService.name,
+          onSelected = { onEvent(NotificationsSettingsEvent.PushServiceSelected(PushService.valueOf(it))) },
+          modifier = Modifier.testTag(NotificationsSettingsTestTags.ROW_PUSH_SERVICE)
         )
       }
     }

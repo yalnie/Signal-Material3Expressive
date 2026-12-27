@@ -18,6 +18,7 @@ import org.signal.appsettings.notifications.NotificationsSettingsAction
 import org.signal.appsettings.notifications.NotificationsSettingsEvent
 import org.signal.appsettings.notifications.NotificationsSettingsScreen
 import org.signal.appsettings.notifications.NotificationsSettingsState
+import org.signal.appsettings.notifications.PushService
 import org.signal.appsettings.routes.AppSettingsNavigationEvent
 import org.signal.appsettings.routes.AppSettingsRoute
 import org.signal.appsettings.routes.navigateBack
@@ -90,6 +91,26 @@ class NotificationsSettingsViewModel(
       is NotificationsSettingsEvent.CallVibrateToggled -> changeSetting { setCallVibrateEnabled(event.enabled) }
       NotificationsSettingsEvent.SoundPickerUnavailable -> _state.update { it.copy(snackbar = NotificationsSettingsState.Snackbar.SoundPickerUnavailable) }
       NotificationsSettingsEvent.NotificationProfilesClicked -> parentEventEmitter.navigateTo(AppSettingsRoute.NotificationsRoute.NotificationProfiles)
+      is NotificationsSettingsEvent.PushServiceSelected -> {
+        when (event.value) {
+          PushService.FCM -> if (NotificationsSettingsRepository.selectPushService(PushService.FCM)) refresh()
+          PushService.UNIFIED_PUSH -> {
+            if (NotificationsSettingsRepository.selectPushService(PushService.UNIFIED_PUSH)) {
+              refresh()
+            } else {
+              _actions.send(NotificationsSettingsAction.OpenUnifiedPushDownload)
+            }
+          }
+          PushService.BACKGROUND_CONNECTION -> {
+            if (NotificationsSettingsRepository.selectPushService(PushService.BACKGROUND_CONNECTION)) {
+              refresh()
+              if (NotificationsSettingsRepository.shouldRequestIgnoreBatteryOptimizations()) {
+                _actions.send(NotificationsSettingsAction.RequestIgnoreBatteryOptimizations)
+              }
+            }
+          }
+        }
+      }
       NotificationsSettingsEvent.ResetClicked -> _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.ConfirmReset) }
       NotificationsSettingsEvent.ResetConfirmed -> {
         _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.None) }

@@ -16,18 +16,25 @@ import kotlinx.coroutines.withContext
 import org.signal.appsettings.notifications.CallNotificationsState
 import org.signal.appsettings.notifications.MessageNotificationsState
 import org.signal.appsettings.notifications.NotificationsSettingsState
+import org.signal.appsettings.notifications.PushService
 import org.signal.appsettings.notifications.SoundSummary
 import org.signal.core.util.concurrent.SignalDispatchers
 import org.signal.core.util.logging.Log
 import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.components.settings.app.data.DataAndStorageSettingsRepository
 import org.thoughtcrime.securesms.dependencies.AppDependencies
+import org.thoughtcrime.securesms.jobs.FcmRefreshJob
+import org.thoughtcrime.securesms.keyvalue.SettingsValues
 import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.messages.IncomingMessageObserver
 import org.thoughtcrime.securesms.notifications.DeviceSpecificNotificationConfig
 import org.thoughtcrime.securesms.notifications.NotificationChannels
 import org.thoughtcrime.securesms.notifications.SlowNotificationHeuristics
 import org.thoughtcrime.securesms.preferences.widgets.NotificationPrivacyPreference
+import org.thoughtcrime.securesms.push.UnifiedPushIntegration
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
+import org.thoughtcrime.securesms.util.PowerManagerCompat
 import org.thoughtcrime.securesms.util.RingtoneUtil
 
 /**
@@ -85,8 +92,68 @@ object NotificationsSettingsRepository {
         ringtone = getSoundSummary(SignalStore.settings.callRingtone),
         vibrateEnabled = SignalStore.settings.isCallVibrateEnabled
       ),
-      notifyWhenContactJoinsSignal = SignalStore.settings.isNotifyWhenContactJoinsSignal
+      notifyWhenContactJoinsSignal = SignalStore.settings.isNotifyWhenContactJoinsSignal,
+      pushService = getPushService(),
+      isFcmUsable = isFcmUsable(),
+      isUnifiedPushUsable = isUnifiedPushUsable()
     )
+  }
+
+  private fun getStoredPushService(): PushService {
+    return runCatching { PushService.valueOf(SignalStore.settings.pushService) }.getOrDefault(PushService.FCM)
+  }
+
+  fun getPushService(): PushService {
+    val stored = getStoredPushService()
+    return if (stored == PushService.FCM && !SignalStore.account.fcmEnabled) PushService.BACKGROUND_CONNECTION else stored
+  }
+
+  fun isFcmUsable(): Boolean = SignalStore.account.fcmEnabled
+
+  fun isUnifiedPushUsable(): Boolean = UnifiedPushIntegration.isAvailable(AppDependencies.application)
+
+  fun shouldRequestIgnoreBatteryOptimizations(): Boolean = !PowerManagerCompat.isIgnoringBatteryOptimizations(AppDependencies.application)
+
+  suspend fun selectPushService(service: PushService): Boolean {
+    val previous = getStoredPushService()
+    when (service) {
+      PushService.FCM -> {
+        if (!SignalStore.account.fcmEnabled) {
+          return false
+        }
+        if (previous == PushService.UNIFIED_PUSH) {
+          UnifiedPushIntegration.unregister(AppDependencies.application)
+        }
+        SignalStore.settings.pushService = PushService.FCM.name
+        SignalStore.settings.forceWebsocketMode = SettingsValues.ForceWebsocketMode.DISABLED_AUTOMATICALLY
+        IncomingMessageObserver.stopForegroundService(AppDependencies.application)
+        AppDependencies.resetNetwork()
+        AppDependencies.startNetwork()
+        AppDependencies.jobManager.add(FcmRefreshJob())
+        return true
+      }
+      PushService.UNIFIED_PUSH -> {
+        if (!UnifiedPushIntegration.register(AppDependencies.application)) {
+          return false
+        }
+        if (previous == PushService.BACKGROUND_CONNECTION) {
+          SignalStore.settings.forceWebsocketMode = SettingsValues.ForceWebsocketMode.DISABLED_AUTOMATICALLY
+          IncomingMessageObserver.stopForegroundService(AppDependencies.application)
+          AppDependencies.resetNetwork()
+          AppDependencies.startNetwork()
+        }
+        SignalStore.settings.pushService = PushService.UNIFIED_PUSH.name
+        return true
+      }
+      PushService.BACKGROUND_CONNECTION -> {
+        if (previous == PushService.UNIFIED_PUSH) {
+          UnifiedPushIntegration.unregister(AppDependencies.application)
+        }
+        SignalStore.settings.pushService = PushService.BACKGROUND_CONNECTION.name
+        DataAndStorageSettingsRepository.setStayConnectedInBackgroundEnabled(true)
+        return true
+      }
+    }
   }
 
   /** The most serious reason notifications look delayed, or null if troubleshooting is not recommended. Slow to work out, and not thread-safe. */
