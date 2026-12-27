@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.AbstractComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import androidx.fragment.app.FragmentManager
 import kotlinx.collections.immutable.persistentHashMapOf
 import kotlinx.coroutines.flow.filter
@@ -65,7 +66,7 @@ class ContactSearchView : AbstractComposeView {
   private var currentCallButtonClickCallbacks: ContactSearchAdapter.CallButtonClickCallbacks? = null
   private var refreshEnabled by mutableStateOf(false)
   private var isRefreshing by mutableStateOf(false)
-  private var refreshListener by mutableStateOf<OnRefreshListener?>(null)
+  private var refreshListener by mutableStateOf<SwipeRefreshLayout.OnRefreshListener?>(null)
 
   init {
     setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
@@ -140,7 +141,7 @@ class ContactSearchView : AbstractComposeView {
 
   fun isRefreshing(): Boolean = isRefreshing
 
-  fun setOnRefreshListener(listener: OnRefreshListener?) {
+  fun setOnRefreshListener(listener: SwipeRefreshLayout.OnRefreshListener?) {
     refreshListener = listener
   }
 
@@ -207,9 +208,6 @@ class ContactSearchView : AbstractComposeView {
     }
   }
 
-  fun interface OnRefreshListener {
-    fun onRefresh()
-  }
 }
 
 private fun LazyListState.canScrollVertically(direction: Int): Boolean {
