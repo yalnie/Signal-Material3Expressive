@@ -47,13 +47,7 @@ sealed class ChatColorSelectionRepository(context: Context) {
       if (SignalStore.chatColors.hasChatColors) {
         consumer(requireNotNull(SignalStore.chatColors.chatColors))
       } else {
-        getWallpaper { wallpaper ->
-          if (wallpaper != null) {
-            consumer(wallpaper.autoChatColors)
-          } else {
-            consumer(ChatColorsPalette.Bubbles.default.withId(ChatColors.Id.Auto))
-          }
-        }
+        consumer(ChatColorsPalette.Bubbles.auto())
       }
     }
 

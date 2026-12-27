@@ -41,10 +41,8 @@ final class ChatWallpaperRepository {
       return Recipient.live(recipientId).get().getChatColors();
     } else if (SignalStore.chatColors().hasChatColors()) {
       return Objects.requireNonNull(SignalStore.chatColors().getChatColors());
-    } else if (SignalStore.wallpaper().hasWallpaperSet()) {
-      return Objects.requireNonNull(SignalStore.wallpaper().getWallpaper()).getAutoChatColors();
     } else {
-      return ChatColorsPalette.Bubbles.getDefault().withId(ChatColors.Id.Auto.INSTANCE);
+      return ChatColorsPalette.Bubbles.auto();
     }
   }
 

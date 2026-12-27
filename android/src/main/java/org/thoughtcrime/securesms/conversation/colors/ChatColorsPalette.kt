@@ -2,6 +2,7 @@ package org.thoughtcrime.securesms.conversation.colors
 
 import androidx.compose.ui.graphics.toArgb
 import org.signal.core.ui.compose.theme.NameColors
+import org.thoughtcrime.securesms.util.DynamicColorsManager
 
 /**
  * Namespaced collection of supported bubble colors and name colors.
@@ -16,6 +17,9 @@ object ChatColorsPalette {
       ChatColors.Id.BuiltIn,
       0xFF315FF4.toInt()
     )
+
+    @JvmStatic
+    fun auto(): ChatColors = ChatColors.forColor(ChatColors.Id.Auto, DynamicColorsManager.autoChatColor())
 
     // endregion
 

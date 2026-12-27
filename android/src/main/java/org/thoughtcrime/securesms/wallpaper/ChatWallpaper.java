@@ -8,7 +8,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.WorkerThread;
 
 import org.thoughtcrime.securesms.conversation.colors.ChatColors;
-import org.thoughtcrime.securesms.conversation.colors.ChatColorsMapper;
+import org.thoughtcrime.securesms.conversation.colors.ChatColorsPalette;
 import org.thoughtcrime.securesms.database.model.databaseprotos.Wallpaper;
 
 import java.util.Arrays;
@@ -21,7 +21,7 @@ public interface ChatWallpaper extends Parcelable {
   float getDimLevelForDarkTheme();
 
   default @NonNull ChatColors getAutoChatColors() {
-    return ChatColorsMapper.getChatColors(this).withId(ChatColors.Id.Auto.INSTANCE);
+    return ChatColorsPalette.Bubbles.auto();
   }
 
   boolean isSameSource(@NonNull ChatWallpaper chatWallpaper);

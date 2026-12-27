@@ -22,19 +22,11 @@ data class ChatColorSelectionState(
       )
     }.toList()
 
-    val defaultModel: ChatColorMappingModel = if (wallpaper != null) {
-      ChatColorMappingModel(
-        wallpaper.autoChatColors,
-        chatColors?.id == ChatColors.Id.Auto,
-        true
-      )
-    } else {
-      ChatColorMappingModel(
-        ChatColorsPalette.Bubbles.default.withId(ChatColors.Id.Auto),
-        chatColors?.id == ChatColors.Id.Auto,
-        true
-      )
-    }
+    val defaultModel: ChatColorMappingModel = ChatColorMappingModel(
+      ChatColorsPalette.Bubbles.auto(),
+      chatColors?.id == ChatColors.Id.Auto,
+      true
+    )
 
     chatColorModels = MappingModelList().apply {
       add(defaultModel)

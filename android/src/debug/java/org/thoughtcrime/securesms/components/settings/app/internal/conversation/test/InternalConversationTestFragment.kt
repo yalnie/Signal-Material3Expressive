@@ -100,7 +100,7 @@ class InternalConversationTestFragment : Fragment(R.layout.conversation_test_fra
     binding.recycler.adapter = adapter
 
     RecyclerViewColorizer(binding.recycler).apply {
-      setChatColors(ChatColorsPalette.Bubbles.default.withId(ChatColors.Id.Auto))
+      setChatColors(ChatColorsPalette.Bubbles.auto())
     }
   }
 

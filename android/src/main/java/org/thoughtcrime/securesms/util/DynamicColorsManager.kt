@@ -16,6 +16,7 @@ import com.google.android.material.color.DynamicColors
 import com.google.android.material.color.DynamicColorsOptions
 import com.google.android.material.color.SignalColorResourcesLoader
 import org.signal.core.ui.R as CoreUiR
+import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.keyvalue.SignalStore
 
 object DynamicColorsManager {
@@ -25,6 +26,23 @@ object DynamicColorsManager {
 
   @JvmStatic
   fun isSupported(): Boolean = DynamicColors.isDynamicColorAvailable()
+
+  @JvmStatic
+  fun autoChatColor(): Int {
+    if (!AppDependencies.isInitialized) {
+      return 0xFF6750A4.toInt()
+    }
+
+    val application = AppDependencies.application
+    val isDark = DynamicTheme.isDarkTheme(application)
+
+    if (isSupported() && SignalStore.settings.isDynamicColorsEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      val scheme = if (isDark) dynamicDarkColorScheme(application) else dynamicLightColorScheme(application)
+      return scheme.primary.toArgb()
+    }
+
+    return if (isDark) 0xFFD0BCFF.toInt() else 0xFF6750A4.toInt()
+  }
 
   @JvmStatic
   fun setDynamicColorsEnabled(enabled: Boolean) {
