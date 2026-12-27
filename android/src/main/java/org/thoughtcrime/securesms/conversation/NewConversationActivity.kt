@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package org.thoughtcrime.securesms.conversation
 
 import android.app.Activity.RESULT_OK
@@ -24,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,16 +35,40 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.animation.slideIn
+import androidx.compose.animation.slideOut
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.material3.AppBarWithSearch
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExpandedFullScreenContainedSearchBar
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.SearchBarValue
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.rememberContainedSearchBarState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import kotlinx.coroutines.flow.distinctUntilChanged
+import org.signal.core.ui.R as CoreUiR
+import org.signal.core.ui.compose.SignalIcons
+import org.thoughtcrime.securesms.recipients.ui.RecipientPicker.KeyboardType
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.rx3.await
 import org.signal.core.models.recipients.RecipientId
@@ -49,7 +76,6 @@ import org.signal.core.ui.compose.AllDevicePreviews
 import org.signal.core.ui.compose.Dialogs
 import org.signal.core.ui.compose.DropdownMenus
 import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Scaffolds
 import org.signal.core.ui.compose.theme.SignalTheme
 import org.signal.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.BlockUnblockDialog
@@ -221,75 +247,217 @@ private fun NewConversationScreenUi(
   callbacks: NewConversationUiCallbacks
 ) {
   val snackbarHostState = remember { SnackbarHostState() }
+  val coroutineScope = rememberCoroutineScope()
+  val searchBarState = rememberContainedSearchBarState(initialValue = SearchBarValue.Expanded)
+  val textFieldState = rememberTextFieldState(initialText = uiState.searchQuery)
+  val scrollBehavior = SearchBarDefaults.enterAlwaysSearchBarScrollBehavior()
+  val appBarWithSearchColors = SearchBarDefaults.appBarWithSearchColors(
+    searchBarColors = SearchBarDefaults.containedColors(state = searchBarState)
+  )
+  val searchHint = stringResource(R.string.RecipientSearchBar__search_name_or_number)
+  val enabledKeyboardTypes = remember { listOf(KeyboardType.Text, KeyboardType.Phone) }
+  var keyboardType by remember { mutableStateOf(KeyboardType.Text) }
+  val isSearchExpanded = searchBarState.currentValue == SearchBarValue.Expanded
 
-  Scaffolds.TitlePane(
-    title = stringResource(R.string.NewConversationActivity__new_message),
-    onNavigateUpClick = callbacks::onBackPressed,
-    topAppBarActions = { TopAppBarActions(callbacks) },
-    snackbarHostState = snackbarHostState,
-    primaryContent = {
-      NewConversationRecipientPicker(
-        uiState = uiState,
-        callbacks = callbacks
+  LaunchedEffect(textFieldState) {
+    snapshotFlow { textFieldState.text.toString() }
+      .distinctUntilChanged()
+      .collect { callbacks.onSearchQueryChanged(it) }
+  }
+
+  val inputField = @Composable {
+    SearchBarDefaults.InputField(
+      textFieldState = textFieldState,
+      searchBarState = searchBarState,
+      colors = appBarWithSearchColors.searchBarColors.inputFieldColors,
+      onSearch = {
+        coroutineScope.launch {
+          searchBarState.animateToCollapsed()
+        }
+      },
+      placeholder = {
+        Text(
+          text = searchHint,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis
+        )
+      },
+      leadingIcon = {
+        if (searchBarState.currentValue == SearchBarValue.Expanded) {
+          IconButton(
+            onClick = {
+              coroutineScope.launch {
+                searchBarState.animateToCollapsed()
+              }
+            }
+          ) {
+            Icon(
+              imageVector = SignalIcons.ArrowStart.imageVector,
+              contentDescription = stringResource(CoreUiR.string.DefaultTopAppBar__navigate_up_content_description)
+            )
+          }
+        } else {
+          Icon(
+            imageVector = SignalIcons.Search.imageVector,
+            contentDescription = null
+          )
+        }
+      },
+      trailingIcon = {
+        RecipientSearchBarTrailingIcon(
+          query = textFieldState.text.toString(),
+          keyboardType = keyboardType,
+          enabledKeyboardTypes = enabledKeyboardTypes,
+          onKeyboardTypeChange = { keyboardType = it },
+          onClearQuery = {
+            textFieldState.setTextAndPlaceCursorAtEnd("")
+          }
+        )
+      },
+      keyboardOptions = KeyboardOptions(
+        keyboardType = keyboardType.wrappedType,
+        imeAction = ImeAction.Search
+      )
+    )
+  }
+
+  Scaffold(
+    modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+    topBar = {
+      AppBarWithSearch(
+        state = searchBarState,
+        inputField = inputField,
+        colors = appBarWithSearchColors,
+        scrollBehavior = scrollBehavior,
+        navigationIcon = {
+          AnimatedVisibility(
+            visible = searchBarState.targetValue == SearchBarValue.Collapsed,
+            enter = slideIn(MaterialTheme.motionScheme.fastSpatialSpec()) { IntOffset(-it.width, 0) },
+            exit = slideOut(tween(durationMillis = 150)) { IntOffset(-it.width, 0) }
+          ) {
+            IconButton(onClick = callbacks::onBackPressed) {
+              Icon(
+                imageVector = SignalIcons.ArrowStart.imageVector,
+                contentDescription = stringResource(CoreUiR.string.DefaultTopAppBar__navigate_up_content_description)
+              )
+            }
+          }
+        },
+        actions = {
+          AnimatedVisibility(
+            visible = searchBarState.targetValue == SearchBarValue.Collapsed,
+            enter = slideIn(MaterialTheme.motionScheme.fastSpatialSpec()) { IntOffset(it.width, 0) },
+            exit = slideOut(tween(durationMillis = 150)) { IntOffset(it.width, 0) }
+          ) {
+            TopAppBarActions(callbacks)
+          }
+        }
       )
 
-      UserMessagesHost(
-        userMessage = uiState.userMessage,
-        onDismiss = callbacks::onUserMessageDismissed,
-        onRemoveConfirmed = callbacks::onRemoveConfirmed,
-        onBlockConfirmed = callbacks::onBlockConfirmed,
-        snackbarHostState = snackbarHostState
-      )
-
-      if (uiState.isLookingUpRecipient) {
-        Dialogs.IndeterminateProgressDialog()
+      ExpandedFullScreenContainedSearchBar(
+        state = searchBarState,
+        inputField = inputField,
+        colors = appBarWithSearchColors.searchBarColors
+      ) {
+        NewConversationContent(
+          uiState = uiState,
+          callbacks = callbacks,
+          snackbarHostState = snackbarHostState,
+          modifier = Modifier.fillMaxSize()
+        )
       }
     }
-  )
+  ) { paddingValues ->
+    if (!isSearchExpanded) {
+      NewConversationContent(
+        uiState = uiState,
+        callbacks = callbacks,
+        snackbarHostState = snackbarHostState,
+        modifier = Modifier
+          .fillMaxSize()
+          .padding(paddingValues)
+      )
+    }
+  }
+}
+
+@Composable
+private fun NewConversationContent(
+  uiState: NewConversationUiState,
+  callbacks: NewConversationUiCallbacks,
+  snackbarHostState: SnackbarHostState,
+  modifier: Modifier = Modifier
+) {
+  Box(modifier = modifier) {
+    NewConversationRecipientPicker(
+      uiState = uiState,
+      callbacks = callbacks
+    )
+
+    UserMessagesHost(
+      userMessage = uiState.userMessage,
+      onDismiss = callbacks::onUserMessageDismissed,
+      onRemoveConfirmed = callbacks::onRemoveConfirmed,
+      onBlockConfirmed = callbacks::onBlockConfirmed,
+      snackbarHostState = snackbarHostState
+    )
+
+    if (uiState.isLookingUpRecipient) {
+      Dialogs.IndeterminateProgressDialog()
+    }
+
+    SnackbarHost(
+      hostState = snackbarHostState,
+      modifier = Modifier.align(Alignment.BottomCenter)
+    )
+  }
 }
 
 @Composable
 private fun TopAppBarActions(callbacks: NewConversationUiCallbacks) {
   val menuController = remember { DropdownMenus.MenuController() }
-  IconButton(
-    onClick = { menuController.show() },
-    modifier = Modifier.padding(horizontal = 8.dp)
-  ) {
-    Icon(
-      imageVector = ImageVector.vectorResource(R.drawable.symbol_more_vertical),
-      contentDescription = stringResource(R.string.NewConversationActivity__accessibility_open_top_bar_menu)
-    )
-  }
 
-  DropdownMenus.Menu(
-    controller = menuController,
-    offsetX = 24.dp,
-    offsetY = 0.dp,
-    modifier = Modifier
-  ) {
-    DropdownMenus.Item(
-      text = { Text(text = stringResource(R.string.new_conversation_activity__refresh)) },
-      onClick = {
-        callbacks.onRefresh()
-        menuController.hide()
-      }
-    )
+  Box {
+    IconButton(
+      onClick = { menuController.show() },
+      modifier = Modifier.padding(horizontal = 8.dp)
+    ) {
+      Icon(
+        imageVector = SignalIcons.MoreVertical.imageVector,
+        contentDescription = stringResource(R.string.NewConversationActivity__accessibility_open_top_bar_menu)
+      )
+    }
 
-    DropdownMenus.Item(
-      text = { Text(text = stringResource(R.string.text_secure_normal__menu_new_group)) },
-      onClick = {
-        callbacks.onCreateNewGroup()
-        menuController.hide()
-      }
-    )
+    DropdownMenus.Menu(
+      controller = menuController,
+      offsetX = 0.dp,
+      offsetY = 0.dp,
+      modifier = Modifier
+    ) {
+      DropdownMenus.Item(
+        text = { Text(text = stringResource(R.string.new_conversation_activity__refresh)) },
+        onClick = {
+          callbacks.onRefresh()
+          menuController.hide()
+        }
+      )
 
-    DropdownMenus.Item(
-      text = { Text(text = stringResource(R.string.text_secure_normal__invite_friends)) },
-      onClick = {
-        callbacks.onInviteToSignal()
-        menuController.hide()
-      }
-    )
+      DropdownMenus.Item(
+        text = { Text(text = stringResource(R.string.text_secure_normal__menu_new_group)) },
+        onClick = {
+          callbacks.onCreateNewGroup()
+          menuController.hide()
+        }
+      )
+
+      DropdownMenus.Item(
+        text = { Text(text = stringResource(R.string.text_secure_normal__invite_friends)) },
+        onClick = {
+          callbacks.onInviteToSignal()
+          menuController.hide()
+        }
+      )
+    }
   }
 }
 
@@ -355,6 +523,7 @@ private fun NewConversationRecipientPicker(
       )
     },
     modifier = modifier.fillMaxSize(),
+    showSearchBar = false,
     belowSearchBar = {
       AnimatedVisibility(
         visible = uiState.showSetUpUsernameBanner,
