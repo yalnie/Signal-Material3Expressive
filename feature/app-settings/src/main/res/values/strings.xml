@@ -423,8 +423,8 @@
     <string name="preferences__appearance">Appearance</string>
     <string name="preferences__language">Language</string>
     <string name="preferences__theme">Theme</string>
-    <string name="AppearanceSettings__dynamic_color">Dynamic color</string>
-    <string name="AppearanceSettings__use_wallpaper_colors">Use colors from your wallpaper</string>
+    <string name="AppearanceSettings__dynamic_color">Dynamic colors</string>
+    <string name="AppearanceSettings__use_wallpaper_colors">Use system colors for app\'s theme</string>
     <string name="preferences__system_default">System default</string>
     <string name="preferences__light_theme">Light</string>
     <string name="preferences__dark_theme">Dark</string>
