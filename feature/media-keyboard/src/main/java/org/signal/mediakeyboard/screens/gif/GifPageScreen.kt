@@ -3,9 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.signal.mediakeyboard.screens.gif
 
-import androidx.annotation.OptIn
+import androidx.annotation.OptIn as AndroidXOptIn
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -26,7 +28,8 @@ import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -107,7 +110,7 @@ fun GifPageScreen(
     Box(modifier = contentModifier.fillMaxSize()) {
       when {
         state.isLoading -> {
-          CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+          ContainedLoadingIndicator(modifier = Modifier.align(Alignment.Center))
         }
 
         state.loadFailed -> {
@@ -300,7 +303,7 @@ private fun GifGrid(
               .fillMaxWidth()
               .padding(16.dp)
           ) {
-            CircularProgressIndicator()
+            ContainedLoadingIndicator()
           }
         }
       }
@@ -334,7 +337,7 @@ private object GifColumns : StaggeredGridCells {
   }
 }
 
-@OptIn(UnstableApi::class)
+@AndroidXOptIn(UnstableApi::class)
 @Composable
 private fun GifCell(
   gif: KeyboardGif,
