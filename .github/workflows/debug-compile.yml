@@ -1,0 +1,45 @@
+name: Debug Compile
+
+on:
+  push:
+    branches: [ "debug/**" ]
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: temurin
+          cache: gradle
+      - name: Compile
+        run: |
+          chmod +x gradlew
+          ./gradlew :android:compileGithubProdReleaseKotlin --no-daemon --console=plain > build.log 2>&1 &
+          pid=$!
+          for i in $(seq 1 90); do
+            if ! kill -0 $pid 2>/dev/null; then
+              wait $pid
+              status=$?
+              tail -120 build.log
+              exit $status
+            fi
+            sleep 5
+          done
+          echo "STILL RUNNING AFTER 450s"
+          tail -120 build.log
+          echo "== java processes =="
+          ps -ef | grep java | grep -v grep || true
+          for p in $(pgrep -f KotlinCompileDaemon); do
+            echo "== jstack $p =="
+            jstack $p | head -300 || true
+          done
+          for p in $(pgrep -f GradleDaemon); do
+            echo "== gradle jstack $p =="
+            jstack $p | head -300 || true
+          done
+          kill $pid || true
+          exit 1
