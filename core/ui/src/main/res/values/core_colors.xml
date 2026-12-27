@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="core_ultramarine">#3c5caa</color>
-    <color name="core_ultramarine_light">#beceff</color>
-    <color name="core_ultramarine_dark">#103785</color>
-    <color name="core_ultramarine_icon">#3c5caa</color>
-    <color name="core_ultramarine_33">#553c5caa</color>
-    <color name="core_ultramarine_50">#803c5caa</color>
+    <color name="core_ultramarine">#6750a4</color>
+    <color name="core_ultramarine_light">#d0bcff</color>
+    <color name="core_ultramarine_dark">#4f378b</color>
+    <color name="core_ultramarine_icon">#6750a4</color>
+    <color name="core_ultramarine_33">#556750a4</color>
+    <color name="core_ultramarine_50">#806750a4</color>
 
     <color name="core_green">#4caf50</color>
     <color name="core_yellow">#ffd624</color>

@@ -82,16 +82,16 @@
     <color name="signal_colorErrorContainerInverse">@color/signal_light_colorErrorContainer</color>
 
     <!-- Core color alpha variants -->
-    <color name="signal_colorSecondaryContainer_12">#1F122A23</color>
-    <color name="signal_colorSurface_60">#99090E1B</color>
-    <color name="signal_colorSurfaceVariant_38">#611B253F</color>
-    <color name="signal_colorSurfaceVariant_64">#A31B253F</color>
-    <color name="signal_colorOnSurface_12">#1FDEE4FF</color>
-    <color name="signal_colorOnSurface_50">#80DEE4FF</color>
-    <color name="signal_colorOnSurfaceVariant_60">#99A1AACB</color>
-    <color name="signal_colorOnBackground_60">#99DEE4FF</color>
-    <color name="signal_colorOutline_38">#616B7593</color>
-    <color name="signal_colorBackground_0">#00090E1B</color>
+    <color name="signal_colorSecondaryContainer_12">#1F4A4458</color>
+    <color name="signal_colorSurface_60">#99141218</color>
+    <color name="signal_colorSurfaceVariant_38">#6149454F</color>
+    <color name="signal_colorSurfaceVariant_64">#A349454F</color>
+    <color name="signal_colorOnSurface_12">#1FE6E0E9</color>
+    <color name="signal_colorOnSurface_50">#80E6E0E9</color>
+    <color name="signal_colorOnSurfaceVariant_60">#99CAC4D0</color>
+    <color name="signal_colorOnBackground_60">#99E6E0E9</color>
+    <color name="signal_colorOutline_38">#61938F99</color>
+    <color name="signal_colorBackground_0">#00141218</color>
 
     <!-- Core color alpha variants without alpha channel -->
     <color name="signal_colorSurfaceVariant_16_no_alpha">#3F4249</color>
