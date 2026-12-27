@@ -5,9 +5,10 @@
 
 package org.thoughtcrime.securesms.main
 
-import androidx.annotation.RawRes
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import kotlinx.serialization.Serializable
+import org.signal.core.ui.R as CoreUiR
 import org.signal.core.ui.compose.split.ListNavKey
 import org.thoughtcrime.securesms.R
 
@@ -18,24 +19,24 @@ import org.thoughtcrime.securesms.R
 @Serializable
 enum class MainListRoute(
   @get:StringRes val label: Int,
-  @get:RawRes val icon: Int,
+  @get:DrawableRes val icon: Int,
   @get:StringRes val contentDescription: Int = label
 ) : ListNavKey {
   Chats(
     label = R.string.ConversationListTabs__chats,
-    icon = R.raw.chats_28
+    icon = CoreUiR.drawable.symbol_chat_24
   ),
   Archive(
     label = R.string.ConversationListTabs__chats,
-    icon = R.raw.chats_28
+    icon = CoreUiR.drawable.symbol_chat_24
   ),
   Calls(
     label = R.string.ConversationListTabs__calls,
-    icon = R.raw.calls_28
+    icon = CoreUiR.drawable.symbol_phone_24
   ),
   Stories(
     label = R.string.ConversationListTabs__stories,
-    icon = R.raw.stories_28
+    icon = CoreUiR.drawable.symbol_stories_24
   );
 
   val isChatsTab: Boolean

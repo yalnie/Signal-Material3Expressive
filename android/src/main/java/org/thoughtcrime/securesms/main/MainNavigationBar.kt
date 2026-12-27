@@ -5,23 +5,24 @@
 
 package org.thoughtcrime.securesms.main
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarItem
+import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,29 +36,23 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.BlendModeColorFilterCompat
-import androidx.core.graphics.BlendModeCompat
-import com.airbnb.lottie.LottieProperty
-import com.airbnb.lottie.compose.LottieAnimation
-import com.airbnb.lottie.compose.LottieCompositionSpec
-import com.airbnb.lottie.compose.rememberLottieComposition
-import com.airbnb.lottie.compose.rememberLottieDynamicProperties
-import com.airbnb.lottie.compose.rememberLottieDynamicProperty
 import org.signal.core.ui.compose.DayNightPreviews
 import org.signal.core.ui.compose.Previews
 import org.signal.core.ui.compose.theme.SignalTheme
 import org.thoughtcrime.securesms.R
 
-private val LOTTIE_SIZE = 28.dp
+private val NAVIGATION_ICON_SIZE = 24.dp
 
 /**
  * Chats list bottom navigation bar.
@@ -67,10 +62,12 @@ fun MainNavigationBar(
   state: MainNavigationBarState,
   onDestinationSelected: (MainListRoute) -> Unit
 ) {
-  NavigationBar(
+  ShortNavigationBar(
     containerColor = SignalTheme.colors.colorSurface2,
     contentColor = MaterialTheme.colorScheme.onSurface,
-    modifier = Modifier.height(if (state.compact) 48.dp else 80.dp),
+    modifier = Modifier
+      .fillMaxWidth()
+      .height(if (state.compact) 56.dp else 72.dp),
     windowInsets = WindowInsets(0, 0, 0, 0)
   ) {
     state.destinations.forEach { destination ->
@@ -82,17 +79,21 @@ fun MainNavigationBar(
       }
 
       val selected = state.currentListLocation == destination
-      NavigationBarItem(
+      ShortNavigationBarItem(
         selected = selected,
         icon = {
-          NavigationDestinationIcon(
-            destination = destination,
-            selected = selected
-          )
+          NavigationDestinationIcon(destination)
         },
         label = if (state.compact) null else {
           { NavigationDestinationLabel(destination) }
         },
+        colors = ShortNavigationBarItemDefaults.colors(
+          selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+          selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
+          selectedIndicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+          unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+          unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+        ),
         onClick = {
           onDestinationSelected(destination)
         },
@@ -196,10 +197,7 @@ fun MainNavigationRail(
         NavigationRailItem(
           modifier = Modifier.padding(bottom = if (state.destinations.lastIndex == idx) 0.dp else 16.dp),
           icon = {
-            NavigationDestinationIcon(
-              destination = destination,
-              selected = selected
-            )
+            NavigationDestinationIcon(destination)
           },
           label = {
             NavigationDestinationLabel(destination)
@@ -255,29 +253,11 @@ private fun BoxScope.NavigationRailCountIndicator(
 }
 
 @Composable
-private fun NavigationDestinationIcon(
-  destination: MainListRoute,
-  selected: Boolean
-) {
-  val dynamicProperties = rememberLottieDynamicProperties(
-    rememberLottieDynamicProperty(
-      property = LottieProperty.COLOR_FILTER,
-      value = BlendModeColorFilterCompat.createBlendModeColorFilterCompat(
-        MaterialTheme.colorScheme.onSurface.hashCode(),
-        BlendModeCompat.SRC_ATOP
-      ),
-      keyPath = arrayOf("**")
-    )
-  )
-
-  val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(destination.icon))
-  val progress by animateFloatAsState(targetValue = if (selected) 1f else 0f, animationSpec = tween(durationMillis = composition?.duration?.toInt() ?: 0))
-
-  LottieAnimation(
-    composition = composition,
-    progress = { if (selected) progress else 0f },
-    dynamicProperties = dynamicProperties,
-    modifier = Modifier.size(LOTTIE_SIZE)
+private fun NavigationDestinationIcon(destination: MainListRoute) {
+  Icon(
+    imageVector = ImageVector.vectorResource(destination.icon),
+    contentDescription = null,
+    modifier = Modifier.size(NAVIGATION_ICON_SIZE)
   )
 }
 
