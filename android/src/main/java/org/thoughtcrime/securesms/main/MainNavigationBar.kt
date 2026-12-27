@@ -85,7 +85,7 @@ fun MainNavigationBar(
       horizontalArrangement = if (isHorizontal) Arrangement.Center else Arrangement.Start,
       verticalAlignment = Alignment.CenterVertically
     ) {
-      MainNavigationBarState.ALL_DESTINATIONS.forEach { destination ->
+      state.destinations.forEach { destination ->
           val badgeCount = when (destination) {
             MainListRoute.Archive -> error("Not supported")
             MainListRoute.Chats -> state.chatsCount
@@ -115,7 +115,7 @@ fun MainNavigationBar(
               onDestinationSelected(destination)
             },
             modifier = (if (isHorizontal) Modifier else Modifier.weight(1f))
-              .drawNavigationBarBadge(count = badgeCount, compact = state.compact)
+              .drawNavigationBarBadge(count = badgeCount, compact = state.compact, isHorizontal = isHorizontal)
           )
       }
     }
@@ -127,7 +127,7 @@ fun MainNavigationBar(
  * and things get really funky or clip weird if we try to use a normal composable.
  */
 @Composable
-private fun Modifier.drawNavigationBarBadge(count: Int, compact: Boolean): Modifier {
+private fun Modifier.drawNavigationBarBadge(count: Int, compact: Boolean, isHorizontal: Boolean): Modifier {
   return if (count <= 0) {
     this
   } else {
@@ -150,7 +150,11 @@ private fun Modifier.drawNavigationBarBadge(count: Int, compact: Boolean): Modif
     }
 
     val yOffset = with(LocalDensity.current) {
-      if (compact) 6.dp.toPx() else 10.dp.toPx()
+      when {
+        isHorizontal -> 8.dp.toPx()
+        compact -> 6.dp.toPx()
+        else -> 10.dp.toPx()
+      }
     }
 
     this
@@ -160,7 +164,11 @@ private fun Modifier.drawNavigationBarBadge(count: Int, compact: Boolean): Modif
       .drawWithContent {
         drawContent()
 
-        val xOffset = size.width.toFloat() / 2f + xOffsetExtra
+        val xOffset = if (isHorizontal) {
+          with(LocalDensity.current) { 32.dp.toPx() }
+        } else {
+          size.width.toFloat() / 2f + xOffsetExtra
+        }
         val yRadius = size.height.toFloat() / 2f
 
         if (size != IntSize.Zero) {
