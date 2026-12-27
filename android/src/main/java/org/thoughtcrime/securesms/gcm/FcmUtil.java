@@ -55,7 +55,7 @@ public final class FcmUtil {
         return Optional.empty();
       }
 
-      token = Tasks.await(FirebaseMessaging.getInstance(app).getToken());
+      token = Tasks.await(FirebaseMessaging.getInstance().getToken());
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
       Log.w(TAG, "Was interrupted while waiting for the token.");
