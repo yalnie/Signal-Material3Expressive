@@ -14,8 +14,13 @@
 - Icon overrides: `enhanced_encryption` -> `send`; `fingerprint` -> `verified_user`.
 - Restore the original pre-M3E `ic_signal_connections` artwork, then make only that logo bolder so it matches the weight of the other icons without otherwise changing it.
 - Main Menu New Message and Camera buttons: rounded-rectangle expressive shapes instead of circular.
-- New Message flow: use the Material 3 `FullScreenSearchBarScaffoldSample` pattern; keyboard must open automatically and launching must work like pre-M3E; fix the three-dot menu overlap.
-- Use the Material 3 `SwitchWithThumbIconSample` pattern for app toggles.
+- New Message flow: keep the pre-FullScreenSearch flow; keyboard must open automatically and launching must work like pre-M3E; fix the three-dot menu overlap. Do not reintroduce `FullScreenSearchBarScaffoldSample`.
+- Use the Material 3 `SwitchWithThumbIconSample` pattern for app toggles, showing a check when on and a cross when off.
 - Default colors: official Material Design 3 Expressive purple-ish baseline scheme.
-- Add a Dynamic Colors / Monet toggle: visible and on by default on supported devices; completely hidden when the device does not support dynamic colors.
+- Add a Dynamic Colors / Monet toggle: visible and on by default on supported devices; completely hidden when the device does not support dynamic colors; toggling must update the UI live without restarting the app or activity.
+- Keep the Calls and Stories tabs visible in navigation. Medium screens use `ShortNavigationBarWithHorizontalItemsSample` (centered horizontal items) and large screens keep `NavigationRail`; selected destination icons must be filled.
+- Donation frequency and similar toggles use `SegmentedButtonSingleSelectSample` (`SingleChoiceSegmentedButtonRow` + `SegmentedButton`).
+- Loading indicators use `LoadingIndicatorSample`/`ContainedLoadingIndicatorSample`; pull-to-refresh uses `PullToRefreshWithLoadingIndicatorSample`; the message-search loading indicator uses `ContainedLoadingIndicator`.
+- "Auto" chat color follows the active Material theme primary (dynamic primary when Dynamic Colors is enabled and supported, otherwise baseline M3E purple `#6750A4` light / `#D0BCFF` dark), including chat, calls, and similar UI.
+- Restore/replace the unwanted Signal Connections logo still used on the Information tab.
 - Commit changes in small, focused commits; no code comments; do not touch app functionality or encryption.
