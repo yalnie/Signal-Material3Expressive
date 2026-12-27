@@ -20,23 +20,28 @@ import org.thoughtcrime.securesms.R
 enum class MainListRoute(
   @get:StringRes val label: Int,
   @get:DrawableRes val icon: Int,
+  @get:DrawableRes val selectedIcon: Int,
   @get:StringRes val contentDescription: Int = label
 ) : ListNavKey {
   Chats(
     label = R.string.ConversationListTabs__chats,
-    icon = CoreUiR.drawable.symbol_chat_24
+    icon = CoreUiR.drawable.symbol_chat_24,
+    selectedIcon = CoreUiR.drawable.symbol_chat_fill_24
   ),
   Archive(
     label = R.string.ConversationListTabs__chats,
-    icon = CoreUiR.drawable.symbol_chat_24
+    icon = CoreUiR.drawable.symbol_chat_24,
+    selectedIcon = CoreUiR.drawable.symbol_chat_fill_24
   ),
   Calls(
     label = R.string.ConversationListTabs__calls,
-    icon = CoreUiR.drawable.symbol_phone_24
+    icon = CoreUiR.drawable.symbol_phone_24,
+    selectedIcon = CoreUiR.drawable.symbol_phone_fill_24
   ),
   Stories(
     label = R.string.ConversationListTabs__stories,
-    icon = CoreUiR.drawable.symbol_stories_24
+    icon = CoreUiR.drawable.symbol_stories_24,
+    selectedIcon = CoreUiR.drawable.symbol_stories_fill_24
   );
 
   val isChatsTab: Boolean

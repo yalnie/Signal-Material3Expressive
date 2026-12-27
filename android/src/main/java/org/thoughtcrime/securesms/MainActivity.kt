@@ -561,7 +561,7 @@ class MainActivity :
       // Searching hides the rail, leaving nothing of the list pane behind once the detail fills the window.
       collapsedListWidth = when {
         toolbarMode == MainToolbarMode.SEARCH -> 0.dp
-        navigationType == NavigationType.BAR -> 0.dp
+        navigationType.isBottomBar -> 0.dp
         else -> RAIL_WIDTH
       }
     )
@@ -643,7 +643,7 @@ class MainActivity :
           )
         }
 
-        if (navigationType == NavigationType.BAR && mainToolbarState.mode == MainToolbarMode.FULL) {
+        if (navigationType.isBottomBar && mainToolbarState.mode == MainToolbarMode.FULL) {
           Column(
             modifier = Modifier
               .clip(contentLayoutData.navigationBarShape)

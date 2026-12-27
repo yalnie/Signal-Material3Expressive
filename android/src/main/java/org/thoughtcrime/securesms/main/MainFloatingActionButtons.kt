@@ -75,14 +75,14 @@ fun MainFloatingActionButtons(
   val primaryButtonAlignment = remember(navigationType) {
     when (navigationType) {
       NavigationType.RAIL -> Alignment.TopCenter
-      NavigationType.BAR -> Alignment.BottomCenter
+      NavigationType.BAR, NavigationType.BAR_HORIZONTAL -> Alignment.BottomCenter
     }
   }
 
   val shadowElevation: Dp = remember(navigationType) {
     when (navigationType) {
       NavigationType.RAIL -> 0.dp
-      NavigationType.BAR -> 4.dp
+      NavigationType.BAR, NavigationType.BAR_HORIZONTAL -> 4.dp
     }
   }
 
@@ -123,7 +123,7 @@ private fun BoxScope.SecondaryActionButton(
   val secondaryButtonAlignment = remember(navigationType) {
     when (navigationType) {
       NavigationType.RAIL -> Alignment.BottomCenter
-      NavigationType.BAR -> Alignment.TopCenter
+      NavigationType.BAR, NavigationType.BAR_HORIZONTAL -> Alignment.TopCenter
     }
   }
 
@@ -132,7 +132,7 @@ private fun BoxScope.SecondaryActionButton(
       NavigationType.RAIL -> {
         { it - boxHeightPx }
       }
-      NavigationType.BAR -> {
+      NavigationType.BAR, NavigationType.BAR_HORIZONTAL -> {
         { boxHeightPx - it }
       }
     }
@@ -150,7 +150,7 @@ private fun BoxScope.SecondaryActionButton(
       colors = IconButtonDefaults.filledTonalIconButtonColors().copy(
         containerColor = when (navigationType) {
           NavigationType.RAIL -> MaterialTheme.colorScheme.surface
-          NavigationType.BAR -> SignalTheme.colors.colorSurface2
+          NavigationType.BAR, NavigationType.BAR_HORIZONTAL -> SignalTheme.colors.colorSurface2
         },
         contentColor = MaterialTheme.colorScheme.onSurface
       ),

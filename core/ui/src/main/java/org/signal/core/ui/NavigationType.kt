@@ -12,7 +12,14 @@ import androidx.compose.runtime.Composable
  */
 enum class NavigationType {
   RAIL,
-  BAR;
+  BAR,
+  BAR_HORIZONTAL;
+
+  val isRail: Boolean
+    get() = this == RAIL
+
+  val isBottomBar: Boolean
+    get() = this != RAIL
 
   companion object {
     @Composable
@@ -20,12 +27,9 @@ enum class NavigationType {
   }
 }
 
-/**
- * A window gets a rail once it is wide enough for one to sit beside the content rather than eat into it.
- */
 val WindowBreakpoint.navigationType: NavigationType
   get() = when (this) {
     is WindowBreakpoint.Small -> NavigationType.BAR
-    is WindowBreakpoint.Medium -> if (isWidthExpanded) NavigationType.RAIL else NavigationType.BAR
+    is WindowBreakpoint.Medium -> NavigationType.BAR_HORIZONTAL
     is WindowBreakpoint.Large -> NavigationType.RAIL
   }

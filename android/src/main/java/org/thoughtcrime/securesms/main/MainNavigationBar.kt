@@ -19,9 +19,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationItemIconPosition
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarItem
+import androidx.compose.material3.ShortNavigationBarArrangement
 import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,6 +49,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import org.signal.core.ui.NavigationType
 import org.signal.core.ui.compose.DayNightPreviews
 import org.signal.core.ui.compose.Previews
 import org.signal.core.ui.compose.theme.SignalTheme
@@ -62,13 +65,15 @@ fun MainNavigationBar(
   state: MainNavigationBarState,
   onDestinationSelected: (MainListRoute) -> Unit
 ) {
+  val navigationType = NavigationType.rememberNavigationType()
+  val isHorizontal = navigationType == NavigationType.BAR_HORIZONTAL
+
   ShortNavigationBar(
     containerColor = SignalTheme.colors.colorSurface2,
     contentColor = MaterialTheme.colorScheme.onSurface,
-    modifier = Modifier
-      .fillMaxWidth()
-      .height(if (state.compact) 56.dp else 72.dp),
-    windowInsets = WindowInsets(0, 0, 0, 0)
+    modifier = Modifier.fillMaxWidth(),
+    windowInsets = WindowInsets(0, 0, 0, 0),
+    arrangement = if (isHorizontal) ShortNavigationBarArrangement.Centered else ShortNavigationBarArrangement.EqualWeight
   ) {
     state.destinations.forEach { destination ->
       val badgeCount = when (destination) {
@@ -81,8 +86,9 @@ fun MainNavigationBar(
       val selected = state.currentListLocation == destination
       ShortNavigationBarItem(
         selected = selected,
+        iconPosition = if (isHorizontal) NavigationItemIconPosition.Start else NavigationItemIconPosition.Top,
         icon = {
-          NavigationDestinationIcon(destination)
+          NavigationDestinationIcon(destination, selected)
         },
         label = if (state.compact) null else {
           { NavigationDestinationLabel(destination) }
@@ -90,6 +96,7 @@ fun MainNavigationBar(
         colors = ShortNavigationBarItemDefaults.colors(
           selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
           selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
+          selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onSecondaryContainer,
           selectedIndicatorColor = MaterialTheme.colorScheme.secondaryContainer,
           unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
           unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -197,7 +204,7 @@ fun MainNavigationRail(
         NavigationRailItem(
           modifier = Modifier.padding(bottom = if (state.destinations.lastIndex == idx) 0.dp else 16.dp),
           icon = {
-            NavigationDestinationIcon(destination)
+            NavigationDestinationIcon(destination, selected)
           },
           label = {
             NavigationDestinationLabel(destination)
@@ -253,9 +260,9 @@ private fun BoxScope.NavigationRailCountIndicator(
 }
 
 @Composable
-private fun NavigationDestinationIcon(destination: MainListRoute) {
+private fun NavigationDestinationIcon(destination: MainListRoute, selected: Boolean) {
   Icon(
-    imageVector = ImageVector.vectorResource(destination.icon),
+    imageVector = ImageVector.vectorResource(if (selected) destination.selectedIcon else destination.icon),
     contentDescription = null,
     modifier = Modifier.size(NAVIGATION_ICON_SIZE)
   )
