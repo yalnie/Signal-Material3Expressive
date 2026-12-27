@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
@@ -49,10 +48,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.dp
@@ -327,6 +328,9 @@ private class NicknameSync(var fieldText: String) {
   val unacknowledged = ArrayDeque<String>()
 }
 
+private const val DISCRIMINATOR_MIN_WIDTH_TEMPLATE = "00"
+private val DISCRIMINATOR_CARET_ALLOWANCE = 2.dp
+
 @Composable
 private fun Discriminator(
   state: UsernameEditState,
@@ -334,6 +338,12 @@ private fun Discriminator(
   focusRequester: FocusRequester
 ) {
   val textStyle = LocalTextStyle.current.merge(MaterialTheme.typography.bodyLarge).copy(color = MaterialTheme.colorScheme.onSurface)
+  val textMeasurer = rememberTextMeasurer()
+  val discriminatorWidth = with(LocalDensity.current) {
+    val content = textMeasurer.measure(state.discriminator.ifEmpty { DISCRIMINATOR_MIN_WIDTH_TEMPLATE }, textStyle).size.width
+    val minimum = textMeasurer.measure(DISCRIMINATOR_MIN_WIDTH_TEMPLATE, textStyle).size.width
+    maxOf(content, minimum).toDp() + DISCRIMINATOR_CARET_ALLOWANCE
+  }
 
   Row(
     verticalAlignment = Alignment.CenterVertically,
@@ -375,8 +385,7 @@ private fun Discriminator(
         },
         modifier = Modifier
           .padding(start = 12.dp)
-          .width(IntrinsicSize.Min)
-          .widthIn(min = 24.dp)
+          .width(discriminatorWidth)
           .focusRequester(focusRequester)
           .testTag(UsernameEditTestTags.DISCRIMINATOR_INPUT)
       )
