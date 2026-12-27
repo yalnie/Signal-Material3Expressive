@@ -153,7 +153,7 @@ fun BankTransferScreen(
         navigationIcon = {
           IconButton(
             onClick = onNavigationClick,
-            Modifier.padding(end = 16.dp),
+            modifier = Modifier.padding(end = 16.dp),
             shapes = IconButtonDefaults.shapes()
           ) {
             Icon(
