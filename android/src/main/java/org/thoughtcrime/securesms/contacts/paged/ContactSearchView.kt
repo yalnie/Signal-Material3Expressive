@@ -32,6 +32,7 @@ import androidx.fragment.app.FragmentManager
 import kotlinx.collections.immutable.persistentHashMapOf
 import kotlinx.coroutines.flow.filter
 import org.signal.core.ui.compose.LocalFragmentManager
+import org.signal.core.ui.compose.theme.SignalTheme
 import org.signal.core.ui.util.ViewUtil
 import org.thoughtcrime.securesms.util.adapter.mapping.compose.MappingEntryProvider
 
@@ -170,44 +171,45 @@ class ContactSearchView : AbstractComposeView {
 
     val pullToRefreshState = rememberPullToRefreshState()
 
-    PullToRefreshBox(
-      isRefreshing = refreshingState,
-      onRefresh = {
-        if (!refreshingState && refreshListener != null) {
-          refreshingState = true
-          refreshListener?.onRefresh()
+    SignalTheme {
+      PullToRefreshBox(
+        isRefreshing = refreshingState,
+        onRefresh = {
+          if (!refreshingState && refreshListener != null) {
+            refreshingState = true
+            refreshListener?.onRefresh()
+          }
+        },
+        enabled = refreshEnabledState,
+        state = pullToRefreshState,
+        modifier = Modifier.fillMaxSize(),
+        indicator = {
+          PullToRefreshDefaults.LoadingIndicator(
+            state = pullToRefreshState,
+            isRefreshing = refreshingState,
+            modifier = Modifier.align(Alignment.TopCenter)
+          )
         }
-      },
-      enabled = refreshEnabledState,
-      state = pullToRefreshState,
-      modifier = Modifier.fillMaxSize(),
-      indicator = {
-        PullToRefreshDefaults.LoadingIndicator(
-          state = pullToRefreshState,
-          isRefreshing = refreshingState,
-          modifier = Modifier.align(Alignment.TopCenter)
-        )
-      }
-    ) {
-      CompositionLocalProvider(LocalFragmentManager provides currentFragmentManager) {
-        ContactSearch(
-          viewModel = vm,
-          mapStateToConfiguration = mapStateToConfiguration,
-          displayOptions = displayOptions,
-          lazyListState = lazyListState ?: rememberLazyListState(),
-          callbacks = currentCallbacks,
-          onListCommitted = { currentCallbacks.onAdapterListCommitted(it) },
-          additionalEntries = currentAdditionalEntries,
-          clickCallbacks = currentClickCallbacks ?: rememberDefaultContactSearchItemClickCallbacks(vm, currentCallbacks),
-          longClickCallbacks = currentLongClickCallbacks ?: rememberDefaultContactSearchItemLongClickCallbacks(),
-          storyContextMenuCallbacks = currentStoryContextMenuCallbacks ?: rememberDefaultContactSearchItemStoryContextMenuCallbacks(vm),
-          callButtonClickCallbacks = currentCallButtonClickCallbacks ?: rememberDefaultContactSearchItemCallButtonClickCallbacks(),
-          modifier = Modifier.fillMaxSize()
-        )
+      ) {
+        CompositionLocalProvider(LocalFragmentManager provides currentFragmentManager) {
+          ContactSearch(
+            viewModel = vm,
+            mapStateToConfiguration = mapStateToConfiguration,
+            displayOptions = displayOptions,
+            lazyListState = lazyListState ?: rememberLazyListState(),
+            callbacks = currentCallbacks,
+            onListCommitted = { currentCallbacks.onAdapterListCommitted(it) },
+            additionalEntries = currentAdditionalEntries,
+            clickCallbacks = currentClickCallbacks ?: rememberDefaultContactSearchItemClickCallbacks(vm, currentCallbacks),
+            longClickCallbacks = currentLongClickCallbacks ?: rememberDefaultContactSearchItemLongClickCallbacks(),
+            storyContextMenuCallbacks = currentStoryContextMenuCallbacks ?: rememberDefaultContactSearchItemStoryContextMenuCallbacks(vm),
+            callButtonClickCallbacks = currentCallButtonClickCallbacks ?: rememberDefaultContactSearchItemCallButtonClickCallbacks(),
+            modifier = Modifier.fillMaxSize()
+          )
+        }
       }
     }
   }
-
 }
 
 private fun LazyListState.canScrollVertically(direction: Int): Boolean {

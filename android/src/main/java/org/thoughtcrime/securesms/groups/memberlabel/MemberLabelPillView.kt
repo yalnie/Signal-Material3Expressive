@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.signal.core.ui.compose.theme.SignalTheme
 
 /**
  * @see MemberLabelPill
@@ -49,15 +50,17 @@ class MemberLabelPillView : AbstractComposeView {
 
   @Composable
   override fun Content() {
-    memberLabel?.let { label ->
-      MemberLabelPill(
-        emoji = label.emoji,
-        text = label.displayText,
-        tintColor = tintColor,
-        contentPadding = PaddingValues(horizontal = style.horizontalPadding, vertical = style.verticalPadding),
-        textStyle = style.textStyle(),
-        maxLines = style.maxLines
-      )
+    SignalTheme {
+      memberLabel?.let { label ->
+        MemberLabelPill(
+          emoji = label.emoji,
+          text = label.displayText,
+          tintColor = tintColor,
+          contentPadding = PaddingValues(horizontal = style.horizontalPadding, vertical = style.verticalPadding),
+          textStyle = style.textStyle(),
+          maxLines = style.maxLines
+        )
+      }
     }
   }
 

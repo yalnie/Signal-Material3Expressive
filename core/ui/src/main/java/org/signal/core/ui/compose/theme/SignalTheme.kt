@@ -302,21 +302,25 @@ private val darkColorScheme = darkColorScheme(
   onTertiaryFixedVariant = Color(0xFF633B48),
 )
 
-private val lightSnackbarColors = SnackbarColors(
-  color = darkColorScheme.surface,
-  contentColor = darkColorScheme.onSurface,
-  actionColor = darkColorScheme.primary,
-  actionContentColor = darkColorScheme.primary,
-  dismissActionContentColor = darkColorScheme.onSurface
-)
-
-private val darkSnackbarColors = SnackbarColors(
-  color = darkColorScheme.surfaceVariant,
-  contentColor = darkColorScheme.onSurfaceVariant,
-  actionColor = darkColorScheme.primary,
-  actionContentColor = darkColorScheme.primary,
-  dismissActionContentColor = darkColorScheme.onSurfaceVariant
-)
+private fun snackbarColorsFor(colorScheme: ColorScheme, isDarkMode: Boolean): SnackbarColors {
+  return if (isDarkMode) {
+    SnackbarColors(
+      color = colorScheme.surfaceVariant,
+      contentColor = colorScheme.onSurfaceVariant,
+      actionColor = colorScheme.primary,
+      actionContentColor = colorScheme.primary,
+      dismissActionContentColor = colorScheme.onSurfaceVariant
+    )
+  } else {
+    SnackbarColors(
+      color = colorScheme.inverseSurface,
+      contentColor = colorScheme.inverseOnSurface,
+      actionColor = colorScheme.inversePrimary,
+      actionContentColor = colorScheme.inversePrimary,
+      dismissActionContentColor = colorScheme.inverseOnSurface
+    )
+  }
+}
 
 private fun extendedColorsFor(colorScheme: ColorScheme, isDarkMode: Boolean): ExtendedColors {
   val base = if (isDarkMode) darkExtendedColors else lightExtendedColors
@@ -327,7 +331,8 @@ private fun extendedColorsFor(colorScheme: ColorScheme, isDarkMode: Boolean): Ex
     colorSurface2 = colorScheme.surfaceContainer,
     colorSurface3 = colorScheme.surfaceContainerHigh,
     colorSurface4 = colorScheme.surfaceContainerHighest,
-    colorSurface5 = if (isDarkMode) colorScheme.surfaceBright else colorScheme.surfaceDim
+    colorSurface5 = if (isDarkMode) colorScheme.surfaceBright else colorScheme.surfaceDim,
+    colorSurfaceVariantFill = if (isDarkMode) colorScheme.onSurface.copy(alpha = 0.2f) else colorScheme.surface.copy(alpha = 0.8f)
   )
 }
 
@@ -347,7 +352,7 @@ fun SignalTheme(
     }
   }
   val extendedColors = extendedColorsFor(colorScheme, isDarkMode)
-  val snackbarColors = if (isDarkMode) darkSnackbarColors else lightSnackbarColors
+  val snackbarColors = snackbarColorsFor(colorScheme, isDarkMode)
 
   ProvideIncognitoKeyboard(enabled = incognitoKeyboardEnabled) {
     CompositionLocalProvider(LocalExtendedColors provides extendedColors, LocalSnackbarColors provides snackbarColors) {
