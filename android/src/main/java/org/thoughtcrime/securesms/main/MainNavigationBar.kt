@@ -165,7 +165,7 @@ private fun Modifier.drawNavigationBarBadge(count: Int, compact: Boolean, isHori
         drawContent()
 
         val xOffset = if (isHorizontal) {
-          with(LocalDensity.current) { 32.dp.toPx() }
+          32.dp.toPx()
         } else {
           size.width.toFloat() / 2f + xOffsetExtra
         }
