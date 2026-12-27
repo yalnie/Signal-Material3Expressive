@@ -29,4 +29,10 @@
 - Keep Calls and Stories visible in the bottom navigation; use the standard `NavigationBar` on small screens, the horizontal `ShortNavigationBar` on medium screens, and `NavigationRail` on large screens.
 - The username discriminator field must be wide enough to tap and edit its digits.
 - Automatic chat bubble color uses Dynamic Colors when enabled and supported; with Dynamic Colors off it uses default M3 purple, using readable dark containers in dark mode.
+- Changing Dynamic Colors must refresh colors like a light/dark theme change (recreate the settings activity after posting the configuration change event).
+- Message delivery status icons use the original Signal check-circle and double check-circle artwork, not Material Symbols done/done_all.
+- Add a Push service row/menu at the bottom of the notifications settings screen with three choices: Firebase Cloud Messaging (default if usable), UnifiedPush (register with a distributor; if none is installed, open the distributor download page), and Signal Background Connection (enable staying connected in background and request battery optimization exemption).
+- GIF loading states use `ContainedLoadingIndicator`.
+- Show the username discriminator (`00` placeholder) from first launch in both username screens; Stories tab is only shown while Stories is enabled.
+- Bottom navigation uses `ShortNavigationBarSample` on small screens and `ShortNavigationBarWithHorizontalItemsSample` on medium screens, with `NavigationRail` on large screens.
 - Commit changes in small, focused commits; no code comments; do not touch app functionality or encryption.
