@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Material 3 Expressive colors based on Signal blue -->
     <color name="signal_colorPrimary">@color/signal_dark_colorPrimary</color>
     <color name="signal_colorOnPrimary">@color/signal_dark_colorOnPrimary</color>
     <color name="signal_colorPrimaryContainer">@color/signal_dark_colorPrimaryContainer</color>
