@@ -23,4 +23,10 @@
 - Loading indicators use `LoadingIndicatorSample`/`ContainedLoadingIndicatorSample`; pull-to-refresh uses `PullToRefreshWithLoadingIndicatorSample`; the message-search loading indicator uses `ContainedLoadingIndicator`.
 - "Auto" chat color follows the active Material theme primary (dynamic primary when Dynamic Colors is enabled and supported, otherwise baseline M3E purple `#6750A4` light / `#D0BCFF` dark), including chat, calls, and similar UI.
 - Restore/replace the unwanted Signal Connections logo still used on the Information tab.
+- Every custom Compose host/view must be wrapped in `SignalTheme`; do not leave default Material purple in recipient search, member labels, call controls, or other Compose surfaces when Dynamic Colors is on.
+- Off switches must show the cross thumb icon by default (visible icon color, not the thumb color).
+- The New Message search field must be a normal text field that allows the soft keyboard to open; `SearchBar` disables platform text input, so do not wrap it in `SearchBar` when using a raw `TextField`.
+- Keep Calls and Stories visible in the bottom navigation; use the standard `NavigationBar` on small screens, the horizontal `ShortNavigationBar` on medium screens, and `NavigationRail` on large screens.
+- The username discriminator field must be wide enough to tap and edit its digits.
+- Automatic chat bubble color uses Dynamic Colors when enabled and supported; with Dynamic Colors off it uses default M3 purple, using readable dark containers in dark mode.
 - Commit changes in small, focused commits; no code comments; do not touch app functionality or encryption.
