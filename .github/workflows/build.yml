@@ -111,6 +111,8 @@ jobs:
           if-no-files-found: error
 
   ios:
+    # macOS runners are frequently slow/queued, so iOS only builds on manual dispatch.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
     timeout-minutes: 40
     continue-on-error: true
@@ -152,7 +154,7 @@ jobs:
           path: Signal-ios.ipa
 
   release:
-    needs: [android, desktop, ios]
+    needs: [android, desktop]
     if: ${{ !cancelled() && github.event_name != 'pull_request' && (needs.android.result == 'success' || needs.desktop.result == 'success') }}
     runs-on: ubuntu-latest
     permissions:
