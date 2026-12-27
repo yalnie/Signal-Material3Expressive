@@ -217,7 +217,7 @@ public class ApplicationContext extends Application implements AppForegroundObse
               .addBlocking("message-retriever", this::initializeMessageRetrieval)
               .addBlocking("dynamic-theme", () -> {
                 DynamicTheme.setDefaultDayNightMode(this);
-                DynamicColorsManager.INSTANCE.install(this);
+                DynamicColorsManager.install(this);
               })
               .addBlocking("proxy-init", () -> {
                 if (SignalStore.proxy().isProxyEnabled()) {

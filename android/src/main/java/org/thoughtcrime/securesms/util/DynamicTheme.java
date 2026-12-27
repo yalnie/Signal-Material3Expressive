@@ -9,6 +9,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.StyleRes;
 import androidx.appcompat.app.AppCompatDelegate;
 
+import com.google.android.material.color.DynamicColors;
+
 import org.signal.core.util.logging.Log;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.keyvalue.SettingsValues.Theme;
@@ -30,6 +32,10 @@ public class DynamicTheme {
     globalNightModeConfiguration   = onCreateNightModeConfiguration;
 
     activity.setTheme(getTheme());
+
+    if (DynamicColorsManager.isSupported() && SignalStore.settings().isDynamicColorsEnabled()) {
+      DynamicColors.applyToActivityIfAvailable(activity);
+    }
 
     if (previousGlobalConfiguration != globalNightModeConfiguration) {
       Log.d(TAG, "Previous night mode has changed previous: " + previousGlobalConfiguration + " now: " + globalNightModeConfiguration);
