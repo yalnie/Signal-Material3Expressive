@@ -102,7 +102,6 @@ class AppearanceSettingsViewModel(
       is AppearanceSettingsEvent.DynamicColorsToggled -> {
         AppearanceSettingsRepository.setDynamicColorsEnabled(event.enabled)
         _state.update { it.copy(isDynamicColorsEnabled = event.enabled) }
-        _actions.send(AppearanceSettingsAction.RestartForDynamicColors)
       }
 
       AppearanceSettingsEvent.ChatColorAndWallpaperClicked -> parentEventEmitter.navigateTo(AppSettingsRoute.AppearanceRoute.Wallpaper)

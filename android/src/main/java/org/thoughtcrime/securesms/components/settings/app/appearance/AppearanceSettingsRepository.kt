@@ -19,6 +19,7 @@ import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.EmojiSearchIndexDownloadJob
 import org.thoughtcrime.securesms.keyvalue.SettingsValues
 import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.util.DynamicColorsManager
 import org.thoughtcrime.securesms.util.DynamicTheme
 
 /**
@@ -66,7 +67,7 @@ object AppearanceSettingsRepository {
   fun isDynamicColorsEnabled(): Boolean = SignalStore.settings.isDynamicColorsEnabled
 
   fun setDynamicColorsEnabled(enabled: Boolean) {
-    SignalStore.settings.isDynamicColorsEnabled = enabled
+    DynamicColorsManager.setDynamicColorsEnabled(enabled)
   }
 
   fun isSystemThemeAvailable(): Boolean = DynamicTheme.systemThemeAvailable()

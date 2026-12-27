@@ -7,6 +7,8 @@ package org.signal.core.ui
 
 import android.app.Application
 import androidx.annotation.VisibleForTesting
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 object CoreUiDependencies {
 
@@ -43,13 +45,15 @@ object CoreUiDependencies {
   val isScreenSecurityEnabled: Boolean
     get() = _provider.provideIsScreenSecurityEnabled()
 
-  val isDynamicColorsEnabled: Boolean
-    get() = if (this::_provider.isInitialized) _provider.provideIsDynamicColorsEnabled() else false
+  private val dynamicColorsDisabled = MutableStateFlow(false)
+
+  val dynamicColorsEnabled: StateFlow<Boolean>
+    get() = if (this::_provider.isInitialized) _provider.provideDynamicColorsEnabled() else dynamicColorsDisabled
 
   interface Provider {
     fun providePackageId(): String
     fun provideIsIncognitoKeyboardEnabled(): Boolean
     fun provideIsScreenSecurityEnabled(): Boolean
-    fun provideIsDynamicColorsEnabled(): Boolean
+    fun provideDynamicColorsEnabled(): StateFlow<Boolean>
   }
 }

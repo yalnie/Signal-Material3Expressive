@@ -21,7 +21,6 @@ import org.signal.appsettings.routes.AppSettingsNavigationEvent
 import org.signal.core.ui.compose.CollectActions
 import org.signal.core.util.PlayServicesUtil
 import org.signal.core.util.PlayStoreUtil
-import org.signal.core.util.AppUtil
 import org.thoughtcrime.securesms.util.CommunicationActions
 import org.thoughtcrime.securesms.util.SplashScreenUtil
 
@@ -50,7 +49,6 @@ fun AppearanceSettingsEntry(
       AppearanceSettingsAction.OpenPlayStoreSettings -> PlayStoreUtil.openPlayStoreSettings(context)
       AppearanceSettingsAction.OpenPlayServicesSettings -> PlayServicesUtil.openPlayServicesSettings(context)
       is AppearanceSettingsAction.ConfirmLanguageDownload -> AppearanceSettingsRepository.confirmLanguageDownload(action.sessionId, confirmLanguageDownload)
-      AppearanceSettingsAction.RestartForDynamicColors -> AppUtil.restart(context)
     }
   }
 

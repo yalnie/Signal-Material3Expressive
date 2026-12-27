@@ -5,9 +5,11 @@
 
 package org.thoughtcrime.securesms.dependencies
 
+import kotlinx.coroutines.flow.StateFlow
 import org.signal.core.ui.CoreUiDependencies
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.util.DynamicColorsManager
 
 object CoreUiDependenciesProvider : CoreUiDependencies.Provider {
   override fun providePackageId(): String {
@@ -22,7 +24,7 @@ object CoreUiDependenciesProvider : CoreUiDependencies.Provider {
     return SignalStore.settings.isScreenSecurityEnabled
   }
 
-  override fun provideIsDynamicColorsEnabled(): Boolean {
-    return SignalStore.settings.isDynamicColorsEnabled
+  override fun provideDynamicColorsEnabled(): StateFlow<Boolean> {
+    return DynamicColorsManager.dynamicColorsEnabled
   }
 }

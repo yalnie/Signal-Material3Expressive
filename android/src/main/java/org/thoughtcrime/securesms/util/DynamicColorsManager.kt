@@ -9,6 +9,9 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import com.google.android.material.color.DynamicColors
 import com.google.android.material.color.DynamicColorsOptions
 import com.google.android.material.color.SignalColorResourcesLoader
@@ -17,11 +20,22 @@ import org.thoughtcrime.securesms.keyvalue.SignalStore
 
 object DynamicColorsManager {
 
+  private val _dynamicColorsEnabled = MutableStateFlow(false)
+  val dynamicColorsEnabled: StateFlow<Boolean> = _dynamicColorsEnabled.asStateFlow()
+
   @JvmStatic
   fun isSupported(): Boolean = DynamicColors.isDynamicColorAvailable()
 
   @JvmStatic
+  fun setDynamicColorsEnabled(enabled: Boolean) {
+    SignalStore.settings.isDynamicColorsEnabled = enabled
+    _dynamicColorsEnabled.value = enabled
+  }
+
+  @JvmStatic
   fun install(application: Application) {
+    _dynamicColorsEnabled.value = SignalStore.settings.isDynamicColorsEnabled
+
     if (!isSupported()) {
       return
     }

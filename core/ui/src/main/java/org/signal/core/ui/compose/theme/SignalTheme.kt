@@ -20,6 +20,8 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
@@ -333,10 +335,10 @@ private fun extendedColorsFor(colorScheme: ColorScheme, isDarkMode: Boolean): Ex
 fun SignalTheme(
   isDarkMode: Boolean = LocalConfiguration.current.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES,
   incognitoKeyboardEnabled: Boolean = CoreUiDependencies.isIncognitoKeyboardEnabled,
-  dynamicColorsEnabled: Boolean = CoreUiDependencies.isDynamicColorsEnabled,
   content: @Composable () -> Unit
 ) {
   val context = LocalContext.current
+  val dynamicColorsEnabled by CoreUiDependencies.dynamicColorsEnabled.collectAsState()
   val colorScheme = remember(isDarkMode, dynamicColorsEnabled, context) {
     if (dynamicColorsEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && DynamicColors.isDynamicColorAvailable()) {
       if (isDarkMode) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
