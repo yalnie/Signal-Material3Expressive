@@ -26,6 +26,7 @@ import org.signal.appsettings.routes.AppSettingsNavigationEvent
 import org.signal.core.ui.BottomSheetUtil
 import org.signal.core.ui.compose.CollectActions
 import org.signal.core.util.logging.Log
+import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.PromptBatterySaverDialogFragment
 import org.thoughtcrime.securesms.components.compose.DataSaverNotificationBottomSheet
 import org.thoughtcrime.securesms.notifications.NotificationChannels
