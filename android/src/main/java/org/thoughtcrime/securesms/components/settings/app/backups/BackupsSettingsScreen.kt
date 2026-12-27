@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.thoughtcrime.securesms.components.settings.app.backups
 
 import android.content.Context
@@ -12,7 +14,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -331,7 +334,7 @@ private fun WaitingForNetworkRow(onBackupsRowClick: () -> Unit = {}) {
       }
     },
     icon = {
-      CircularProgressIndicator()
+      ContainedLoadingIndicator()
     }
   )
 }
@@ -417,7 +420,7 @@ private fun PendingBackupRow(
           .padding(top = 12.dp)
           .align(Alignment.Top)
       ) {
-        CircularProgressIndicator(
+        ContainedLoadingIndicator(
           modifier = Modifier.size(24.dp)
         )
       }

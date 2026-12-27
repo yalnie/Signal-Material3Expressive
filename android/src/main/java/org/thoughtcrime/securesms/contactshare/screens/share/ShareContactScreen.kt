@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 
 package org.thoughtcrime.securesms.contactshare.screens.share
 
@@ -28,9 +28,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -101,7 +103,7 @@ fun ShareContactScreen(
           .padding(contentPadding)
           .fillMaxSize()
       ) {
-        CircularProgressIndicator()
+        ContainedLoadingIndicator()
       }
     } else {
       Column(modifier = Modifier.padding(contentPadding).fillMaxSize()) {
@@ -371,9 +373,9 @@ private fun Footer(
         .clickable(enabled = canSend, onClick = onSendClick)
     ) {
       if (isSending) {
-        CircularProgressIndicator(
-          color = sendForeground,
-          modifier = Modifier.size(20.dp)
+        LoadingIndicator(
+          modifier = Modifier.size(20.dp),
+          color = sendForeground
         )
       } else {
         Icon(

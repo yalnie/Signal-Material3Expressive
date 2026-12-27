@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.signal.core.ui.compose
 
 import androidx.compose.animation.AnimatedVisibility
@@ -16,7 +18,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -66,7 +69,7 @@ fun CircularProgressWrapper(
         contentAlignment = Alignment.Center,
         modifier = Modifier.size(dpSize)
       ) {
-        CircularProgressIndicator()
+        ContainedLoadingIndicator()
       }
     }
 

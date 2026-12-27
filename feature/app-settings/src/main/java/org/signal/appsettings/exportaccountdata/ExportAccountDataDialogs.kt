@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.signal.appsettings.exportaccountdata
 
 import androidx.compose.foundation.layout.Arrangement.Center
@@ -11,7 +13,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -36,7 +39,7 @@ internal fun DownloadProgressDialog() {
           verticalArrangement = Center,
           horizontalAlignment = Alignment.CenterHorizontally
         ) {
-          CircularProgressIndicator(
+          ContainedLoadingIndicator(
             modifier = Modifier
               .padding(top = 50.dp, bottom = 18.dp)
               .size(42.dp)

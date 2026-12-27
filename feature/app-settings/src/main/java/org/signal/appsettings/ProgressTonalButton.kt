@@ -3,12 +3,15 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.signal.appsettings
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,10 +49,9 @@ internal fun ProgressTonalButton(
       )
 
       if (inProgress) {
-        CircularProgressIndicator(
-          strokeWidth = 2.dp,
-          color = MaterialTheme.colorScheme.onPrimaryContainer,
-          modifier = Modifier.size(20.dp)
+        LoadingIndicator(
+          modifier = Modifier.size(20.dp),
+          color = MaterialTheme.colorScheme.onPrimaryContainer
         )
       }
     }

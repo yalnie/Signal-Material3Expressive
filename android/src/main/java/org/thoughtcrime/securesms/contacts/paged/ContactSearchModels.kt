@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.thoughtcrime.securesms.contacts.paged
 
 import android.content.Context
@@ -20,7 +22,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -861,8 +864,7 @@ object ContactSearchModels {
         .fillMaxWidth()
         .padding(vertical = 16.dp)
     ) {
-      CircularProgressIndicator(
-        strokeWidth = 3.dp,
+      LoadingIndicator(
         modifier = Modifier.size(24.dp)
       )
     }

@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.signal.core.ui.compose
 
 import android.R
@@ -29,8 +31,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -295,7 +298,7 @@ object Dialogs {
         color = Defaults.containerColor,
         tonalElevation = Defaults.TonalElevation
       ) {
-        CircularProgressIndicator(
+        ContainedLoadingIndicator(
           modifier = Modifier
             .fillMaxWidth()
             .fillMaxHeight()
@@ -368,7 +371,7 @@ object Dialogs {
             .fillMaxHeight()
         ) {
           Spacer(modifier = Modifier.size(24.dp))
-          CircularProgressIndicator()
+          ContainedLoadingIndicator()
           Spacer(modifier = Modifier.size(20.dp))
           Text(text = message, textAlign = TextAlign.Center)
         }
@@ -390,7 +393,7 @@ object Dialogs {
       title = { Text(text = title) },
       text = {
         Row(verticalAlignment = Alignment.CenterVertically) {
-          CircularProgressIndicator(modifier = Modifier.size(32.dp))
+          ContainedLoadingIndicator(modifier = Modifier.size(32.dp))
           Text(
             text = message,
             modifier = Modifier.padding(start = 16.dp)
@@ -421,7 +424,7 @@ object Dialogs {
             .fillMaxHeight()
         ) {
           Spacer(modifier = Modifier.size(24.dp))
-          CircularProgressIndicator(progress = progress)
+          ContainedLoadingIndicator(progress = progress)
           Spacer(modifier = Modifier.size(20.dp))
           Text(text = message, textAlign = TextAlign.Center)
         }
@@ -454,7 +457,7 @@ object Dialogs {
           modifier = Modifier.fillMaxWidth()
         ) {
           Spacer(modifier = Modifier.size(32.dp))
-          CircularProgressIndicator()
+          ContainedLoadingIndicator()
           Spacer(modifier = Modifier.size(12.dp))
           Text(
             text = message,
@@ -509,9 +512,9 @@ object Dialogs {
         ) {
           Spacer(modifier = Modifier.size(32.dp))
           if (indeterminate) {
-            CircularProgressIndicator()
+            ContainedLoadingIndicator()
           } else {
-            CircularProgressIndicator(progress = progress)
+            ContainedLoadingIndicator(progress = progress)
           }
           Spacer(modifier = Modifier.size(12.dp))
           Text(

@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.thoughtcrime.securesms.components.settings.app.subscription.donate.gateway
 
 import androidx.annotation.VisibleForTesting
@@ -16,7 +18,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -86,7 +89,7 @@ fun GatewaySelectorBottomSheetContent(
 
 @Composable
 private fun Loading() {
-  CircularProgressIndicator(
+  ContainedLoadingIndicator(
     modifier = Modifier.padding(vertical = 16.dp)
   )
 }

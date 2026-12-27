@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.thoughtcrime.securesms.components.webrtc.v2
 
 import androidx.compose.foundation.background
@@ -16,8 +18,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
@@ -147,10 +150,9 @@ private fun WaitingToBeLetInBar(
       )
       .padding(horizontal = 16.dp, vertical = 13.dp)
   ) {
-    CircularProgressIndicator(
-      color = MaterialTheme.colorScheme.onSurface,
-      strokeWidth = 2.dp,
-      modifier = Modifier.size(20.dp)
+    LoadingIndicator(
+      modifier = Modifier.size(20.dp),
+      color = MaterialTheme.colorScheme.onSurface
     )
 
     Text(

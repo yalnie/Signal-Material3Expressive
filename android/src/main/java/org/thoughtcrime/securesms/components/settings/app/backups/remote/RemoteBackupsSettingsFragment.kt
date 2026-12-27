@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.thoughtcrime.securesms.components.settings.app.backups.remote
 
 import android.os.Bundle
@@ -27,11 +29,13 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
@@ -599,7 +603,7 @@ private fun LazyListScope.appendBackupDeletionItems(
         )
       } else {
         item {
-          LinearProgressIndicator(
+          LinearWavyProgressIndicator(
             modifier = Modifier
               .horizontalGutters()
               .fillMaxWidth()
@@ -622,7 +626,7 @@ private fun LazyListScope.appendBackupDeletionItems(
             .background(color = SignalTheme.colors.colorSurface2, shape = RoundedCornerShape(12.dp))
             .padding(24.dp)
         ) {
-          LinearProgressIndicator(
+          LinearWavyProgressIndicator(
             modifier = Modifier.fillMaxWidth()
           )
           Text(
@@ -1114,7 +1118,7 @@ private fun BoxCard(content: @Composable () -> Unit) {
 @Composable
 private fun LoadingCard() {
   BoxCard {
-    CircularProgressIndicator()
+    ContainedLoadingIndicator()
   }
 }
 
@@ -1124,10 +1128,9 @@ private fun ErrorCard() {
     Column(
       horizontalAlignment = Alignment.CenterHorizontally
     ) {
-      CircularProgressIndicator(
-        strokeWidth = 3.5.dp,
-        color = MaterialTheme.colorScheme.secondary,
-        modifier = Modifier.size(32.dp)
+      LoadingIndicator(
+        modifier = Modifier.size(32.dp),
+        color = MaterialTheme.colorScheme.secondary
       )
 
       Text(text = stringResource(R.string.RemoteBackupsSettingsFragment__waiting_for_network))
@@ -1167,10 +1170,9 @@ private fun PendingCard(
         )
       }
 
-      CircularProgressIndicator(
-        strokeWidth = 3.5.dp,
-        color = MaterialTheme.colorScheme.secondary,
-        modifier = Modifier.size(32.dp)
+      LoadingIndicator(
+        modifier = Modifier.size(32.dp),
+        color = MaterialTheme.colorScheme.secondary
       )
     }
   }
@@ -1348,10 +1350,9 @@ private fun ArchiveProgressIndicator(
   Row(
     verticalAlignment = Alignment.CenterVertically
   ) {
-    LinearProgressIndicator(
+    LinearWavyProgressIndicator(
       trackColor = MaterialTheme.colorScheme.secondaryContainer,
       progress = progress,
-      drawStopIndicator = {},
       modifier = Modifier
         .weight(1f)
         .padding(vertical = 12.dp)

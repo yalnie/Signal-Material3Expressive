@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.signal.appsettings.account
 
 import android.text.format.DateUtils
@@ -23,7 +25,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -184,7 +187,7 @@ fun AccountSettingsScreen(
                 .fillMaxWidth()
                 .padding(vertical = 24.dp)
             ) {
-              CircularProgressIndicator(
+              ContainedLoadingIndicator(
                 modifier = Modifier
                   .size(24.dp)
                   .testTag(AccountSettingsTestTags.TWO_FACTOR_LOADING)

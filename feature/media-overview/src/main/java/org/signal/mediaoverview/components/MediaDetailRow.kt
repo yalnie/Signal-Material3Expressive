@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.signal.mediaoverview.components
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -20,7 +22,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -255,12 +258,11 @@ private fun MediaAudioButton(
     modifier = Modifier.size(48.dp)
   ) {
     if (playback != null && (playback.isPlaying || playback.progress > 0f)) {
-      CircularProgressIndicator(
+      ContainedLoadingIndicator(
         progress = { playback.progress },
-        strokeWidth = 2.dp,
-        color = MaterialTheme.colorScheme.onSurface,
-        trackColor = Color.Transparent,
-        modifier = Modifier.size(40.dp)
+        modifier = Modifier.size(40.dp),
+        containerColor = Color.Transparent,
+        indicatorColor = MaterialTheme.colorScheme.onSurface
       )
     }
 

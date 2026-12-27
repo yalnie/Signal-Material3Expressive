@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.signal.registration.screens.signallogininfo
 
 import androidx.compose.foundation.Image
@@ -21,7 +23,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -269,10 +272,9 @@ private fun Footer(
           .testTag(TestTags.SIGNAL_LOGIN_INFO_SAVE_TO_PASSWORD_MANAGER_BUTTON)
       ) {
         if (state.showSpinner) {
-          CircularProgressIndicator(
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-            strokeWidth = 2.dp,
-            modifier = Modifier.size(20.dp)
+          LoadingIndicator(
+            modifier = Modifier.size(20.dp),
+            color = MaterialTheme.colorScheme.onPrimaryContainer
           )
         } else {
           Text(stringResource(R.string.SignalLoginInfoScreen__save_to_password_manager))

@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.signal.registration.screens.devicetransfer.progress
 
 import androidx.activity.compose.BackHandler
@@ -15,7 +17,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -73,7 +76,7 @@ fun DeviceTransferProgressScreen(
           DeviceTransferProgressState.Status.RECEIVING,
           DeviceTransferProgressState.Status.IMPORTING,
           DeviceTransferProgressState.Status.FINALIZING -> {
-            CircularProgressIndicator(modifier = Modifier.size(48.dp))
+            ContainedLoadingIndicator(modifier = Modifier.size(48.dp))
 
             Spacer(modifier = Modifier.height(24.dp))
 

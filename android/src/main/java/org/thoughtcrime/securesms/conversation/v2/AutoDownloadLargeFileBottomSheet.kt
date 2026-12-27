@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.thoughtcrime.securesms.conversation.v2
 
 import androidx.compose.foundation.background
@@ -16,8 +18,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -122,9 +125,7 @@ internal fun AutoDownloadLargeFileSheet(
         modifier = Modifier.size(72.dp).clip(CircleShape).background(color = Color(0xFFADB4F1)).padding(12.dp),
         tint = Color.White
       )
-      CircularProgressIndicator(
-        strokeWidth = 4.dp,
-        strokeCap = StrokeCap.Round,
+      LoadingIndicator(
         modifier = Modifier
           .size(72.dp),
         color = Color(0xFF6A73C0)

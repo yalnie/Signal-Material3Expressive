@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -76,12 +76,11 @@ fun BackupStatusRow(
         end = endPad
       )
     ) {
-      LinearProgressIndicator(
+      LinearWavyProgressIndicator(
         color = progressColor(backupStatusData),
         progress = { backupStatusData.progress ?: 0f },
         modifier = Modifier.weight(1f).padding(vertical = 12.dp),
-        gapSize = 0.dp,
-        drawStopIndicator = {}
+        gapSize = 0.dp
       )
 
       if (onCancelClick != null) {

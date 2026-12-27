@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.thoughtcrime.securesms.components.settings.app.internal.backup
 
 import androidx.compose.foundation.layout.Column
@@ -11,7 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -90,7 +93,7 @@ fun InternalBackupStatsTab(stats: InternalBackupPlaygroundViewModel.StatsState, 
 
       Spacer(modifier = Modifier.size(16.dp))
     } else {
-      CircularProgressIndicator()
+      ContainedLoadingIndicator()
     }
 
     Dividers.Default()
@@ -104,7 +107,7 @@ fun InternalBackupStatsTab(stats: InternalBackupPlaygroundViewModel.StatsState, 
     } else if (stats.remoteFailureMsg != null) {
       Text(text = stats.remoteFailureMsg)
     } else if (stats.loadingRemoteStats) {
-      CircularProgressIndicator()
+      ContainedLoadingIndicator()
     } else if (stats.remoteState != null) {
       Rows.TextRow(
         text = "Total media items ⭐",
@@ -137,7 +140,7 @@ fun InternalBackupStatsTab(stats: InternalBackupPlaygroundViewModel.StatsState, 
         label = "Local: ${stats.attachmentStats.totalUploadBytes} (~${stats.attachmentStats.totalUploadBytes.bytes.toUnitString()}, thumbnails are estimated)\nRemote: ${stats.remoteState.mediaSize} (~${stats.remoteState.mediaSize.bytes.toUnitString()})"
       )
     } else {
-      CircularProgressIndicator()
+      ContainedLoadingIndicator()
     }
   }
 }

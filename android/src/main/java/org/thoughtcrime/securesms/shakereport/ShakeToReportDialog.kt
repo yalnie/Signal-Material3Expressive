@@ -3,13 +3,16 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.thoughtcrime.securesms.shakereport
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,7 +44,7 @@ fun ShakeToReportDialog(
     properties = DialogProperties(dismissOnBackPress = dismissible, dismissOnClickOutside = dismissible),
     modifier = modifier,
     icon = if (state.step == Step.Submitting) {
-      { CircularProgressIndicator(modifier = Modifier.size(32.dp)) }
+      { ContainedLoadingIndicator(modifier = Modifier.size(32.dp)) }
     } else {
       null
     },

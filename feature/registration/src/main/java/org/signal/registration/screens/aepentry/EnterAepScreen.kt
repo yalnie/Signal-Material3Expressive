@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.signal.registration.screens.aepentry
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -21,8 +23,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -412,9 +415,8 @@ private fun NextButton(state: EnterAepState, onEvent: (EnterAepEvents) -> Unit, 
     onClick = { onEvent(EnterAepEvents.Submit) }
   ) {
     if (state.isRegistering) {
-      CircularProgressIndicator(
+      LoadingIndicator(
         modifier = Modifier.size(24.dp),
-        strokeWidth = 3.dp,
         color = MaterialTheme.colorScheme.primary
       )
     } else {

@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.signal.appsettings.twofactorverify
 
 import androidx.activity.compose.BackHandler
@@ -25,7 +27,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -152,7 +155,7 @@ private fun Loading(modifier: Modifier = Modifier) {
       .fillMaxSize()
       .testTag(TwoFactorVerifyTestTags.LOADING)
   ) {
-    CircularProgressIndicator()
+    ContainedLoadingIndicator()
   }
 }
 

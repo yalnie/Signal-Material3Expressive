@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.thoughtcrime.securesms
 
 import android.content.Intent
@@ -15,7 +17,8 @@ import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
@@ -103,7 +106,7 @@ class QuickstartRestoreActivity : BaseActivity() {
                 .padding(bottom = 16.dp)
             )
 
-            CircularProgressIndicator(
+            ContainedLoadingIndicator(
               modifier = Modifier.align(Alignment.CenterHorizontally)
             )
           }

@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.thoughtcrime.securesms.conversation
 
 import androidx.compose.animation.AnimatedContent
@@ -26,8 +28,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -193,9 +196,8 @@ private fun PollOption(
         when (voteState) {
           VoteState.PENDING_ADD -> {
             Box(modifier = Modifier) {
-              CircularProgressIndicator(
+              LoadingIndicator(
                 modifier = Modifier.padding(top = 4.dp, end = 8.dp).size(24.dp),
-                strokeWidth = 1.5.dp,
                 color = pollColors.checkbox
               )
               Icon(
@@ -208,9 +210,8 @@ private fun PollOption(
           }
 
           VoteState.PENDING_REMOVE -> {
-            CircularProgressIndicator(
+            LoadingIndicator(
               modifier = Modifier.padding(top = 4.dp, end = 8.dp).size(24.dp),
-              strokeWidth = 1.5.dp,
               color = pollColors.checkbox
             )
           }

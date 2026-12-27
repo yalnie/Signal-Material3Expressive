@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.signal.mediaoverview
 
 import androidx.activity.compose.BackHandler
@@ -28,8 +30,9 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -477,12 +480,12 @@ private fun DeleteProgressDialog(dialog: MediaOverviewState.Dialog.DeleteProgres
         )
 
         if (dialog.total > 0) {
-          CircularProgressIndicator(
+          ContainedLoadingIndicator(
             progress = { dialog.processed.toFloat() / dialog.total },
             modifier = Modifier.size(56.dp)
           )
         } else {
-          CircularProgressIndicator(modifier = Modifier.size(56.dp))
+          ContainedLoadingIndicator(modifier = Modifier.size(56.dp))
         }
 
         Text(

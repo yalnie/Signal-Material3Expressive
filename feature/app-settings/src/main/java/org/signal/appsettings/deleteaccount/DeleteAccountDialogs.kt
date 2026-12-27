@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.signal.appsettings.deleteaccount
 
 import androidx.compose.foundation.layout.Column
@@ -11,7 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -121,9 +124,9 @@ private fun ProgressDialog(
         Spacer(modifier = Modifier.height(24.dp))
 
         if (progress == null) {
-          CircularProgressIndicator(modifier = Modifier.size(48.dp))
+          ContainedLoadingIndicator(modifier = Modifier.size(48.dp))
         } else {
-          CircularProgressIndicator(progress = { progress }, modifier = Modifier.size(48.dp))
+          ContainedLoadingIndicator(progress = { progress }, modifier = Modifier.size(48.dp))
         }
 
         Spacer(modifier = Modifier.height(24.dp))

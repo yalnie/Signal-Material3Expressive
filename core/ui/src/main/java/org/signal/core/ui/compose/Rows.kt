@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.signal.core.ui.compose
 
 import androidx.compose.animation.AnimatedContent
@@ -23,7 +25,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.InlineTextContent
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -394,7 +397,7 @@ object Rows {
         }
       ) { state ->
         if (state.isLoading) {
-          CircularProgressIndicator(
+          ContainedLoadingIndicator(
             modifier = Modifier.minimumInteractiveComponentSize()
           )
         } else {

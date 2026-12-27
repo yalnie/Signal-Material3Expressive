@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.thoughtcrime.securesms.linkdevice
 
 import android.content.Context
@@ -24,8 +26,9 @@ import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -424,7 +427,7 @@ fun DeviceListScreen(
       )
       if (state.deviceListLoading) {
         Spacer(modifier = Modifier.size(30.dp))
-        CircularProgressIndicator(
+        LoadingIndicator(
           modifier = Modifier
             .size(36.dp)
             .align(Alignment.CenterHorizontally),

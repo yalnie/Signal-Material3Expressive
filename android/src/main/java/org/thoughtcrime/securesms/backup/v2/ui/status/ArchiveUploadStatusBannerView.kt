@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.thoughtcrime.securesms.backup.v2.ui.status
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -22,9 +24,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -168,19 +171,15 @@ fun ArchiveUploadStatusBannerView(
       }
 
       if (showIndeterminateProgress) {
-        CircularProgressIndicator(
-          strokeWidth = 3.dp,
-          strokeCap = StrokeCap.Round,
+        LoadingIndicator(
           modifier = Modifier
             .size(24.dp, 24.dp)
         )
       }
 
       progress?.let {
-        CircularProgressIndicator(
+        LoadingIndicator(
           progress = { it },
-          strokeWidth = 3.dp,
-          strokeCap = StrokeCap.Round,
           modifier = Modifier
             .size(24.dp, 24.dp)
         )

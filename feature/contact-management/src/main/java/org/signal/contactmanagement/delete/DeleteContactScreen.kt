@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.signal.contactmanagement.delete
 
 import androidx.activity.compose.BackHandler
@@ -26,8 +28,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -403,13 +406,11 @@ private fun ProgressDialog(stage: DeleteContactState.Stage) {
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.fillMaxWidth()
       ) {
-        CircularProgressIndicator(
-          strokeWidth = 4.dp,
-          trackColor = MaterialTheme.colorScheme.primaryContainer,
-          strokeCap = StrokeCap.Round,
+        ContainedLoadingIndicator(
           modifier = Modifier
             .padding(top = 24.dp)
-            .size(48.dp)
+            .size(48.dp),
+          containerColor = MaterialTheme.colorScheme.primaryContainer
         )
 
         Text(

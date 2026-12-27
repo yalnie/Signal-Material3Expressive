@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -77,16 +77,15 @@ private fun BackupCreationProgressIndicator(
   ) {
     if (hasDeterminateProgress) {
       val animatedProgress by animateFloatAsState(targetValue = fraction, animationSpec = tween(durationMillis = 250))
-      LinearProgressIndicator(
+      LinearWavyProgressIndicator(
         trackColor = MaterialTheme.colorScheme.secondaryContainer,
         progress = { animatedProgress },
-        drawStopIndicator = {},
         modifier = Modifier
           .weight(1f)
           .padding(vertical = 12.dp)
       )
     } else {
-      LinearProgressIndicator(
+      LinearWavyProgressIndicator(
         trackColor = MaterialTheme.colorScheme.secondaryContainer,
         modifier = Modifier
           .weight(1f)

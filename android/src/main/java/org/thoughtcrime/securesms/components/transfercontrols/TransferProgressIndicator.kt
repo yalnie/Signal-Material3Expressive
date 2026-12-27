@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.thoughtcrime.securesms.components.transfercontrols
 
 import androidx.compose.animation.AnimatedContent
@@ -19,7 +21,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -154,21 +157,17 @@ private fun ProgressIndicator(
 
     val progress = state.progress
     if (progress == null) {
-      CircularProgressIndicator(
-        strokeWidth = 2.dp,
-        strokeCap = StrokeCap.Round,
-        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        color = MaterialTheme.colorScheme.onSurface,
-        modifier = indicatorModifier
+      ContainedLoadingIndicator(
+        modifier = indicatorModifier,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        indicatorColor = MaterialTheme.colorScheme.onSurface
       )
     } else {
-      CircularProgressIndicator(
+      ContainedLoadingIndicator(
         progress = { progress },
-        strokeWidth = 2.dp,
-        strokeCap = StrokeCap.Round,
-        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        color = MaterialTheme.colorScheme.onSurface,
-        modifier = indicatorModifier
+        modifier = indicatorModifier,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        indicatorColor = MaterialTheme.colorScheme.onSurface
       )
     }
 

@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.signal.appsettings.usernamelinks
 
 import android.content.res.Configuration
@@ -20,7 +22,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -112,9 +115,9 @@ fun QrCodeBadge(
             contentAlignment = Alignment.Center
           ) {
             if (data is QrCodeState.Loading) {
-              CircularProgressIndicator(
-                color = colorScheme.borderColor,
-                modifier = Modifier.size(56.dp)
+              LoadingIndicator(
+                modifier = Modifier.size(56.dp),
+                color = colorScheme.borderColor
               )
             } else if (data is QrCodeState.NotSet) {
               Image(

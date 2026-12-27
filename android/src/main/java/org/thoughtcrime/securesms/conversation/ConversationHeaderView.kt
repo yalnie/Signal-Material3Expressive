@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.thoughtcrime.securesms.conversation
 
 import android.content.Context
@@ -28,8 +30,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -380,10 +383,9 @@ private fun AvatarWithBadge(
       }
 
       if (showSpinner) {
-        CircularProgressIndicator(
-          strokeWidth = 3.dp,
-          color = Color.White,
-          modifier = Modifier.size(36.dp)
+        LoadingIndicator(
+          modifier = Modifier.size(36.dp),
+          color = Color.White
         )
       }
     }

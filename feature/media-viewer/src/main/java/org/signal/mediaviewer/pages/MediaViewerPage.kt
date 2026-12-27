@@ -3,11 +3,14 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.signal.mediaviewer.pages
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -79,7 +82,7 @@ private fun PlaceholderPage(modifier: Modifier = Modifier) {
     contentAlignment = Alignment.Center
   ) {
     if (showSpinner) {
-      CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+      LoadingIndicator(color = MaterialTheme.colorScheme.primary)
     }
   }
 }

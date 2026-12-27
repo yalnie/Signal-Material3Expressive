@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.signal.registration.screens.shared
 
 import androidx.compose.foundation.layout.Box
@@ -13,7 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,14 +49,14 @@ fun RestoreProgressDialog(restoreProgress: RestoreProgress?) {
           modifier = Modifier.wrapContentSize()
         ) {
           if (restoreProgress == null || restoreProgress.phase == RestoreProgress.Phase.Finalizing) {
-            CircularProgressIndicator(
+            ContainedLoadingIndicator(
               modifier = Modifier
                 .padding(top = 55.dp, bottom = 16.dp)
                 .width(48.dp)
                 .height(48.dp)
             )
           } else {
-            CircularProgressIndicator(
+            ContainedLoadingIndicator(
               progress = { restoreProgress.progress },
               modifier = Modifier
                 .padding(top = 55.dp, bottom = 16.dp)

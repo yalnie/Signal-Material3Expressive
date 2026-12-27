@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.signal.registration.screens.pinentry
 
 import androidx.compose.foundation.layout.Arrangement
@@ -21,8 +23,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -479,9 +482,8 @@ private fun ContinueButton(
           .testTag(TestTags.PIN_ENTRY_CONTINUE_BUTTON)
       ) {
         if (loading) {
-          CircularProgressIndicator(
+          LoadingIndicator(
             modifier = Modifier.size(24.dp),
-            strokeWidth = 3.dp,
             color = MaterialTheme.colorScheme.primary
           )
         } else {

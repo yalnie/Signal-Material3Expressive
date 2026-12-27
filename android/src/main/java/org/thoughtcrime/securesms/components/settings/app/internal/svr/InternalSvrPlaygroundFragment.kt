@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.thoughtcrime.securesms.components.settings.app.internal.svr
 
 import androidx.compose.foundation.layout.Column
@@ -10,7 +12,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -110,7 +113,7 @@ fun SvrPlaygroundScreen(
 
     if (state.loading) {
       Row(modifier = Modifier.fillMaxWidth().padding(48.dp)) {
-        CircularProgressIndicator(
+        LoadingIndicator(
           modifier = Modifier
             .fillMaxWidth()
             .fillMaxHeight(),

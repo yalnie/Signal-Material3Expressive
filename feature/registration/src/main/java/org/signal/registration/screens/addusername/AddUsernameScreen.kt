@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.signal.registration.screens.addusername
 
 import androidx.compose.foundation.Image
@@ -25,7 +27,8 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -313,8 +316,7 @@ private fun discriminatorSuffix(state: AddUsernameState, onEvent: (AddUsernameSc
   return {
     Row(verticalAlignment = Alignment.CenterVertically) {
       if (state.isReserving) {
-        CircularProgressIndicator(
-          strokeWidth = 2.dp,
+        LoadingIndicator(
           modifier = Modifier.size(16.dp)
         )
 
@@ -438,10 +440,9 @@ private fun Footer(
         modifier = Modifier.testTag(TestTags.ADD_USERNAME_NEXT_BUTTON)
       ) {
         if (state.showSpinner) {
-          CircularProgressIndicator(
-            color = MaterialTheme.colorScheme.onSecondaryContainer,
-            strokeWidth = 2.dp,
-            modifier = Modifier.size(20.dp)
+          LoadingIndicator(
+            modifier = Modifier.size(20.dp),
+            color = MaterialTheme.colorScheme.onSecondaryContainer
           )
         } else {
           Text(stringResource(R.string.AddUsernameScreen__next))

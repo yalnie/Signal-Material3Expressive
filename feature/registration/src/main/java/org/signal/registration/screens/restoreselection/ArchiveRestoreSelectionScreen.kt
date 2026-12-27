@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.signal.registration.screens.restoreselection
 
 import androidx.compose.foundation.layout.Box
@@ -19,7 +21,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -157,13 +160,12 @@ private fun SkipProgressFooter(params: RegistrationScaffold.Params) {
         .fillMaxWidth()
         .padding(top = 16.dp, bottom = params.edgeInset)
     ) {
-      CircularProgressIndicator(
+      ContainedLoadingIndicator(
         modifier = Modifier
           .size(48.dp)
           .testTag(TestTags.ARCHIVE_RESTORE_SELECTION_SPINNER),
-        strokeWidth = 4.dp,
-        color = MaterialTheme.colorScheme.primary,
-        trackColor = MaterialTheme.colorScheme.surfaceVariant
+        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+        indicatorColor = MaterialTheme.colorScheme.primary
       )
     }
   }

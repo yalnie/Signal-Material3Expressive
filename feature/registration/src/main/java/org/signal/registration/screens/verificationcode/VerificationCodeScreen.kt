@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.signal.registration.screens.verificationcode
 
 import androidx.compose.foundation.layout.Arrangement
@@ -20,7 +22,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -322,7 +325,7 @@ private fun CodeField(state: VerificationCodeState, onEvent: (VerificationCodeSc
 
     if (state.isSubmittingCode) {
       Spacer(modifier = Modifier.height(16.dp))
-      CircularProgressIndicator(
+      ContainedLoadingIndicator(
         modifier = Modifier
           .size(48.dp)
           .align(Alignment.CenterHorizontally)

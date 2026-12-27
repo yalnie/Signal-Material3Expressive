@@ -25,7 +25,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
@@ -526,7 +526,7 @@ private fun V1InProgressContent(
     content = {
       Spacer(modifier = Modifier.height(32.dp))
 
-      LinearProgressIndicator(
+      LinearWavyProgressIndicator(
         progress = { progressFraction },
         modifier = Modifier
           .fillMaxWidth()

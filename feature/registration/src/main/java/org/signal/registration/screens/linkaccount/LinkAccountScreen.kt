@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.signal.registration.screens.linkaccount
 
 import androidx.compose.animation.AnimatedContent
@@ -32,8 +34,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -472,9 +475,9 @@ private fun QrCodeDisplay(
 
 @Composable
 private fun QrCodeLoading() {
-  CircularProgressIndicator(
-    color = colorResource(org.signal.core.ui.R.color.signal_light_colorPrimary),
-    modifier = Modifier.size(48.dp)
+  LoadingIndicator(
+    modifier = Modifier.size(48.dp),
+    color = colorResource(org.signal.core.ui.R.color.signal_light_colorPrimary)
   )
 }
 

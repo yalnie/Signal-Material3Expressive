@@ -20,7 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -103,7 +103,7 @@ fun DefaultBanner(
 
             if (showProgress) {
               if (progressPercent >= 0) {
-                LinearProgressIndicator(
+                LinearWavyProgressIndicator(
                   progress = { progressPercent / 100f },
                   color = when (importance) {
                     Importance.NORMAL -> MaterialTheme.colorScheme.primary
@@ -115,7 +115,7 @@ fun DefaultBanner(
                     .fillMaxWidth()
                 )
               } else {
-                LinearProgressIndicator(
+                LinearWavyProgressIndicator(
                   color = when (importance) {
                     Importance.NORMAL -> MaterialTheme.colorScheme.primary
                     Importance.ERROR -> colorResource(id = CoreUiR.color.signal_light_colorPrimary)
