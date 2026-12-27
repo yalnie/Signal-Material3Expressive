@@ -10,18 +10,18 @@
         <item name="android:textAppearance">@style/Signal.Text.BodyLarge</item>
     </style>
 
-    <style name="Widget.Signal.Button.TextButton.Snackbar" parent="Widget.Material3.Button.TextButton.Snackbar">
+    <style name="Widget.Signal.Button.TextButton.Snackbar" parent="Widget.Material3Expressive.Button.TextButton.Snackbar">
         <item name="android:textColor">@color/signal_dark_colorOnPrimaryContainer</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:textAppearance">@style/Signal.Text.BodyLarge</item>
         <item name="backgroundTint">@color/signal_dark_colorSurface4</item>
     </style>
 
-    <style name="Widget.Signal.Button.TextButton" parent="Widget.Material3.Button.TextButton">
+    <style name="Widget.Signal.Button.TextButton" parent="Widget.Material3Expressive.Button.TextButton">
         <item name="materialThemeOverlay">@style/ThemeOverlay.Signal.Button.TextButton</item>
     </style>
 
-    <style name="ThemeOverlay.Signal.Button.TextButton" parent="ThemeOverlay.Material3.Button.TextButton">
+    <style name="ThemeOverlay.Signal.Button.TextButton" parent="ThemeOverlay.Material3Expressive.Button.TextButton">
         <item name="colorOnContainer">@color/signal_colorPrimary</item>
     </style>
 
@@ -331,7 +331,7 @@
         </attr>
     </declare-styleable>
 
-    <style name="Widget.Signal.Button.Icon" parent="Widget.Material3.Button.IconButton">
+    <style name="Widget.Signal.Button.Icon" parent="Widget.Material3Expressive.Button.IconButton.Standard">
         <item name="android:elevation" tools:ignore="NewApi">0dp</item>
         <item name="android:stateListAnimator" tools:ignore="NewApi">@null</item>
         <item name="android:insetRight">0dp</item>
@@ -346,17 +346,17 @@
         <item name="cornerSize">50%</item>
     </style>
 
-    <style name="Widget.Signal.Button.Flat" parent="Widget.MaterialComponents.Button.UnelevatedButton">
+    <style name="Widget.Signal.Button.Flat" parent="Widget.Material3Expressive.Button.TextButton">
         <item name="android:textAllCaps">false</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
     </style>
 
-    <style name="ThemeOverlay.Signal.TextInputEditText.FilledBox" parent="ThemeOverlay.MaterialComponents.TextInputEditText.FilledBox">
+    <style name="ThemeOverlay.Signal.TextInputEditText.FilledBox" parent="ThemeOverlay.Material3.TextInputEditText.FilledBox">
         <item name="colorControlActivated">@color/signal_colorPrimary</item>
     </style>
 
-    <style name="Widget.Signal.TextInputLayout.FilledBox" parent="Widget.MaterialComponents.TextInputLayout.FilledBox">
+    <style name="Widget.Signal.TextInputLayout.FilledBox" parent="Widget.Material3.TextInputLayout.FilledBox">
         <item name="android:paddingStart">@dimen/dsl_settings_gutter</item>
         <item name="android:paddingEnd">@dimen/dsl_settings_gutter</item>
         <item name="boxBackgroundColor">@color/signal_background_secondary</item>
@@ -380,7 +380,7 @@
         <item name="hintTextAppearance">@style/Signal.Text.LabelMedium</item>
     </style>
 
-    <style name="Widget.Signal.TextInputLayout" parent="Widget.MaterialComponents.TextInputLayout.FilledBox">
+    <style name="Widget.Signal.TextInputLayout" parent="Widget.Material3.TextInputLayout.FilledBox">
         <item name="boxCornerRadiusTopEnd">4dp</item>
         <item name="boxCornerRadiusTopStart">4dp</item>
         <item name="hintTextAppearance">@style/Signal.Text.LabelMedium</item>
@@ -392,7 +392,7 @@
         <item name="boxBackgroundColor">@color/signal_colorSurfaceVariant</item>
     </style>
 
-    <style name="Widget.Signal.TextInputLayout.Registration.Dropdown" parent="Widget.MaterialComponents.TextInputLayout.FilledBox.ExposedDropdownMenu">
+    <style name="Widget.Signal.TextInputLayout.Registration.Dropdown" parent="Widget.Material3.TextInputLayout.FilledBox.ExposedDropdownMenu">
         <item name="android:paddingStart">0dp</item>
         <item name="android:paddingEnd">6dp</item>
         <item name="boxCornerRadiusTopEnd">2dp</item>
