@@ -115,7 +115,7 @@ class NewConversationActivity : PassphraseRequiredActivity() {
   override fun onCreate(savedInstanceState: Bundle?, ready: Boolean) {
     super.onCreate(savedInstanceState, ready)
 
-    val navigateBack = onBackPressedDispatcher::onBackPressed
+    val navigateBack: () -> Unit = { finish() }
 
     setContent {
       SignalTheme {
