@@ -64,8 +64,8 @@ class ContactSearchView : AbstractComposeView {
   private var currentLongClickCallbacks: ContactSearchAdapter.LongClickCallbacks? = null
   private var currentStoryContextMenuCallbacks: ContactSearchAdapter.StoryContextMenuCallbacks? = null
   private var currentCallButtonClickCallbacks: ContactSearchAdapter.CallButtonClickCallbacks? = null
-  private var refreshEnabled by mutableStateOf(false)
-  private var isRefreshing by mutableStateOf(false)
+  private var refreshEnabledState by mutableStateOf(false)
+  private var refreshingState by mutableStateOf(false)
   private var refreshListener by mutableStateOf<SwipeRefreshLayout.OnRefreshListener?>(null)
 
   init {
@@ -132,14 +132,14 @@ class ContactSearchView : AbstractComposeView {
   }
 
   fun setRefreshEnabled(enabled: Boolean) {
-    refreshEnabled = enabled
+    refreshEnabledState = enabled
   }
 
   fun setRefreshing(refreshing: Boolean) {
-    isRefreshing = refreshing
+    refreshingState = refreshing
   }
 
-  fun isRefreshing(): Boolean = isRefreshing
+  fun isRefreshing(): Boolean = refreshingState
 
   fun setOnRefreshListener(listener: SwipeRefreshLayout.OnRefreshListener?) {
     refreshListener = listener
@@ -171,20 +171,20 @@ class ContactSearchView : AbstractComposeView {
     val pullToRefreshState = rememberPullToRefreshState()
 
     PullToRefreshBox(
-      isRefreshing = isRefreshing,
+      isRefreshing = refreshingState,
       onRefresh = {
-        if (!isRefreshing && refreshListener != null) {
-          isRefreshing = true
+        if (!refreshingState && refreshListener != null) {
+          refreshingState = true
           refreshListener?.onRefresh()
         }
       },
-      enabled = refreshEnabled,
+      enabled = refreshEnabledState,
       state = pullToRefreshState,
       modifier = Modifier.fillMaxSize(),
       indicator = {
         PullToRefreshDefaults.LoadingIndicator(
           state = pullToRefreshState,
-          isRefreshing = isRefreshing,
+          isRefreshing = refreshingState,
           modifier = Modifier.align(Alignment.TopCenter)
         )
       }
