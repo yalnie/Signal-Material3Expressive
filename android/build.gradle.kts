@@ -388,8 +388,8 @@ android {
 
     create("github") {
       dimension = "distribution"
-      buildConfigField("boolean", "MANAGES_APP_UPDATES", "false")
-      buildConfigField("String", "APK_UPDATE_MANIFEST_URL", "null")
+      buildConfigField("boolean", "MANAGES_APP_UPDATES", "true")
+      buildConfigField("String", "APK_UPDATE_MANIFEST_URL", "\"https://yalnie.github.io/Signal-Material3Expressive/update.json\"")
       buildConfigField("String", "BUILD_DISTRIBUTION_TYPE", "\"github\"")
     }
 
@@ -588,6 +588,7 @@ dependencies {
   implementation(libs.material.material)
   implementation(libs.androidx.legacy.support)
   implementation(libs.androidx.preference)
+  implementation(libs.androidx.webkit)
   implementation(libs.androidx.legacy.preference)
   implementation(libs.androidx.gridlayout)
   implementation(libs.androidx.exifinterface)
@@ -676,6 +677,7 @@ dependencies {
   implementation(libs.rxdogtag)
   implementation(libs.kotlinx.serialization.json)
 
+  implementation(project(":lib:netcipher"))
   implementation(project(":feature:media-send"))
   implementation(project(":feature:media-viewer"))
 

@@ -102,6 +102,8 @@ sealed interface NotificationsSettingsEvent {
 
   data object MollySocketScanClicked : NotificationsSettingsEvent
 
+  data class MollySocketServerSelected(val url: String) : NotificationsSettingsEvent
+
   data object MollySocketLearnMoreClicked : NotificationsSettingsEvent
 
   /** The reset row was tapped. */

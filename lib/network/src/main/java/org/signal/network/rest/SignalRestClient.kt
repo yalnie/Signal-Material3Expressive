@@ -46,8 +46,10 @@ import java.security.KeyManagementException
 import java.security.NoSuchAlgorithmException
 import java.security.SecureRandom
 import java.util.Optional
+import java.net.ProxySelector
 import java.util.Random
 import java.util.concurrent.TimeUnit
+import javax.net.SocketFactory
 import javax.net.ssl.SSLContext
 import javax.net.ssl.X509TrustManager
 import kotlin.jvm.Throws
@@ -93,11 +95,13 @@ class SignalRestClient @JvmOverloads constructor(
       interceptors: List<Interceptor>,
       dns: Optional<Dns>,
       proxy: Optional<SignalProxy>,
-      clientOverride: OkHttpClient?
+      clientOverride: OkHttpClient?,
+      socketFactory: SocketFactory? = null,
+      proxySelector: ProxySelector? = null
     ): Array<ConnectionHolder> {
       return urls.map { url ->
         ConnectionHolder(
-          client = clientOverride ?: buildClient(url, interceptors, dns, proxy),
+          client = clientOverride ?: buildClient(url, interceptors, dns, proxy, socketFactory, proxySelector),
           url = url.url,
           hostHeader = url.hostHeader
         )
@@ -108,7 +112,9 @@ class SignalRestClient @JvmOverloads constructor(
       url: SignalUrl,
       interceptors: List<Interceptor>,
       dns: Optional<Dns>,
-      proxy: Optional<SignalProxy>
+      proxy: Optional<SignalProxy>,
+      socketFactory: SocketFactory?,
+      proxySelector: ProxySelector?
     ): OkHttpClient {
       try {
         val trustManagers = BlacklistingTrustManager.createFor(url.trustStore)
@@ -123,6 +129,12 @@ class SignalRestClient @JvmOverloads constructor(
 
         if (proxy.isPresent) {
           builder.socketFactory(TlsProxySocketFactory(proxy.get().host, proxy.get().port, dns))
+        } else if (socketFactory != null) {
+          builder.socketFactory(socketFactory)
+        }
+
+        if (proxySelector != null) {
+          builder.proxySelector(proxySelector)
         }
 
         for (interceptor in interceptors) {
@@ -143,7 +155,9 @@ class SignalRestClient @JvmOverloads constructor(
     configuration.networkInterceptors,
     configuration.dns,
     configuration.signalProxy,
-    clientOverride
+    clientOverride,
+    configuration.socketFactory,
+    configuration.proxySelector
   )
 
   private val cdnClientsMap: Map<Int, Array<ConnectionHolder>> = configuration.signalCdnUrlMap
@@ -153,7 +167,9 @@ class SignalRestClient @JvmOverloads constructor(
         interceptors = configuration.networkInterceptors,
         dns = configuration.dns,
         proxy = configuration.signalProxy,
-        clientOverride = clientOverride
+        clientOverride = clientOverride,
+        socketFactory = configuration.socketFactory,
+        proxySelector = configuration.proxySelector
       )
     }
 
@@ -162,14 +178,16 @@ class SignalRestClient @JvmOverloads constructor(
     configuration.networkInterceptors,
     configuration.dns,
     configuration.signalProxy,
-    clientOverride
+    clientOverride,
+    configuration.socketFactory,
+    configuration.proxySelector
   )
 
   /** Lazy so that censored users who never connect directly never build these. */
   private val directCdnClientsMap: Map<Int, Array<ConnectionHolder>> by lazy {
     if (uncensoredConfiguration !== configuration) {
       uncensoredConfiguration.signalCdnUrlMap.mapValues { (_, urls) ->
-        createConnectionHolders(urls, uncensoredConfiguration.networkInterceptors, uncensoredConfiguration.dns, uncensoredConfiguration.signalProxy, clientOverride)
+        createConnectionHolders(urls, uncensoredConfiguration.networkInterceptors, uncensoredConfiguration.dns, uncensoredConfiguration.signalProxy, clientOverride, uncensoredConfiguration.socketFactory, uncensoredConfiguration.proxySelector)
       }
     } else {
       cdnClientsMap
@@ -178,7 +196,7 @@ class SignalRestClient @JvmOverloads constructor(
 
   private val directStorageClients: Array<ConnectionHolder> by lazy {
     if (uncensoredConfiguration !== configuration) {
-      createConnectionHolders(uncensoredConfiguration.signalStorageUrls, uncensoredConfiguration.networkInterceptors, uncensoredConfiguration.dns, uncensoredConfiguration.signalProxy, clientOverride)
+      createConnectionHolders(uncensoredConfiguration.signalStorageUrls, uncensoredConfiguration.networkInterceptors, uncensoredConfiguration.dns, uncensoredConfiguration.signalProxy, clientOverride, uncensoredConfiguration.socketFactory, uncensoredConfiguration.proxySelector)
     } else {
       storageClients
     }

@@ -135,6 +135,7 @@ androidx-recyclerview = "androidx.recyclerview:recyclerview:1.4.0"
 androidx-legacy-support = "androidx.legacy:legacy-support-v13:1.0.0"
 androidx-legacy-preference = "androidx.legacy:legacy-preference-v14:1.0.0"
 androidx-preference = "androidx.preference:preference:1.2.1"
+androidx-webkit = "androidx.webkit:webkit:1.4.0"
 androidx-gridlayout = "androidx.gridlayout:gridlayout:1.1.0"
 androidx-exifinterface = "androidx.exifinterface:exifinterface:1.4.2"
 androidx-media = "androidx.media:media:1.8.0"
@@ -238,7 +239,7 @@ nanohttpd-webserver = { module = "org.nanohttpd:nanohttpd-webserver", version.re
 nanohttpd-websocket = { module = "org.nanohttpd:nanohttpd-websocket", version.ref = "nanohttpd" }
 kotlinx-collections-immutable = "org.jetbrains.kotlinx:kotlinx-collections-immutable:0.5.2"
 arrow-core = "io.arrow-kt:arrow-core:2.4.0"
-unifiedpush-connector = "org.unifiedpush.android:connector:3.3.4"
+unifiedpush-connector = "org.unifiedpush.android:connector:3.3.6"
 
 # Can't use the newest version because it hits some weird NoClassDefFoundException
 jknack-handlebars = "com.github.jknack:handlebars:4.0.7"

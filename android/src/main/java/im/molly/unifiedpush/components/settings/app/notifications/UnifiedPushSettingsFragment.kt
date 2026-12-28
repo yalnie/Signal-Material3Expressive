@@ -3,9 +3,11 @@ package im.molly.unifiedpush.components.settings.app.notifications
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.annotation.StringRes
+import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import im.molly.unifiedpush.UnifiedPushDefaultDistributorLinkActivity
+import im.molly.unifiedpush.model.MollySocketPresets
 import im.molly.unifiedpush.model.RegistrationStatus
 import org.signal.core.util.eventbus.EventBus
 import org.signal.core.util.eventbus.RestartableSubscription
@@ -40,12 +42,12 @@ class UnifiedPushSettingsFragment : DSLSettingsFragment(AppSettingsR.string.Noti
 
   private val pickDistributor: ActivityResultLauncher<Unit> =
     registerForActivityResult(UnifiedPushDefaultDistributorLinkActivity.Contract(useDefault = false)) { success ->
-      if (success == true) {
-        viewModel.refresh()
-        viewModel.updateRegistration()
-      } else {
-        Log.w(TAG, "Couldn't select new distributor")
+      if (success != true) {
+        Log.w(TAG, "Couldn't select new distributor through link activity, falling back to first installed distributor")
+        viewModel.selectFirstDistributor()
       }
+      viewModel.refresh()
+      viewModel.updateRegistration()
     }
 
   override fun bindAdapter(adapter: MappingAdapter) {
@@ -79,7 +81,7 @@ class UnifiedPushSettingsFragment : DSLSettingsFragment(AppSettingsR.string.Noti
           }
         ),
         onClick = {
-          qrScanLauncher.launch(Unit)
+          showMollySocketServerDialog()
         },
       )
 
@@ -133,6 +135,22 @@ class UnifiedPushSettingsFragment : DSLSettingsFragment(AppSettingsR.string.Noti
         )
       }
     }
+  }
+
+  private fun showMollySocketServerDialog() {
+    val presets = MollySocketPresets.servers
+    val options = arrayOf(getString(AppSettingsR.string.NotificationsSettingsFragment__scan_qr_code)) + presets.map { it.name }.toTypedArray()
+    AlertDialog.Builder(requireContext())
+      .setTitle(R.string.UnifiedPushSettingsFragment__mollysocket_server)
+      .setItems(options) { _, which ->
+        if (which == 0) {
+          qrScanLauncher.launch(Unit)
+        } else {
+          viewModel.setMollySocket(presets[which - 1].toMollySocket())
+        }
+      }
+      .setNegativeButton(android.R.string.cancel, null)
+      .show()
   }
 
   @StringRes

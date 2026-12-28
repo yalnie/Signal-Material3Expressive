@@ -15,13 +15,17 @@ import org.signal.core.ui.compose.Fragments
 import org.signal.core.ui.compose.split.detailEntry
 import org.thoughtcrime.securesms.components.settings.app.AutofillDisabled
 import org.thoughtcrime.securesms.components.settings.app.data.DataAndStorageSettingsEntry
-import org.thoughtcrime.securesms.preferences.EditProxyFragment
+import org.thoughtcrime.securesms.preferences.NetworkPreferenceFragment
 
 /**
  * Registers the routes within the data and storage section of app settings. The proxy screen is still a View-based
  * fragment, so it is hosted as one.
  */
 fun EntryProviderScope<NavKey>.registerDataAndStorageRoutes(parentEventEmitter: (AppSettingsNavigationEvent) -> Unit) {
+  detailEntry<AppSettingsRoute.NetworkRoute> {
+    Fragments.Fragment<NetworkPreferenceFragment>(modifier = Modifier.fillMaxSize())
+  }
+
   detailEntry<AppSettingsRoute.DataAndStorageRoute.DataAndStorage> {
     DataAndStorageSettingsEntry(parentEventEmitter = parentEventEmitter)
   }
@@ -31,7 +35,7 @@ fun EntryProviderScope<NavKey>.registerDataAndStorageRoutes(parentEventEmitter: 
   }
 
   detailEntry<AppSettingsRoute.DataAndStorageRoute.Proxy> {
-    Fragments.Fragment<EditProxyFragment>(modifier = Modifier.fillMaxSize())
+    Fragments.Fragment<NetworkPreferenceFragment>(modifier = Modifier.fillMaxSize())
   }
 
   detailEntry<AppSettingsRoute.DataAndStorageRoute.KeepMessages> {

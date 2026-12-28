@@ -434,6 +434,10 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
 
   var isDynamicColorsEnabled: Boolean by booleanValue(USE_DYNAMIC_COLORS, true)
 
+  @get:JvmName("hasStoredPreferredNotificationMethod")
+  val hasStoredPreferredNotificationMethod: Boolean
+    get() = store.containsKey(MOLLY_NOTIFICATION_METHOD)
+
   var preferredNotificationMethod: NotificationDeliveryMethod
     get() {
       return if (store.containsKey(MOLLY_NOTIFICATION_METHOD)) {

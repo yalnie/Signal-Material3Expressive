@@ -8,6 +8,7 @@ package org.thoughtcrime.securesms.components.settings.app.notifications
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.common.ConnectionResult
 import im.molly.unifiedpush.model.MollySocket
+import im.molly.unifiedpush.model.MollySocketPresets
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -105,6 +106,12 @@ class NotificationsSettingsViewModel(
         _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.None) }
         _actions.send(NotificationsSettingsAction.LaunchMollySocketQrScanner)
       }
+      is NotificationsSettingsEvent.MollySocketServerSelected -> {
+        _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.None) }
+        MollySocketPresets.findByUrl(event.url)?.let { server ->
+          onMollySocketScanned(server.toMollySocket())
+        }
+      }
       NotificationsSettingsEvent.MollySocketLearnMoreClicked -> {
         _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.None) }
         _actions.send(NotificationsSettingsAction.OpenMollySocketSetupGuide)
@@ -120,6 +127,7 @@ class NotificationsSettingsViewModel(
   }
 
   fun onMollySocketScanned(mollySocket: MollySocket) {
+    _state.update { it.copy(dialog = NotificationsSettingsState.Dialog.None) }
     NotificationsSettingsRepository.initializeMollySocket(mollySocket)
     changeSetting { setPreferredNotificationMethod(NotificationDeliveryMethod.UNIFIEDPUSH) }
     viewModelScope.launch {
@@ -131,6 +139,7 @@ class NotificationsSettingsViewModel(
     if (!found) {
       NotificationsSettingsRepository.selectFirstDistributor()
     }
+    NotificationsSettingsRepository.refreshUnifiedPushRegistration()
     openUnifiedPushSettings()
   }
 

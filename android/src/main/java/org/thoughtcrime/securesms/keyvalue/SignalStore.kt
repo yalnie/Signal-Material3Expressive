@@ -64,6 +64,7 @@ class SignalStore(context: Application, private val store: KeyValueStore) {
   val backupValues = BackupValues(store, context)
   val callQualityValues = CallQualityValues(store)
   val unifiedPushValues = UnifiedPushValues(store)
+  val networkValues = NetworkValues(store)
   val labsValues = LabsValues(store) { RemoteConfig.internalUser }
 
   init {
@@ -116,6 +117,7 @@ class SignalStore(context: Application, private val store: KeyValueStore) {
       backup.onFirstEverAppLaunch()
       callQuality.onFirstEverAppLaunch()
       unifiedpush.onFirstEverAppLaunch()
+      network.onFirstEverAppLaunch()
       labs.onFirstEverAppLaunch()
     }
 
@@ -151,6 +153,7 @@ class SignalStore(context: Application, private val store: KeyValueStore) {
           backup.keysToIncludeInBackup +
           callQuality.keysToIncludeInBackup +
           unifiedpush.keysToIncludeInBackup +
+          network.keysToIncludeInBackup +
           labs.keysToIncludeInBackup
       }
 
@@ -322,6 +325,11 @@ class SignalStore(context: Application, private val store: KeyValueStore) {
     @get:JvmName("unifiedpush")
     val unifiedpush: UnifiedPushValues
       get() = instance!!.unifiedPushValues
+
+    @JvmStatic
+    @get:JvmName("network")
+    val network: NetworkValues
+      get() = instance!!.networkValues
 
     @JvmStatic
     @get:JvmName("labs")

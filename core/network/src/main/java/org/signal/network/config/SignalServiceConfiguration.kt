@@ -2,7 +2,9 @@ package org.signal.network.config
 
 import okhttp3.Dns
 import okhttp3.Interceptor
+import java.net.ProxySelector
 import java.util.Optional
+import javax.net.SocketFactory
 
 /**
  * Defines all network configuration needed to connect to the Signal service.
@@ -20,7 +22,9 @@ data class SignalServiceConfiguration(
   val zkGroupServerPublicParams: ByteArray,
   val genericServerPublicParams: ByteArray,
   val backupServerPublicParams: ByteArray,
-  val censored: Boolean
+  val censored: Boolean,
+  val socketFactory: SocketFactory? = null,
+  val proxySelector: ProxySelector? = null
 ) {
 
   /** Convenience operator overload for combining the URL lists. Does not add the other fields together, as those wouldn't make sense.  */

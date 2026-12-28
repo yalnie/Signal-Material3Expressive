@@ -31,6 +31,7 @@ import org.thoughtcrime.securesms.ApplicationContext
 import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.events.PushServiceEvent
+import org.thoughtcrime.securesms.jobs.UnifiedPushRefreshJob
 import org.thoughtcrime.securesms.keyvalue.SettingsValues
 import org.thoughtcrime.securesms.keyvalue.SignalStore
 import org.thoughtcrime.securesms.notifications.DeviceSpecificNotificationConfig
@@ -126,6 +127,11 @@ object NotificationsSettingsRepository {
 
   fun selectFirstDistributor() {
     UnifiedPushDistributor.selectFirstDistributor()
+  }
+
+  fun refreshUnifiedPushRegistration() {
+    UnifiedPushDistributor.registerApp(SignalStore.unifiedpush.vapidPublicKey)
+    AppDependencies.jobManager.add(UnifiedPushRefreshJob())
   }
 
   /** The most serious reason notifications look delayed, or null if troubleshooting is not recommended. Slow to work out, and not thread-safe. */

@@ -59,23 +59,37 @@ jobs:
         if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         run: |
           python3 - <<'PYEOF'
-          import glob, json, os, subprocess
+          import glob, hashlib, json, os, subprocess
 
           commit_msg = subprocess.check_output(
               ["git", "log", "-1", "--pretty=%s"], text=True
           ).strip()
+          commit_timestamp_ms = int(subprocess.check_output(
+              ["git", "log", "-1", "--pretty=%ct"], text=True
+          ).strip()) * 1000
           apks = sorted(glob.glob("android/build/outputs/apk/githubProd/release/*.apk"))
-          apk_basename = os.path.basename(apks[0]) if apks else ""
           preferred = next((p for p in apks if "universal" in os.path.basename(p)), apks[0] if apks else None)
           platforms = {}
+          download_url = None
+          sha256sum = None
           if preferred:
               repo = os.environ.get("GITHUB_REPOSITORY", "yalnie/Signal-Material3Expressive")
-              platforms["android"] = f"https://github.com/{repo}/releases/download/release/{os.path.basename(preferred)}"
+              download_url = f"https://github.com/{repo}/releases/download/release/{os.path.basename(preferred)}"
+              platforms["android"] = download_url
+              with open(preferred, "rb") as apk:
+                  sha256sum = hashlib.sha256()
+                  for chunk in iter(lambda: apk.read(1024 * 1024), b""):
+                      sha256sum.update(chunk)
+              sha256sum = sha256sum.hexdigest()
           data = {
               "version": "8.40.2",
+              "versionName": "8.40.2",
               "versionCode": 180001,
               "changelog": {"en": commit_msg},
               "platforms": platforms,
+              "url": download_url,
+              "sha256sum": sha256sum,
+              "uploadTimestamp": commit_timestamp_ms,
           }
           os.makedirs("pages", exist_ok=True)
           with open("pages/update.json", "w", encoding="utf-8") as f:

@@ -54,6 +54,7 @@ class AppSettingsActivity : NavGraphHostActivity(), GooglePayComponent {
       }
       is AppSettingsRoute.HelpRoute.Help -> AppSettingsFragmentDirections.actionDirectToHelpFragment()
         .setStartCategoryIndex(appSettingsRoute.startCategoryIndex)
+      AppSettingsRoute.NetworkRoute -> AppSettingsFragmentDirections.actionDirectToEditProxyFragment()
       AppSettingsRoute.DataAndStorageRoute.Proxy -> AppSettingsFragmentDirections.actionDirectToEditProxyFragment()
       AppSettingsRoute.NotificationsRoute.Notifications -> AppSettingsFragmentDirections.actionDirectToNotificationsSettingsFragment()
       is AppSettingsRoute.NotificationsRoute.PlayServicesProblem -> AppSettingsFragmentDirections.actionDirectToNotificationsSettingsFragment()

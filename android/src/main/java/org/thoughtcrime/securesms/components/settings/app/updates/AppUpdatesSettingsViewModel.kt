@@ -5,7 +5,6 @@
 
 package org.thoughtcrime.securesms.components.settings.app.updates
 
-import android.os.Build
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,6 +14,8 @@ import org.signal.appsettings.updates.AppUpdatesSettingsEvent
 import org.signal.appsettings.updates.AppUpdatesSettingsState
 import org.signal.core.ui.compose.EventDrivenViewModel
 import org.signal.core.util.logging.Log
+import org.thoughtcrime.securesms.BuildConfig
+import org.thoughtcrime.securesms.apkupdate.ApkUpdateRefreshListener
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.ApkUpdateJob
 import org.thoughtcrime.securesms.keyvalue.SignalStore
@@ -22,7 +23,8 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class AppUpdatesSettingsViewModel(
   private val parentEventEmitter: (AppSettingsNavigationEvent) -> Unit,
-  private val isAutoUpdateSupported: Boolean = Build.VERSION.SDK_INT >= 31
+  private val isAutoUpdateSupported: Boolean = BuildConfig.MANAGES_APP_UPDATES,
+  private val versionName: String = BuildConfig.VERSION_NAME
 ) : EventDrivenViewModel<AppUpdatesSettingsEvent>(TAG) {
 
   companion object {
@@ -41,6 +43,10 @@ class AppUpdatesSettingsViewModel(
 
       is AppUpdatesSettingsEvent.AutoUpdateToggled -> {
         SignalStore.apkUpdate.autoUpdate = event.enabled
+        if (event.enabled) {
+          ApkUpdateRefreshListener.schedule(AppDependencies.application)
+          AppDependencies.jobManager.add(ApkUpdateJob())
+        }
         refresh()
       }
 
@@ -56,7 +62,8 @@ class AppUpdatesSettingsViewModel(
     return AppUpdatesSettingsState(
       lastCheckedTime = SignalStore.apkUpdate.lastSuccessfulCheck.milliseconds,
       autoUpdateEnabled = SignalStore.apkUpdate.autoUpdate,
-      isAutoUpdateSupported = isAutoUpdateSupported
+      isAutoUpdateSupported = isAutoUpdateSupported,
+      versionName = versionName
     )
   }
 }

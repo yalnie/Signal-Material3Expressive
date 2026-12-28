@@ -18,5 +18,7 @@ data class AppUpdatesSettingsState(
   /** Whether updates are downloaded and installed without asking. */
   val autoUpdateEnabled: Boolean = false,
   /** Whether this device can install updates without user interaction, which is what makes automatic updates possible. */
-  val isAutoUpdateSupported: Boolean = false
+  val isAutoUpdateSupported: Boolean = false,
+  /** The installed version shown alongside the update controls. */
+  val versionName: String = ""
 )

@@ -26,6 +26,7 @@ import org.signal.core.util.UuidUtil
 import org.signal.core.util.concurrent.SignalExecutors
 import org.signal.core.util.logging.Log
 import org.signal.network.config.ProxyConfig
+import org.thoughtcrime.securesms.net.Networking
 import org.signal.network.config.SignalServiceConfiguration
 import org.signal.network.exceptions.NonSuccessfulResponseCodeException
 import org.signal.storage.keyvalue.isDecisionPending
@@ -176,7 +177,7 @@ class IncomingMessageObserver(
     onProxyChanged = {
       // Building the network seeds networkProxyState, so its placeholder can't read as a change.
       AppDependencies.libsignalNetwork
-      val proxyConfig = ProxyConfig.resolve(networkConfiguration, BuildConfig.SIGNAL_URL)
+      val proxyConfig = ProxyConfig.resolve(Networking.proxy, networkConfiguration, BuildConfig.SIGNAL_URL)
       if (AppDependencies.networkProxyState.currentConfig != proxyConfig) {
         Log.i(TAG, "Proxy config changed, resetting network...")
         AppDependencies.resetNetwork()

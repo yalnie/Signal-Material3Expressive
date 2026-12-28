@@ -7,6 +7,7 @@ import android.os.Build
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import im.molly.unifiedpush.UnifiedPushDistributor
 import im.molly.unifiedpush.model.MollySocket
 import org.signal.core.util.Util
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -74,6 +75,11 @@ class UnifiedPushSettingsViewModel(private val application: Application) : ViewM
     SignalStore.unifiedpush.updateMollySocket(mollySocket)
     refresh()
     updateRegistration()
+  }
+
+  fun selectFirstDistributor() {
+    UnifiedPushDistributor.selectFirstDistributor()
+    refresh()
   }
 
   fun pingMollySocket() {

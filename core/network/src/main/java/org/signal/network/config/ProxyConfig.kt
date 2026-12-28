@@ -47,6 +47,26 @@ sealed interface ProxyConfig {
     }
 
     /**
+     * Resolves the explicit (e.g. SOCKS/Orbot) [Proxy] used by the app's Network settings, falling
+     * back to [resolve] when no proxy is requested.
+     */
+    @JvmStatic
+    fun resolve(userProxy: Proxy, configuration: SignalServiceConfiguration, targetUrl: String): ProxyConfig {
+      val signalProxy = configuration.signalProxy.orElse(null)
+      if (signalProxy != null) {
+        return signalProxy.toProxyConfig()
+      }
+
+      if (userProxy.type() == Proxy.Type.DIRECT) {
+        return resolve(configuration, targetUrl)
+      }
+
+      val socketAddress = userProxy.address() as? InetSocketAddress ?: return resolve(configuration, targetUrl)
+      val scheme = if (userProxy.type() == Proxy.Type.SOCKS) ProxyScheme.SOCKS else ProxyScheme.HTTP
+      return ProxyAddress(scheme, socketAddress.hostString, socketAddress.port)
+    }
+
+    /**
      * Resolves the system-configured [Proxy] for the given URL using [ProxySelector].
      *
      * @return null if no proxy is configured.

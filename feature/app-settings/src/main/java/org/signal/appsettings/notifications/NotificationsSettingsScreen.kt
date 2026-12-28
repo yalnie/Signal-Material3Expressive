@@ -8,12 +8,15 @@ package org.signal.appsettings.notifications
 import androidx.annotation.VisibleForTesting
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -456,15 +459,49 @@ fun NotificationsSettingsScreen(
       )
     }
     NotificationsSettingsState.Dialog.MollySocketSetup -> {
-      Dialogs.AdvancedAlertDialog(
-        title = stringResource(R.string.NotificationsSettingsFragment__mollysocket_server),
-        body = stringResource(R.string.NotificationsSettingsFragment__to_use_unifiedpush_you_need_access_to_a_mollysocket_server),
-        positive = stringResource(R.string.NotificationsSettingsFragment__scan_qr_code),
-        neutral = stringResource(CoreUiR.string.LearnMoreTextView_learn_more),
-        negative = stringResource(android.R.string.cancel),
-        onPositive = { onEvent(NotificationsSettingsEvent.MollySocketScanClicked) },
-        onNeutral = { onEvent(NotificationsSettingsEvent.MollySocketLearnMoreClicked) },
-        onNegative = { onEvent(NotificationsSettingsEvent.DialogDismissed) }
+      Dialogs.BaseAlertDialog(
+        onDismissRequest = { onEvent(NotificationsSettingsEvent.DialogDismissed) },
+        title = { Text(text = stringResource(R.string.NotificationsSettingsFragment__mollysocket_server)) },
+        text = {
+          Column(modifier = Modifier.fillMaxWidth()) {
+            Text(
+              text = stringResource(R.string.NotificationsSettingsFragment__to_use_unifiedpush_you_need_access_to_a_mollysocket_server),
+              style = MaterialTheme.typography.bodyMedium,
+              color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.size(12.dp))
+            Text(
+              text = stringResource(R.string.NotificationsSettingsFragment__public_mollysocket_servers),
+              style = MaterialTheme.typography.titleSmall
+            )
+            Rows.TextRow(
+              text = "mollysocket.yourdevice.ch",
+              label = "https://mollysocket.yourdevice.ch/",
+              onClick = { onEvent(NotificationsSettingsEvent.MollySocketServerSelected("https://mollysocket.yourdevice.ch/")) },
+              modifier = Modifier.fillMaxWidth()
+            )
+            Rows.TextRow(
+              text = "molly.adminforge.de",
+              label = "https://molly.adminforge.de/",
+              onClick = { onEvent(NotificationsSettingsEvent.MollySocketServerSelected("https://molly.adminforge.de/")) },
+              modifier = Modifier.fillMaxWidth()
+            )
+            TextButton(onClick = { onEvent(NotificationsSettingsEvent.MollySocketLearnMoreClicked) }) {
+              Text(text = stringResource(CoreUiR.string.LearnMoreTextView_learn_more))
+            }
+          }
+        },
+        confirmButton = {
+          TextButton(onClick = { onEvent(NotificationsSettingsEvent.MollySocketScanClicked) }) {
+            Text(text = stringResource(R.string.NotificationsSettingsFragment__scan_qr_code))
+          }
+        },
+        dismissButton = {
+          TextButton(onClick = { onEvent(NotificationsSettingsEvent.DialogDismissed) }) {
+            Text(text = stringResource(android.R.string.cancel))
+          }
+        },
+        modifier = Modifier
       )
     }
     is NotificationsSettingsState.Dialog.PlayServicesProblem -> {

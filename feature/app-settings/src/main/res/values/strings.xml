@@ -418,6 +418,14 @@
     <!-- AppUpdatesSettingsScreen -->
     <!-- Title of the app updates settings screen -->
     <string name="preferences_app_updates__title">App updates</string>
+    <string name="preferences__autoupdate_molly">Auto-update Signal</string>
+    <string name="preferences__periodically_check_for_new_releases_and_ask_to_install_them">Periodically check for new releases and ask to install them</string>
+    <string name="preferences__include_beta_updates">Include beta updates</string>
+    <string name="preferences__beta_versions_are_intended_for_testing_purposes_and_may_contain_bugs">Beta versions are intended for testing purposes and may contain bugs</string>
+    <string name="HelpSettingsFragment_for_updates_please_check_your_app_store">For updates, please check your app store. This version does not include an in-app updater.</string>
+    <string name="EnableAppUpdatesMegaphone_check_for_updates">Check for updates</string>
+    <string name="AppUpdatesSettingsFragment__last_checked_s">Last checked: %s</string>
+    <string name="preferences__network">Network</string>
 
     <!-- AppearanceSettingsScreen -->
     <string name="preferences__appearance">Appearance</string>
@@ -1328,6 +1336,7 @@
     <string name="NotificationDeliveryMethod__unifiedpush">UnifiedPush</string>
     <string name="NotificationsSettingsFragment__to_use_unifiedpush_you_need_access_to_a_mollysocket_server">To use UnifiedPush, you need access to a MollySocket server to link your Signal account.\n\nStart by scanning the QR code provided by your server.</string>
     <string name="NotificationsSettingsFragment__mollysocket_server">MollySocket server</string>
+    <string name="NotificationsSettingsFragment__public_mollysocket_servers">Public MollySocket servers</string>
     <string name="NotificationsSettingsFragment__scan_qr_code">Scan QR code</string>
     <string name="NotificationsSettingsFragment__push_notifications">Push notifications</string>
     <string name="NotificationsSettingsFragment__select_your_preferred_service_for_push_notifications">Select your preferred service for push notifications. If unavailable, the app will automatically use WebSocket to ensure notifications are delivered.</string>

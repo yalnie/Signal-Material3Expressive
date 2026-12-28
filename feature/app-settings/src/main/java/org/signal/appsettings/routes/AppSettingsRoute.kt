@@ -31,6 +31,9 @@ sealed interface AppSettingsRoute : Parcelable, DetailNavKey {
   data object Empty : AppSettingsRoute
 
   @Serializable
+  data object NetworkRoute : AppSettingsRoute
+
+  @Serializable
   @Parcelize
   sealed interface AccountRoute : AppSettingsRoute {
     @Serializable

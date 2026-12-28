@@ -42,6 +42,7 @@ import org.signal.core.util.PartAuthorityUris;
 import org.signal.core.util.Util;
 import org.signal.core.util.concurrent.AnrDetector;
 import org.signal.core.util.concurrent.SignalExecutors;
+import org.signal.core.util.PlayServicesUtil;
 import org.signal.core.util.crypto.AttachmentSecretProvider;
 import org.signal.core.util.logging.AndroidLogger;
 import org.signal.core.util.logging.Log;
@@ -112,7 +113,8 @@ import org.thoughtcrime.securesms.logsubmit.SubmitDebugLogActivity;
 import org.thoughtcrime.securesms.messageprocessingalarm.RoutineMessageFetchReceiver;
 import org.thoughtcrime.securesms.migrations.ApplicationMigrations;
 import org.thoughtcrime.securesms.mms.SignalGlideModule;
-import org.thoughtcrime.securesms.preferences.EditProxyActivity;
+import org.thoughtcrime.securesms.preferences.NetworkSettingsActivity;
+import org.thoughtcrime.securesms.net.NetworkManager;
 import org.thoughtcrime.securesms.ratelimit.RateLimitUtil;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.registration.util.RegistrationUtil;
@@ -220,6 +222,7 @@ public class ApplicationContext extends Application implements AppForegroundObse
                 DynamicTheme.setDefaultDayNightMode(this);
                 DynamicColorsManager.install(this);
               })
+              .addBlocking("network-settings", this::initializeNetworkSettings)
               .addBlocking("proxy-init", () -> {
                 if (SignalStore.proxy().isProxyEnabled()) {
                   Log.w(TAG, "Proxy detected. Enabling Conscrypt.setUseEngineSocketByDefault()");
@@ -481,7 +484,7 @@ public class ApplicationContext extends Application implements AppForegroundObse
           return Unit.INSTANCE;
         },
         context -> {
-          context.startActivity(EditProxyActivity.intent(context));
+          context.startActivity(NetworkSettingsActivity.intent(context));
           return Unit.INSTANCE;
         },
         new AppContactSupportController()
@@ -519,6 +522,11 @@ public class ApplicationContext extends Application implements AppForegroundObse
     }
 
     NotificationDeliveryMethod method = SignalStore.settings().getPreferredNotificationMethod();
+
+    if (!SignalStore.settings().hasStoredPreferredNotificationMethod()
+        && PlayServicesUtil.getPlayServicesStatus(this) == PlayServicesUtil.PlayServicesStatus.SUCCESS) {
+      method = NotificationDeliveryMethod.FCM;
+    }
 
     boolean fcmEnabled         = SignalStore.account().isFcmEnabled();
     boolean unifiedPushEnabled = SignalStore.unifiedpush().isEnabled();
@@ -580,6 +588,19 @@ public class ApplicationContext extends Application implements AppForegroundObse
       UnifiedPushDistributor.unregisterApp();
     }
     AppDependencies.getJobManager().add(new UnifiedPushRefreshJob());
+  }
+
+  private void initializeNetworkSettings() {
+    NetworkManager networkManager = AppDependencies.getNetworkManager();
+    networkManager.setProxyChoice(SignalStore.network().getProxyType());
+    networkManager.setProxySocksHost(SignalStore.network().getProxySocksHost());
+    try {
+      networkManager.setProxySocksPort(Integer.parseInt(SignalStore.network().getProxySocksPort()));
+    } catch (NumberFormatException e) {
+      networkManager.setProxySocksPort(networkManager.getDefaultProxySocksPort());
+    }
+    networkManager.applyProxyConfig();
+    networkManager.setNetworkEnabled(true);
   }
 
   private void initializeExpiringMessageManager() {

@@ -64,6 +64,7 @@ import org.thoughtcrime.securesms.groups.GroupsV2Authorization
 import org.thoughtcrime.securesms.jobmanager.JobManager
 import org.thoughtcrime.securesms.megaphone.MegaphoneRepository
 import org.thoughtcrime.securesms.messages.IncomingMessageObserver
+import org.thoughtcrime.securesms.net.NetworkManager
 import org.thoughtcrime.securesms.notifications.MessageNotifier
 import org.thoughtcrime.securesms.payments.Payments
 import org.thoughtcrime.securesms.push.SignalServiceNetworkAccess
@@ -293,6 +294,11 @@ object AppDependencies {
   @JvmStatic
   val billingApi: BillingApi by lazy {
     provider.provideBillingApi()
+  }
+
+  @JvmStatic
+  val networkManager: NetworkManager by lazy {
+    provider.provideNetworkManager()
   }
 
   @JvmStatic
@@ -551,6 +557,7 @@ object AppDependencies {
     fun provideCdnService(cdnApi: CdnApi, attachmentApi: AttachmentApi): CdnService
     fun provideSignalServiceMessageReceiver(pushServiceSocket: PushServiceSocket): SignalServiceMessageReceiver
     fun provideSignalServiceNetworkAccess(): SignalServiceNetworkAccess
+    fun provideNetworkManager(): NetworkManager
     fun provideRecipientCache(): LiveRecipientCache
     fun provideJobManager(configurationBuilder: JobManager.Configuration.Builder): JobManager
     fun provideJobManagerConfigurationBuilder(): JobManager.Configuration.Builder

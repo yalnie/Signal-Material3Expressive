@@ -10,6 +10,9 @@ package org.signal.appsettings.home
  */
 sealed interface AppSettingsEvent {
 
+  /** The user tapped the network settings row. */
+  data object NetworkClicked : AppSettingsEvent
+
   /** The screen came back to the foreground, so registration, gift badge and backup state may have changed. */
   data object ScreenResumed : AppSettingsEvent
 

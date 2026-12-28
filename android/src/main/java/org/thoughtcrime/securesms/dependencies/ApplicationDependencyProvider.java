@@ -107,6 +107,8 @@ import org.thoughtcrime.securesms.messages.AppMessageSendDependencies;
 import org.thoughtcrime.securesms.messages.AuthWebSocketGate;
 import org.thoughtcrime.securesms.messages.IncomingMessageObserver;
 import org.thoughtcrime.securesms.net.DeviceTransferBlockingInterceptor;
+import org.thoughtcrime.securesms.net.NetworkManager;
+import org.thoughtcrime.securesms.net.Networking;
 import org.thoughtcrime.securesms.net.SignalWebSocketHealthMonitor;
 import org.thoughtcrime.securesms.net.StandardUserAgentInterceptor;
 import org.thoughtcrime.securesms.notifications.MessageNotifier;
@@ -284,6 +286,11 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
   }
 
   @Override
+  public @NonNull NetworkManager provideNetworkManager() {
+    return NetworkManager.create(context);
+  }
+
+  @Override
   public @NonNull LiveRecipientCache provideRecipientCache() {
     return new LiveRecipientCache();
   }
@@ -391,7 +398,7 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
 
   @Override
   public @NonNull Network provideLibsignalNetwork(@NonNull SignalServiceConfiguration config, @NonNull NetworkProxyState proxyState) {
-    ProxyConfig proxyConfig = ProxyConfig.resolve(config, BuildConfig.SIGNAL_URL);
+    ProxyConfig proxyConfig = ProxyConfig.resolve(Networking.getProxy(), config, BuildConfig.SIGNAL_URL);
     Network     network     = createLibsignalNetwork(config, proxyConfig);
     proxyState.update(proxyConfig);
 
@@ -506,7 +513,7 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
 
   @Override
   public @NonNull WebSocketConnection provideConnectionTestWebSocket(@NonNull SignalServiceConfiguration uncensoredConfiguration) {
-    Network network = createLibsignalNetwork(uncensoredConfiguration, ProxyConfig.resolve(uncensoredConfiguration, BuildConfig.SIGNAL_URL));
+    Network network = createLibsignalNetwork(uncensoredConfiguration, ProxyConfig.resolve(Networking.getProxy(), uncensoredConfiguration, BuildConfig.SIGNAL_URL));
 
     return new LibSignalChatConnection("connection-test",
                                        network,
@@ -622,7 +629,9 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
       return new OkHttpClient.Builder()
           .sslSocketFactory(new Tls12SocketFactory(sslContext.getSocketFactory()), trustManager)
           .addInterceptor(new StandardUserAgentInterceptor())
-          .dns(SignalServiceNetworkAccess.DNS)
+          .socketFactory(Networking.getSocketFactory())
+          .proxySelector(Networking.getProxySelectorForSocks())
+          .dns(Networking.getDns())
           .build();
     } catch (NoSuchAlgorithmException | KeyManagementException e) {
       throw new AssertionError(e);

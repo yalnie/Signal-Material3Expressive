@@ -25,6 +25,7 @@ import org.thoughtcrime.securesms.keyvalue.proxy
 import org.thoughtcrime.securesms.net.CustomDns
 import org.thoughtcrime.securesms.net.DeprecatedClientPreventionInterceptor
 import org.thoughtcrime.securesms.net.DeviceTransferBlockingInterceptor
+import org.thoughtcrime.securesms.net.Networking
 import org.thoughtcrime.securesms.net.RemoteDeprecationDetectorInterceptor
 import org.thoughtcrime.securesms.net.SequentialDns
 import org.thoughtcrime.securesms.net.StandardUserAgentInterceptor
@@ -211,7 +212,9 @@ class SignalServiceNetworkAccess(context: Context) {
     signalCdsiUrls = fUrls.map { SignalCdsiUrl(it, F_CDSI_HOST, fTrustStore, APP_CONNECTION_SPEC) }.toTypedArray(),
     signalSvr2Urls = fUrls.map { SignalSvr2Url(it, fTrustStore, F_SVR2_HOST, APP_CONNECTION_SPEC) }.toTypedArray(),
     networkInterceptors = interceptors,
-    dns = Optional.of(DNS),
+    dns = Optional.of(Networking.dns),
+    socketFactory = Networking.socketFactory,
+    proxySelector = Networking.proxySelectorForSocks,
     signalProxy = Optional.empty(),
     zkGroupServerPublicParams = zkGroupServerPublicParams,
     genericServerPublicParams = genericServerPublicParams,
@@ -270,8 +273,10 @@ class SignalServiceNetworkAccess(context: Context) {
     signalCdsiUrls = arrayOf(SignalCdsiUrl(BuildConfig.SIGNAL_CDSI_URL, serviceTrustStore)),
     signalSvr2Urls = arrayOf(SignalSvr2Url(BuildConfig.SIGNAL_SVR2_URL, serviceTrustStore)),
     networkInterceptors = interceptors + directFetchFailureInterceptor,
-    dns = Optional.of(DNS),
-    signalProxy = if (SignalStore.proxy.isProxyEnabled) Optional.ofNullable(SignalStore.proxy.proxy) else Optional.empty(),
+    dns = Optional.of(Networking.dns),
+    socketFactory = Networking.socketFactory,
+    proxySelector = Networking.proxySelectorForSocks,
+    signalProxy = if (Networking.socksProxy == null && SignalStore.proxy.isProxyEnabled) Optional.ofNullable(SignalStore.proxy.proxy) else Optional.empty(),
     zkGroupServerPublicParams = zkGroupServerPublicParams,
     genericServerPublicParams = genericServerPublicParams,
     backupServerPublicParams = backupServerPublicParams,
@@ -295,7 +300,7 @@ class SignalServiceNetworkAccess(context: Context) {
   }
 
   fun getConfiguration(e164: String?): SignalServiceConfiguration {
-    if (e164 == null || SignalStore.proxy.isProxyEnabled) {
+    if (e164 == null || SignalStore.proxy.isProxyEnabled || Networking.socksProxy != null) {
       return uncensoredConfiguration
     }
 
@@ -354,7 +359,9 @@ class SignalServiceNetworkAccess(context: Context) {
       signalCdsiUrls = cdsiUrls,
       signalSvr2Urls = svr2Urls,
       networkInterceptors = interceptors,
-      dns = Optional.of(DNS),
+      dns = Optional.of(Networking.dns),
+      socketFactory = Networking.socketFactory,
+      proxySelector = Networking.proxySelectorForSocks,
       signalProxy = Optional.empty(),
       zkGroupServerPublicParams = zkGroupServerPublicParams,
       genericServerPublicParams = genericServerPublicParams,

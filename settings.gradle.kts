@@ -125,6 +125,7 @@ include(":lib:password-manager")
 include(":lib:storage")
 include(":lib:remote-config")
 include(":lib:locale")
+include(":lib:netcipher")
 
 // Feature modules
 include(":feature:app-settings")

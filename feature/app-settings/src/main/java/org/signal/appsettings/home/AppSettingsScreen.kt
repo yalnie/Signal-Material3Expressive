@@ -73,6 +73,7 @@ object AppSettingsTestTags {
   const val ROW_NOTIFICATIONS = "row-notifications"
   const val ROW_PRIVACY = "row-privacy"
   const val ROW_BACKUPS = "row-backups"
+  const val ROW_NETWORK = "row-network"
   const val ROW_DATA_AND_STORAGE = "row-data-and-storage"
   const val ROW_APP_UPDATES = "row-app-updates"
   const val ROW_PAYMENTS = "row-payments"
@@ -285,6 +286,17 @@ fun AppSettingsScreen(
             modifier = Modifier
               .selectionHighlight(selectedRoute is AppSettingsRoute.BackupsRoute)
               .testTag(AppSettingsTestTags.ROW_BACKUPS)
+          )
+        }
+
+        item {
+          Rows.TextRow(
+            text = stringResource(R.string.preferences__network),
+            icon = SignalIcons.Network.painter,
+            onClick = { onEvent(AppSettingsEvent.NetworkClicked) },
+            modifier = Modifier
+              .selectionHighlight(selectedRoute is AppSettingsRoute.NetworkRoute)
+              .testTag(AppSettingsTestTags.ROW_NETWORK)
           )
         }
 

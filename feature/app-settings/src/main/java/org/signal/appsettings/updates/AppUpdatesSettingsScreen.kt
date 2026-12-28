@@ -5,7 +5,10 @@
 
 package org.signal.appsettings.updates
 
+import android.text.format.DateUtils
 import androidx.annotation.VisibleForTesting
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -20,9 +23,6 @@ import org.signal.core.ui.compose.Rows
 import org.signal.core.ui.compose.Scaffolds
 import org.signal.core.ui.compose.SignalIcons
 import org.signal.core.ui.compose.SignalPreviewWrapper
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -31,10 +31,11 @@ object AppUpdatesSettingsTestTags {
   const val SCROLLER = "scroller"
   const val ROW_AUTO_UPDATE = "row-auto-update"
   const val ROW_CHECK_FOR_UPDATES = "row-check-for-updates"
+  const val ROW_VERSION = "row-version"
 }
 
 /**
- * Settings around app updates. Only shown for builds that manage their own app updates.
+ * Settings around app updates. Builds without the in-app updater are directed to their app store instead.
  */
 @Composable
 fun AppUpdatesSettingsScreen(
@@ -58,38 +59,64 @@ fun AppUpdatesSettingsScreen(
       scaffoldPadding = paddingValues,
       modifier = Modifier.testTag(AppUpdatesSettingsTestTags.SCROLLER)
     ) {
-      if (state.isAutoUpdateSupported) {
+      if (!state.isAutoUpdateSupported) {
         item {
-          Rows.ToggleRow(
-            checked = state.autoUpdateEnabled,
-            text = "Automatic updates",
-            label = "Automatically download and install app updates",
-            onCheckChanged = { onEvent(AppUpdatesSettingsEvent.AutoUpdateToggled(it)) },
-            modifier = Modifier.testTag(AppUpdatesSettingsTestTags.ROW_AUTO_UPDATE)
+          Rows.TextRow(
+            text = {
+              Text(
+                text = stringResource(R.string.HelpSettingsFragment_for_updates_please_check_your_app_store),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+              )
+            }
           )
         }
       }
 
       item {
         Rows.TextRow(
-          text = "Check for updates",
-          label = "Last checked on: ${rememberLastSuccessfulUpdateString(state.lastCheckedTime)}",
-          onClick = { onEvent(AppUpdatesSettingsEvent.CheckForUpdatesClicked) },
-          modifier = Modifier.testTag(AppUpdatesSettingsTestTags.ROW_CHECK_FOR_UPDATES)
+          text = stringResource(R.string.HelpSettingsFragment__version),
+          label = state.versionName,
+          modifier = Modifier.testTag(AppUpdatesSettingsTestTags.ROW_VERSION)
         )
+      }
+
+      if (state.isAutoUpdateSupported) {
+        item {
+          Rows.ToggleRow(
+            checked = state.autoUpdateEnabled,
+            text = stringResource(R.string.preferences__autoupdate_molly),
+            label = stringResource(R.string.preferences__periodically_check_for_new_releases_and_ask_to_install_them),
+            onCheckChanged = { onEvent(AppUpdatesSettingsEvent.AutoUpdateToggled(it)) },
+            modifier = Modifier.testTag(AppUpdatesSettingsTestTags.ROW_AUTO_UPDATE)
+          )
+        }
+
+        item {
+          val lastChecked = rememberLastSuccessfulUpdateString(state.lastCheckedTime)
+          Rows.TextRow(
+            text = stringResource(R.string.EnableAppUpdatesMegaphone_check_for_updates),
+            label = stringResource(
+              R.string.AppUpdatesSettingsFragment__last_checked_s,
+              lastChecked ?: stringResource(R.string.preferences__never)
+            ),
+            onClick = { onEvent(AppUpdatesSettingsEvent.CheckForUpdatesClicked) },
+            modifier = Modifier.testTag(AppUpdatesSettingsTestTags.ROW_CHECK_FOR_UPDATES)
+          )
+        }
       }
     }
   }
 }
 
 @Composable
-private fun rememberLastSuccessfulUpdateString(lastUpdateTime: Duration): String {
+private fun rememberLastSuccessfulUpdateString(lastUpdateTime: Duration): String? {
   return remember(lastUpdateTime) {
     if (lastUpdateTime > Duration.ZERO) {
-      val dateFormat = SimpleDateFormat("MMMM dd, yyyy 'at' h:mma", Locale.US)
-      dateFormat.format(Date(lastUpdateTime.inWholeMilliseconds))
+      val timestamp = lastUpdateTime.inWholeMilliseconds
+      DateUtils.getRelativeTimeSpanString(timestamp, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
     } else {
-      "Never"
+      null
     }
   }
 }
@@ -102,7 +129,8 @@ private fun AppUpdatesSettingsScreenPreview() {
     state = AppUpdatesSettingsState(
       lastCheckedTime = System.currentTimeMillis().milliseconds,
       autoUpdateEnabled = true,
-      isAutoUpdateSupported = true
+      isAutoUpdateSupported = true,
+      versionName = "8.40.2"
     ),
     onEvent = {}
   )
@@ -113,7 +141,17 @@ private fun AppUpdatesSettingsScreenPreview() {
 @Composable
 private fun AppUpdatesSettingsScreenNeverCheckedPreview() {
   AppUpdatesSettingsScreen(
-    state = AppUpdatesSettingsState(),
+    state = AppUpdatesSettingsState(versionName = "8.40.2"),
+    onEvent = {}
+  )
+}
+
+@PreviewWrapper(SignalPreviewWrapper::class)
+@DayNightPreviews
+@Composable
+private fun AppUpdatesSettingsScreenStoreBuildPreview() {
+  AppUpdatesSettingsScreen(
+    state = AppUpdatesSettingsState(versionName = "8.40.2"),
     onEvent = {}
   )
 }

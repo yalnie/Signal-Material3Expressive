@@ -33,7 +33,7 @@ public class ApkUpdateRefreshListener extends PersistentAlarmManagerListener {
   protected long onAlarm(Context context, long scheduledTime) {
     Log.i(TAG, "onAlarm...");
 
-    if (scheduledTime != 0 && BuildConfig.MANAGES_APP_UPDATES) {
+    if (scheduledTime != 0 && BuildConfig.MANAGES_APP_UPDATES && SignalStore.apkUpdate().getAutoUpdate()) {
       Log.i(TAG, "Queueing APK update job...");
       AppDependencies.getJobManager().add(new ApkUpdateJob());
     }
