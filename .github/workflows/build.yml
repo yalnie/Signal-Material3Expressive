@@ -71,7 +71,7 @@ jobs:
           if not apks:
               raise SystemExit("No APKs found to publish")
 
-          repo = os.environ.get("GITHUB_REPOSITORY", "yalnie/Signal-Material3Expressive")
+          repo = os.environ.get("GITHUB_REPOSITORY", "yalnie/signal")
           apk_entries = {}
           for path in apks:
               basename = os.path.basename(path)

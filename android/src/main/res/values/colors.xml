@@ -65,4 +65,5 @@
     <color name="bottom_sheet_navigation_bar_surface">@color/signal_colorSurface</color>
 
     <color name="reminder_background">#faf0dc</color>
+    <color name="ic_launcher_signal_purple">#6750A4</color>
 </resources>

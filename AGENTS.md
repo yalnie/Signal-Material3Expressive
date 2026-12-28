@@ -7,7 +7,7 @@
 - Do not add comments to code. Keep code idiomatic and consistent with the surrounding project.
 - Make commits human readable and focused. Do not rewrite or reset existing history.
 - Ask the user when something is ambiguous instead of guessing.
-- Build and verify through GitHub Actions (`.github/workflows/build.yml`); keep the application id `org.thoughtcrime.securesms`.
+- Build and verify through GitHub Actions (`.github/workflows/build.yml`); keep the application id `io.github.yalnie.signal`.
 
 ## Active UI follow-up
 

@@ -8,4 +8,5 @@
     <color name="storage_color_messages">#ffE8734A</color>
     <color name="storage_color_stickers">#ff3DAE6F</color>
     <color name="storage_color_other">#ff8C8F97</color>
+    <color name="ic_app_icon_signal_purple">#6750A4</color>
 </resources>

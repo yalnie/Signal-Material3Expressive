@@ -164,7 +164,7 @@ android {
       if (keystoreFile.exists() && keystorePassword.isNotEmpty()) {
         storeFile = keystoreFile
         storePassword = keystorePassword
-        keyAlias = System.getenv("KEYSTORE_ALIAS") ?: "signal"
+        keyAlias = System.getenv("KEYSTORE_ALIAS") ?: "signol"
         keyPassword = System.getenv("KEYSTORE_PASSWORD") ?: keystorePassword
       }
     }
@@ -213,6 +213,7 @@ android {
     }
     versionCode = (canonicalVersionCode * maxHotfixVersions) + possibleHotfixVersions[currentHotfixVersion]
     versionName = canonicalVersionName
+    applicationId = "io.github.yalnie.signal"
 
     minSdk = libs.versions.minSdk.get().toInt()
     targetSdk = libs.versions.targetSdk.get().toInt()
@@ -389,7 +390,7 @@ android {
     create("github") {
       dimension = "distribution"
       buildConfigField("boolean", "MANAGES_APP_UPDATES", "true")
-      buildConfigField("String", "APK_UPDATE_MANIFEST_URL", "\"https://yalnie.github.io/Signal-Material3Expressive/update.json\"")
+      buildConfigField("String", "APK_UPDATE_MANIFEST_URL", "\"https://yalnie.github.io/signal/update.json\"")
       buildConfigField("String", "BUILD_DISTRIBUTION_TYPE", "\"github\"")
     }
 

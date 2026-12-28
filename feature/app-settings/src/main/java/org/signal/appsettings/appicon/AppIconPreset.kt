@@ -18,6 +18,7 @@ enum class AppIconPreset(private val componentName: String, @DrawableRes val ico
   DEFAULT(".RoutingActivity", R.drawable.ic_app_icon_default_top_preview, null),
   WHITE(".RoutingActivityAltWhite", R.drawable.ic_app_icon_signal_white_top_preview, null),
   COLOR(".RoutingActivityAltColor", R.drawable.ic_app_icon_signal_color_top_preview, null),
+  PURPLE(".RoutingActivityAltPurple", R.drawable.ic_app_icon_signal_purple_top_preview, null),
   DARK(".RoutingActivityAltDark", R.drawable.ic_app_icon_signal_dark_top_preview, null),
   DARK_VARIANT(".RoutingActivityAltDarkVariant", R.drawable.ic_app_icon_signal_dark_variant_top_preview, null),
   CHAT(".RoutingActivityAltChat", R.drawable.ic_app_icon_chat_top_preview, null),

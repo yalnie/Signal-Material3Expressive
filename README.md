@@ -1,4 +1,4 @@
-# Signal — Material 3 Expressive
+# Signal
 
 A fork of [Signal Android](https://github.com/signalapp/Signal-Android) whose interface is built
 with **Material Design 3 Expressive**. All messaging, calling, encryption, storage and networking
@@ -25,4 +25,4 @@ GitHub Pages update manifest.
 ./gradlew :android:assembleGithubProdRelease
 ```
 
-Application id: `org.thoughtcrime.securesms`.
+Application id: `io.github.yalnie.signal`.
