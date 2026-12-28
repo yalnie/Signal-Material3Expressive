@@ -11,6 +11,7 @@ import android.content.Intent
 import android.os.Bundle
 import org.thoughtcrime.securesms.BaseActivity
 import org.thoughtcrime.securesms.R
+import org.thoughtcrime.securesms.components.settings.app.network.NetworkSettingsFragment
 import org.thoughtcrime.securesms.util.DynamicNoActionBarTheme
 import org.thoughtcrime.securesms.util.DynamicTheme
 
@@ -33,7 +34,7 @@ class NetworkSettingsActivity : BaseActivity() {
 
     if (savedInstanceState == null) {
       supportFragmentManager.beginTransaction()
-        .replace(R.id.nav_host_fragment, NetworkPreferenceFragment())
+        .replace(R.id.nav_host_fragment, NetworkSettingsFragment())
         .commitNow()
     }
   }

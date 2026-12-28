@@ -4,6 +4,7 @@ import android.app.DownloadManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import android.net.Uri
 import com.fasterxml.jackson.annotation.JsonProperty
 import okhttp3.Request
@@ -75,18 +76,26 @@ class ApkUpdateJob private constructor(parameters: Parameters) : BaseJob(paramet
 
     val updateDescriptor: UpdateDescriptor = JsonUtils.fromJson(rawUpdateDescriptor, UpdateDescriptor::class.java)
 
-    if (updateDescriptor.versionCode <= 0 || updateDescriptor.versionName == null || updateDescriptor.url == null || updateDescriptor.digest == null) {
+    if (updateDescriptor.versionCode <= 0 || updateDescriptor.versionName == null || updateDescriptor.apks.isNullOrEmpty()) {
       Log.w(TAG, "Invalid update descriptor! $updateDescriptor")
       return
-    } else {
-      Log.d(TAG, "Got descriptor: $updateDescriptor")
     }
+
+    val apk = selectApk(updateDescriptor)
+    val apkUrl = apk?.url
+    val apkDigest = apk?.sha256sum
+    if (apk == null || apkUrl == null || apkDigest == null) {
+      Log.w(TAG, "No suitable APK in update descriptor for ${Build.SUPPORTED_ABIS.joinToString()}! $updateDescriptor")
+      return
+    }
+
+    Log.d(TAG, "Got descriptor: $updateDescriptor, selected APK: $apk")
 
     val currentUploadTime = maxOf(SignalStore.apkUpdate.lastApkUploadTime, BuildConfig.BUILD_TIMESTAMP)
     if (shouldUpdate(getCurrentAppVersionCode(), updateDescriptor, currentUploadTime, Environment.IS_WEBSITE)) {
       Log.i(TAG, "Newer version code available. Current: (versionCode: ${getCurrentAppVersionCode()}, uploadTime: $currentUploadTime), Update: (versionCode: ${updateDescriptor.versionCode}, uploadTime: ${updateDescriptor.uploadTimestamp})")
-      val digest: ByteArray = Hex.fromStringCondensed(updateDescriptor.digest)
-      val downloadStatus: DownloadStatus = getDownloadStatus(updateDescriptor.url, digest)
+      val digest: ByteArray = Hex.fromStringCondensed(apkDigest)
+      val downloadStatus: DownloadStatus = getDownloadStatus(apkUrl, digest)
 
       Log.i(TAG, "Download status: ${downloadStatus.status}")
 
@@ -95,7 +104,7 @@ class ApkUpdateJob private constructor(parameters: Parameters) : BaseJob(paramet
         handleDownloadComplete(downloadStatus.downloadId)
       } else if (downloadStatus.status == DownloadStatus.Status.MISSING) {
         Log.i(TAG, "Download status missing, starting download...")
-        handleDownloadStart(updateDescriptor.url, updateDescriptor.versionName, digest, updateDescriptor.uploadTimestamp ?: 0)
+        handleDownloadStart(apkUrl, updateDescriptor.versionName, digest, updateDescriptor.uploadTimestamp ?: 0)
       }
     } else {
       Log.d(TAG, "Version code is the same or older than our own. Current: (versionCode: ${getCurrentAppVersionCode()}, uploadTime: $currentUploadTime), Update: (versionCode: ${updateDescriptor.versionCode}, uploadTime: ${updateDescriptor.uploadTimestamp})")
@@ -207,11 +216,19 @@ class ApkUpdateJob private constructor(parameters: Parameters) : BaseJob(paramet
     }
   }
 
+  private fun selectApk(updateDescriptor: UpdateDescriptor): ApkDescriptor? {
+    val apks = updateDescriptor.apks ?: return null
+    for (abi in Build.SUPPORTED_ABIS) {
+      apks[abi]?.let { return it }
+    }
+    return apks["universal"] ?: apks.values.firstOrNull()
+  }
+
   private fun shouldUpdate(currentVersionCode: Int, updateDescriptor: UpdateDescriptor, lastApkUploadTime: Long, isWebsite: Boolean): Boolean {
     return if (isWebsite) {
-      return updateDescriptor.versionCode > currentVersionCode
+      updateDescriptor.versionCode > currentVersionCode
     } else {
-      return updateDescriptor.versionCode > currentVersionCode || (updateDescriptor.versionCode == currentVersionCode && (updateDescriptor.uploadTimestamp ?: 0) > lastApkUploadTime)
+      updateDescriptor.versionCode > currentVersionCode || (updateDescriptor.versionCode == currentVersionCode && (updateDescriptor.uploadTimestamp ?: 0) > lastApkUploadTime)
     }
   }
 
@@ -223,13 +240,21 @@ class ApkUpdateJob private constructor(parameters: Parameters) : BaseJob(paramet
     val versionName: String? = null,
 
     @JsonProperty
+    val uploadTimestamp: Long? = null,
+
+    @JsonProperty
+    val apks: Map<String, ApkDescriptor>? = null
+  )
+
+  private data class ApkDescriptor(
+    @JsonProperty
     val url: String? = null,
 
     @JsonProperty("sha256sum")
-    val digest: String? = null,
+    val sha256sum: String? = null,
 
     @JsonProperty
-    val uploadTimestamp: Long? = null
+    val size: Long? = null
   )
 
   private class DownloadStatus(val status: Status, val downloadId: Long) {

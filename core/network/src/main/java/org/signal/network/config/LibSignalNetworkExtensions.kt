@@ -42,7 +42,8 @@ fun Network.configureProxy(config: ProxyConfig) {
         when (config.scheme) {
           ProxyConfig.ProxyScheme.TLS -> setProxy(config.host, config.port)
           ProxyConfig.ProxyScheme.HTTP,
-          ProxyConfig.ProxyScheme.SOCKS -> setProxy(config.scheme.value, config.host, config.port, null, null)
+          ProxyConfig.ProxyScheme.SOCKS,
+          ProxyConfig.ProxyScheme.SOCKS_REMOTE_DNS -> setProxy(config.scheme.value, config.host, config.port, null, null)
         }
         Log.i(TAG, "Proxy configured: ${config.scheme}/${config.port}")
       } catch (e: IOException) {
@@ -53,7 +54,8 @@ fun Network.configureProxy(config: ProxyConfig) {
           }
 
           ProxyConfig.ProxyScheme.HTTP,
-          ProxyConfig.ProxyScheme.SOCKS -> {
+          ProxyConfig.ProxyScheme.SOCKS,
+          ProxyConfig.ProxyScheme.SOCKS_REMOTE_DNS -> {
             Log.w(TAG, "Failed to configure ${config.scheme} proxy, falling back to direct connection.", e)
             clearProxy()
           }

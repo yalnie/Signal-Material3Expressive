@@ -34,7 +34,7 @@ class NetworkValues(store: KeyValueStore) : SignalStoreValues(store) {
     get() = ProxyType.fromCode(getString(PROXY_TYPE, null))
     set(value) = putString(PROXY_TYPE, value.code)
 
-  var proxySocksHost: String by stringValue(PROXY_SOCKS_HOST, "localhost")
+  var proxySocksHost: String by stringValue(PROXY_SOCKS_HOST, "127.0.0.1")
   var proxySocksPort: String by stringValue(PROXY_SOCKS_PORT, "9050")
   var hasSeenNetworkConfig: Boolean by booleanValue(NETWORK_CONFIG_SEEN, true)
 }

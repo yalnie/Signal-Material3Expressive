@@ -115,6 +115,7 @@ import org.thoughtcrime.securesms.migrations.ApplicationMigrations;
 import org.thoughtcrime.securesms.mms.SignalGlideModule;
 import org.thoughtcrime.securesms.preferences.NetworkSettingsActivity;
 import org.thoughtcrime.securesms.net.NetworkManager;
+import org.thoughtcrime.securesms.net.ProxyType;
 import org.thoughtcrime.securesms.ratelimit.RateLimitUtil;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.registration.util.RegistrationUtil;
@@ -592,7 +593,13 @@ public class ApplicationContext extends Application implements AppForegroundObse
 
   private void initializeNetworkSettings() {
     NetworkManager networkManager = AppDependencies.getNetworkManager();
-    networkManager.setProxyChoice(SignalStore.network().getProxyType());
+    ProxyType storedProxyType = SignalStore.network().getProxyType();
+    if (storedProxyType == ProxyType.ORBOT && !networkManager.isOrbotAvailable()) {
+      Log.w(TAG, "Orbot is no longer installed; disabling the saved Orbot proxy.");
+      storedProxyType = ProxyType.NONE;
+      SignalStore.network().setProxyType(storedProxyType);
+    }
+    networkManager.setProxyChoice(storedProxyType);
     networkManager.setProxySocksHost(SignalStore.network().getProxySocksHost());
     try {
       networkManager.setProxySocksPort(Integer.parseInt(SignalStore.network().getProxySocksPort()));

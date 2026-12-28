@@ -11,6 +11,7 @@ import java.net.UnknownHostException;
 import java.security.KeyManagementException;
 import java.security.NoSuchAlgorithmException;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import javax.net.SocketFactory;
 import javax.net.ssl.SSLContext;
@@ -31,12 +32,21 @@ public class DohClient implements Dns {
                                   .url(HttpUrl.get(url))
                                   .client(buildHttpClient(socketFactory, proxySelector))
                                   .includeIPv6(false)
+                                  .includeServiceMetadata(false)
                                   .build();
   }
 
   @Override
   public @NonNull List<InetAddress> lookup(@NonNull String hostname) throws UnknownHostException {
-    return client.lookup(hostname);
+    try {
+      return client.lookup(hostname);
+    } catch (UnknownHostException e) {
+      throw e;
+    } catch (Exception e) {
+      UnknownHostException wrapped = new UnknownHostException("DNS over HTTPS lookup failed for " + hostname + ": " + e.getMessage());
+      wrapped.initCause(e);
+      throw wrapped;
+    }
   }
 
   static private OkHttpClient buildHttpClient(SocketFactory socketFactory, ProxySelector proxySelector) {
@@ -50,6 +60,9 @@ public class DohClient implements Dns {
                              .sslSocketFactory(new Tls12SocketFactory(sslContext.getSocketFactory()), trustManager)
                              .socketFactory(socketFactory)
                              .proxySelector(proxySelector)
+                             .connectTimeout(2, TimeUnit.SECONDS)
+                             .readTimeout(3, TimeUnit.SECONDS)
+                             .callTimeout(5, TimeUnit.SECONDS)
                              .cache(null)
                              .build();
     } catch (NoSuchAlgorithmException | KeyManagementException e) {

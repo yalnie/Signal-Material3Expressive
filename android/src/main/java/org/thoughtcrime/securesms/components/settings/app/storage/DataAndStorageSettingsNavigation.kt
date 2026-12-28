@@ -5,25 +5,22 @@
 
 package org.thoughtcrime.securesms.components.settings.app.storage
 
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import org.signal.appsettings.routes.AppSettingsNavigationEvent
 import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.core.ui.compose.Fragments
+import org.signal.appsettings.routes.navigateBack
 import org.signal.core.ui.compose.split.detailEntry
 import org.thoughtcrime.securesms.components.settings.app.AutofillDisabled
 import org.thoughtcrime.securesms.components.settings.app.data.DataAndStorageSettingsEntry
-import org.thoughtcrime.securesms.preferences.NetworkPreferenceFragment
+import org.thoughtcrime.securesms.components.settings.app.network.NetworkSettingsEntry
 
 /**
- * Registers the routes within the data and storage section of app settings. The proxy screen is still a View-based
- * fragment, so it is hosted as one.
+ * Registers the routes within the data and storage section of app settings.
  */
 fun EntryProviderScope<NavKey>.registerDataAndStorageRoutes(parentEventEmitter: (AppSettingsNavigationEvent) -> Unit) {
   detailEntry<AppSettingsRoute.NetworkRoute> {
-    Fragments.Fragment<NetworkPreferenceFragment>(modifier = Modifier.fillMaxSize())
+    NetworkSettingsEntry(onNavigateBack = { parentEventEmitter.navigateBack() })
   }
 
   detailEntry<AppSettingsRoute.DataAndStorageRoute.DataAndStorage> {
@@ -35,7 +32,7 @@ fun EntryProviderScope<NavKey>.registerDataAndStorageRoutes(parentEventEmitter: 
   }
 
   detailEntry<AppSettingsRoute.DataAndStorageRoute.Proxy> {
-    Fragments.Fragment<NetworkPreferenceFragment>(modifier = Modifier.fillMaxSize())
+    NetworkSettingsEntry(onNavigateBack = { parentEventEmitter.navigateBack() })
   }
 
   detailEntry<AppSettingsRoute.DataAndStorageRoute.KeepMessages> {

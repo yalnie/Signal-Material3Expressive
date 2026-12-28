@@ -4,27 +4,29 @@ import android.app.Application
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
-import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import im.molly.unifiedpush.UnifiedPushDistributor
 import im.molly.unifiedpush.model.MollySocket
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import org.signal.core.util.Util
+import org.thoughtcrime.securesms.ApplicationContext
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.UnifiedPushRefreshJob
+import org.thoughtcrime.securesms.keyvalue.SettingsValues
 import org.thoughtcrime.securesms.keyvalue.SignalStore
 import org.thoughtcrime.securesms.keyvalue.UnifiedPushValues
-import org.thoughtcrime.securesms.util.livedata.Store
 import org.unifiedpush.android.connector.UnifiedPush
 
 class UnifiedPushSettingsViewModel(private val application: Application) : ViewModel() {
 
-  private val store = Store(getState())
-
-  val state: LiveData<UnifiedPushSettingsState> = store.stateLiveData
+  private val _state = MutableStateFlow(getState())
+  val state: StateFlow<UnifiedPushSettingsState> = _state.asStateFlow()
 
   fun refresh() {
-    store.update { getState() }
+    _state.value = getState()
   }
 
   fun updateRegistration(pingOnRegister: Boolean = false) {
@@ -56,8 +58,6 @@ class UnifiedPushSettingsViewModel(private val application: Application) : ViewM
       )
     }
 
-    val mollySocketUrl = SignalStore.unifiedpush.mollySocketUrl
-
     return UnifiedPushSettingsState(
       airGapped = SignalStore.unifiedpush.airGapped,
       device = SignalStore.unifiedpush.device,
@@ -67,19 +67,30 @@ class UnifiedPushSettingsViewModel(private val application: Application) : ViewM
       selected = selected,
       selectedNotAck = !ack,
       endpoint = SignalStore.unifiedpush.endpoint,
-      mollySocketUrl = mollySocketUrl,
+      mollySocketUrl = SignalStore.unifiedpush.mollySocketUrl,
     )
   }
 
   fun setMollySocket(mollySocket: MollySocket) {
     SignalStore.unifiedpush.updateMollySocket(mollySocket)
+
+    if (!SignalStore.unifiedpush.enabled) {
+      SignalStore.settings.preferredNotificationMethod = SettingsValues.NotificationDeliveryMethod.UNIFIEDPUSH
+      ApplicationContext.getInstance(application).updatePushNotificationServices()
+      AppDependencies.resetNetwork()
+      AppDependencies.startNetwork()
+    }
+
+    UnifiedPushDistributor.registerApp(SignalStore.unifiedpush.vapidPublicKey)
     refresh()
     updateRegistration()
   }
 
   fun selectFirstDistributor() {
     UnifiedPushDistributor.selectFirstDistributor()
+    UnifiedPushDistributor.registerApp(SignalStore.unifiedpush.vapidPublicKey)
     refresh()
+    updateRegistration()
   }
 
   fun pingMollySocket() {
@@ -88,12 +99,12 @@ class UnifiedPushSettingsViewModel(private val application: Application) : ViewM
   }
 
   fun copyParamsToClipboard(context: Context) {
-    val parameters = state.value?.serverParameters ?: ""
+    val parameters = state.value.serverParameters ?: ""
     Util.writeTextToClipboard(context, "Server parameters", parameters)
   }
 
   fun copyAciToClipboard(context: Context) {
-    val aci = state.value?.aci ?: ""
+    val aci = state.value.aci ?: ""
     Util.writeTextToClipboard(context, "Account ID", aci)
   }
 

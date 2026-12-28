@@ -1,55 +1,60 @@
 package org.thoughtcrime.securesms.net;
 
-import android.app.Application;
 import android.content.Context;
 import android.content.Intent;
-import android.widget.Toast;
+import android.content.pm.PackageManager;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.webkit.ProxyConfig;
 import androidx.webkit.ProxyController;
 import androidx.webkit.WebViewFeature;
 
-import org.signal.core.util.AppForegroundObserver;
 import org.signal.core.util.ThreadUtil;
 import org.signal.core.util.logging.Log;
-import org.thoughtcrime.securesms.R;
-import org.thoughtcrime.securesms.dependencies.AppDependencies;
 
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.Socket;
 import java.util.Objects;
 
 import info.guardianproject.netcipher.proxy.OrbotHelper;
 
+/**
+ * Owns the user-selected Network settings (none / Orbot / manual SOCKS5).
+ *
+ * Modern Orbot (17+) no longer exposes a broadcast receiver that third-party apps can use to start it,
+ * and it no longer sends its legacy status broadcasts. We therefore detect the installed app via
+ * PackageManager, use its documented loopback SOCKS port (9050), and let the user start Orbot from its
+ * own UI when needed.
+ */
 public class NetworkManager {
 
   private static final String TAG = Log.tag(NetworkManager.class);
 
-  private final Application application;
-  private final OrbotHelper orbotHelper;
+  public static final String  ORBOT_PACKAGE = "org.torproject.android";
+  public static final String  ORBOT_HOST    = SocksProxy.LOCAL_HOST;
+  public static final int     ORBOT_PORT    = 9050;
 
-  private OrbotStatusCallback orbotStatusCallback;
+  private final Context application;
 
   private ProxyType proxyType;
 
   private String proxySocksHost;
-  private int proxySocksPort;
-  private int proxyOrbotPort;
+  private int    proxySocksPort;
 
   private SocksProxy existingProxy;
 
-  private NetworkManager(@NonNull Application application,
-                         @NonNull OrbotHelper orbotHelper) {
-    this.application    = application;
-    this.orbotHelper    = orbotHelper;
+  private NetworkManager(@NonNull Context context) {
+    this.application    = context.getApplicationContext();
     this.proxyType      = ProxyType.NONE;
     this.proxySocksHost = SocksProxy.LOCAL_HOST;
-    this.proxySocksPort = SocksProxy.INVALID_PORT;
-    this.proxyOrbotPort = SocksProxy.INVALID_PORT;
+    this.proxySocksPort = ORBOT_PORT;
   }
 
   @NonNull
   public static NetworkManager create(@NonNull Context context) {
-    return new NetworkManager(AppDependencies.getApplication(), OrbotHelper.get(context));
+    return new NetworkManager(context);
   }
 
   public void setNetworkEnabled(boolean enabled) {
@@ -61,48 +66,76 @@ public class NetworkManager {
   }
 
   public boolean isOrbotAvailable() {
-    return orbotHelper.init();
+    try {
+      application.getPackageManager().getPackageInfo(ORBOT_PACKAGE, 0);
+      return true;
+    } catch (PackageManager.NameNotFoundException e) {
+      return false;
+    }
+  }
+
+  /** Whether something is accepting SOCKS connections on Orbot's default loopback port. */
+  public boolean isOrbotRunning() {
+    try (Socket socket = new Socket()) {
+      socket.connect(new InetSocketAddress(ORBOT_HOST, ORBOT_PORT), 350);
+      return true;
+    } catch (IOException e) {
+      return false;
+    }
+  }
+
+  public boolean openOrbot() {
+    Intent launchIntent = application.getPackageManager().getLaunchIntentForPackage(ORBOT_PACKAGE);
+    if (launchIntent == null) {
+      return false;
+    }
+    launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+    application.startActivity(launchIntent);
+    return true;
+  }
+
+  @Nullable
+  public Intent getOrbotInstallIntent() {
+    Intent intent = OrbotHelper.getOrbotInstallIntent(application);
+    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+    return intent;
   }
 
   public synchronized void setProxyChoice(ProxyType type) {
-    if (orbotStatusCallback != null) {
-      orbotHelper.removeStatusCallback(orbotStatusCallback);
-      orbotStatusCallback = null;
-    }
-
-    proxyOrbotPort = SocksProxy.INVALID_PORT;
     proxyType = type;
-
-    if (type == ProxyType.ORBOT && isOrbotAvailable()) {
-      orbotStatusCallback = new OrbotStatusCallback();
-      orbotHelper.addStatusCallback(orbotStatusCallback);
-      orbotHelper.requestStart(application);
-    }
   }
 
   public void setProxySocksPort(int port) {
-    proxySocksPort = port;
+    proxySocksPort = SocksProxy.isValidPort(port) ? port : ORBOT_PORT;
   }
 
   public void setProxySocksHost(String host) {
-    proxySocksHost = host;
+    if (host == null || host.trim().isEmpty() || "localhost".equalsIgnoreCase(host.trim())) {
+      host = SocksProxy.LOCAL_HOST;
+    }
+    proxySocksHost = host.trim();
   }
 
   public String getDefaultProxySocksHost() {
-    return OrbotHelper.DEFAULT_PROXY_HOST;
+    return SocksProxy.LOCAL_HOST;
   }
 
   public int getDefaultProxySocksPort() {
-    return OrbotHelper.DEFAULT_PROXY_SOCKS_PORT;
+    return ORBOT_PORT;
   }
 
   public boolean applyProxyConfig() {
     SocksProxy newProxy;
 
     if (proxyType == ProxyType.SOCKS5) {
-      newProxy = new SocksProxy(proxySocksHost, proxySocksPort);
+      if (!SocksProxy.isValidHost(proxySocksHost) || !SocksProxy.isValidPort(proxySocksPort)) {
+        Log.w(TAG, "Ignoring invalid SOCKS5 proxy configuration: " + proxySocksHost + ":" + proxySocksPort);
+        newProxy = null;
+      } else {
+        newProxy = new SocksProxy(proxySocksHost, proxySocksPort);
+      }
     } else if (proxyType == ProxyType.ORBOT) {
-      newProxy = new SocksProxy(OrbotHelper.DEFAULT_PROXY_HOST, proxyOrbotPort);
+      newProxy = new SocksProxy(ORBOT_HOST, ORBOT_PORT);
     } else {
       newProxy = null;
     }
@@ -110,7 +143,7 @@ public class NetworkManager {
     return configureProxy(newProxy);
   }
 
-  private synchronized boolean configureProxy(SocksProxy newProxy) {
+  private synchronized boolean configureProxy(@Nullable SocksProxy newProxy) {
     if (!hasProxyChanged(existingProxy, newProxy)) {
       return false;
     }
@@ -119,21 +152,24 @@ public class NetworkManager {
     existingProxy = newProxy;
 
     if (WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE)) {
-      // Must run on the main thread: newer WebView versions throw "Must be started
-      // before we block!" when ProxyController is used from a background thread
-      // before the WebView engine has been initialized.
+      // ProxyController must be touched on the main thread, and it can throw if the WebView engine
+      // has not been initialized yet, so never let a WebView proxy update break app networking.
       ThreadUtil.postToMain(() -> {
-        if (newProxy != null) {
-          String newProxyUrl = newProxy.getUrl();
-          if (newProxyUrl == null) {
-            newProxyUrl = "socks://proxy.invalid";
+        try {
+          if (newProxy != null) {
+            String newProxyUrl = newProxy.getUrl();
+            if (newProxyUrl == null) {
+              newProxyUrl = "socks://proxy.invalid";
+            }
+            final ProxyConfig proxyConfig = new ProxyConfig.Builder()
+                                                           .addProxyRule(newProxyUrl)
+                                                           .build();
+            ProxyController.getInstance().setProxyOverride(proxyConfig, Runnable::run, this::onProxyOverrideComplete);
+          } else {
+            ProxyController.getInstance().clearProxyOverride(Runnable::run, this::onProxyOverrideComplete);
           }
-          final ProxyConfig proxyConfig = new ProxyConfig.Builder()
-                                                         .addProxyRule(newProxyUrl)
-                                                         .build();
-          ProxyController.getInstance().setProxyOverride(proxyConfig, Runnable::run, this::onProxyOverrideComplete);
-        } else {
-          ProxyController.getInstance().clearProxyOverride(Runnable::run, this::onProxyOverrideComplete);
+        } catch (Throwable t) {
+          Log.w(TAG, "Unable to update WebView proxy override", t);
         }
       });
     }
@@ -145,46 +181,7 @@ public class NetworkManager {
     Log.d(TAG, "onProxyOverrideComplete");
   }
 
-  static private boolean hasProxyChanged(SocksProxy existingProxy, SocksProxy newProxy) {
+  private static boolean hasProxyChanged(SocksProxy existingProxy, SocksProxy newProxy) {
     return !Objects.equals(existingProxy, newProxy);
-  }
-
-  final class OrbotStatusCallback extends OrbotHelper.SimpleStatusCallback {
-
-    @Override
-    public void onEnabled(Intent statusIntent) {
-      Log.i(TAG, "[OrbotHelper] onEnabled");
-      int socksPort = getSocksPort(statusIntent);
-      synchronized (orbotHelper) {
-        if (proxyOrbotPort != socksPort) {
-          if (proxyType == ProxyType.ORBOT) {
-            if (configureProxy(new SocksProxy(OrbotHelper.DEFAULT_PROXY_HOST, socksPort))) {
-              AppDependencies.resetNetwork();
-              AppDependencies.startNetwork();
-            }
-          }
-          proxyOrbotPort = socksPort;
-          if (AppForegroundObserver.isForegrounded()) {
-            Toast.makeText(application, R.string.ProxyManager_successfully_started_orbot, Toast.LENGTH_SHORT).show();
-          }
-        }
-      }
-      orbotHelper.removeStatusCallback(this);
-    }
-
-    @Override
-    public void onStatusTimeout() {
-      Log.i(TAG, "[OrbotHelper] onStatusTimeout");
-      if (isOrbotAvailable()) {
-        orbotHelper.requestStart(application);
-      } else {
-        orbotHelper.removeStatusCallback(this);
-      }
-    }
-
-    private int getSocksPort(Intent status) {
-      return status.getIntExtra(OrbotHelper.EXTRA_PROXY_PORT_SOCKS,
-                                OrbotHelper.DEFAULT_PROXY_SOCKS_PORT);
-    }
   }
 }

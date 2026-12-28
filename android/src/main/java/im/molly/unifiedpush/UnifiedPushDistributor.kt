@@ -8,7 +8,11 @@ object UnifiedPushDistributor {
 
   @JvmStatic
   fun registerApp(vapid: String?) {
-    UnifiedPush.register(AppDependencies.application, vapid = vapid)
+    val context = AppDependencies.application
+    if (UnifiedPush.getSavedDistributor(context) == null) {
+      selectFirstDistributor()
+    }
+    UnifiedPush.register(context, vapid = vapid)
   }
 
   @JvmStatic
@@ -23,7 +27,7 @@ object UnifiedPushDistributor {
     if (UnifiedPush.getAckDistributor(context) != null) {
       return
     }
-    UnifiedPush.getDistributors(context).firstOrNull()?.also {
+    UnifiedPush.getDistributors(context).firstOrNull { it != context.packageName }?.also {
       UnifiedPush.saveDistributor(context, it)
     }
   }

@@ -46,7 +46,7 @@ class UnifiedPushRefreshJob private constructor(
     testPing = testPing,
     fromNewEndpoint = fromNewEndpoint,
     parameters = Parameters.Builder()
-      .setQueue(FcmRefreshJob.QUEUE_KEY)
+      .setQueue(KEY)
       .addConstraint(NetworkConstraint.KEY)
       .setMaxAttempts(3)
       .setLifespan(TimeUnit.HOURS.toMillis(6))
@@ -145,12 +145,29 @@ class UnifiedPushRefreshJob private constructor(
       MollySocketRepository.createDevice().also { newDevice ->
         SignalStore.unifiedpush.device = newDevice
         SignalStore.unifiedpush.vapidKeySynced = true
+        SignalStore.unifiedpush.preKeysLoaded = false
         Log.d(TAG, "Created new MollySocket device: $newDevice")
       }
     } catch (e: DeviceLimitExceededException) {
       Log.e(TAG, "Device limit exceeded: max ${e.max} devices.")
       UnifiedPushNotificationBuilder(context).setNotificationDeviceLimitExceeded(e.max)
       return RegistrationStatus.PENDING
+    } catch (e: IOException) {
+      throw e
+    } catch (e: Exception) {
+      throw IOException(e)
+    }
+
+    // Keep the linked MollySocket device persisted before touching pre-keys so a transient
+    // pre-key failure cannot cause us to burn another linked-device slot on every retry.
+    if (!SignalStore.unifiedpush.preKeysLoaded) {
+      try {
+        runBlocking { MollySocketRepository.loadPreKeysForDevice(device.deviceId) }
+        SignalStore.unifiedpush.preKeysLoaded = true
+      } catch (e: Exception) {
+        Log.w(TAG, "Failed to load pre-keys for MollySocket device $device", e)
+        throw IOException(e)
+      }
     }
 
     if (airGapped) {
@@ -233,6 +250,7 @@ class UnifiedPushRefreshJob private constructor(
 
   private fun clearDevice() {
     SignalStore.unifiedpush.device = null
+    SignalStore.unifiedpush.preKeysLoaded = false
   }
 
   override fun onFailure() = Unit

@@ -124,7 +124,6 @@ object MollySocketRepository {
       is RequestResult.Success -> {
         val deviceId = result.result.deviceId
         SignalStore.account.isMultiDevice = true
-        loadPreKeys(deviceId)
         deviceId
       }
       is RequestResult.NonSuccess<RegistrationApiV2.RegisterAsLinkedDeviceError> -> {
@@ -150,7 +149,7 @@ object MollySocketRepository {
    *     we don't get the Mismatched device exception [409] which allow handling ExtraDevices/MissingDevices.
    * - We're stuck in a loop where we can't send a message.
    */
-  private fun loadPreKeys(deviceId: Int) {
+  fun loadPreKeysForDevice(deviceId: Int) {
     val recipient = SignalServiceAddress(Recipient.self().requireAci())
     val localProtocolAddress = SignalProtocolAddress(recipient.identifier, deviceId)
     val aciStore = AppDependencies.protocolStore.aci()

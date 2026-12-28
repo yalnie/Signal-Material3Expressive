@@ -8,11 +8,17 @@ import java.net.Proxy
 import java.net.ProxySelector
 import java.net.SocketAddress
 import java.net.URI
+import java.net.UnknownHostException
+import java.util.concurrent.atomic.AtomicLong
 import javax.net.SocketFactory
+import org.signal.core.util.logging.Log
 import org.thoughtcrime.securesms.push.SignalServiceNetworkAccess
 
 object Networking {
 
+  private val TAG = Log.tag(Networking::class)
+
+  @Volatile
   @JvmStatic
   var isEnabled: Boolean = true
 
@@ -22,6 +28,7 @@ object Networking {
     proxy.also { validateProxyAddress(it) }
   }
 
+  @Volatile
   @JvmStatic
   var socksProxy: SocksProxy? = null
 
@@ -30,7 +37,7 @@ object Networking {
    * effectively a black hole for outgoing network traffic.
    */
   @JvmStatic
-  val DUMMY_PROXY = Proxy(Proxy.Type.SOCKS, InetSocketAddress.createUnresolved("localhost", 9))
+  val DUMMY_PROXY = Proxy(Proxy.Type.SOCKS, InetSocketAddress.createUnresolved("127.0.0.1", 9))
 
   /**
    * Retrieves the current proxy configuration.
@@ -80,17 +87,45 @@ object Networking {
   private class DnsProxyAware : Dns {
     private val cloudflare: Dns = DohClient("https://1.1.1.1/dns-query", socketFactory, proxySelectorForSocks)
     private val quad9: Dns = DohClient("https://9.9.9.9/dns-query", socketFactory, proxySelectorForSocks)
-
-    private val systemDnsResolver: Dns = SequentialDns(Dns.SYSTEM, cloudflare, quad9)
     private val dohDnsResolver: Dns = SequentialDns(cloudflare, quad9)
+    private val fallbackDns: Dns = object : Dns {
+      override fun lookup(hostname: String): List<InetAddress> = SignalServiceNetworkAccess.DNS.lookup(hostname)
+    }
+
+    /** DoH endpoints can be blocked on some networks. Avoid stalling every lookup once that happens. */
+    private val dohRetryAfterMs = AtomicLong(0)
 
     override fun lookup(hostname: String): List<InetAddress> {
       ensureNetworkEnabled()
-      return if (socksProxy == null) {
-        SignalServiceNetworkAccess.DNS.lookup(hostname)
-      } else {
-        dohDnsResolver.lookup(hostname)
+
+      if (socksProxy == null) {
+        return SignalServiceNetworkAccess.DNS.lookup(hostname)
       }
+
+      val now = System.currentTimeMillis()
+      if (now >= dohRetryAfterMs.get()) {
+        try {
+          val addresses = dohDnsResolver.lookup(hostname)
+          if (addresses.isNotEmpty()) {
+            return addresses
+          }
+        } catch (e: Exception) {
+          Log.w(TAG, "Encrypted DNS lookup failed for $hostname; falling back to regular DNS.", e)
+          dohRetryAfterMs.set(now + DOH_RETRY_BACKOFF_MS)
+        }
+      }
+
+      return try {
+        fallbackDns.lookup(hostname)
+      } catch (e: UnknownHostException) {
+        // If the regular resolver is unavailable too, give encrypted DNS another try next time.
+        dohRetryAfterMs.set(0)
+        throw e
+      }
+    }
+
+    companion object {
+      private const val DOH_RETRY_BACKOFF_MS = 5 * 60 * 1000L
     }
   }
 }

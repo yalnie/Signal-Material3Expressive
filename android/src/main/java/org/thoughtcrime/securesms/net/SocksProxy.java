@@ -14,7 +14,7 @@ public class SocksProxy {
   public static final int LOCAL_PORT   = -1;
   public static final int INVALID_PORT = -2;
 
-  public static final String LOCAL_HOST = "localhost";
+  public static final String LOCAL_HOST = "127.0.0.1";
 
   private final String host;
 
@@ -68,7 +68,7 @@ public class SocksProxy {
   }
 
   public static boolean isValidPort(int port) {
-    return !(port < 0 || port > 0xFFFF);
+    return port > 0 && port <= 0xFFFF;
   }
 
   /**

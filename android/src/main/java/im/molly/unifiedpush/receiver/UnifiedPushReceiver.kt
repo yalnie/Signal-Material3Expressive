@@ -10,7 +10,6 @@ import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.gcm.FcmReceiveService
 import org.thoughtcrime.securesms.jobs.UnifiedPushRefreshJob
 import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.service.KeyCachingService
 import org.thoughtcrime.securesms.util.concurrent.SerialMonoLifoExecutor
 import org.unifiedpush.android.connector.FailedReason
 import org.unifiedpush.android.connector.MessagingReceiver
@@ -28,20 +27,16 @@ class UnifiedPushReceiver : MessagingReceiver() {
 
   override fun onNewEndpoint(context: Context, endpoint: PushEndpoint, instance: String) {
     Log.i(TAG, "onNewEndpoint($instance)")
-    if (!KeyCachingService.isLocked(context)) {
-      if (refreshEndpoint(endpoint.url) && SignalStore.unifiedpush.airGapped) {
-        updateLastReceivedTime(0)
-        UnifiedPushNotificationBuilder(context).setNotificationEndpointChangedAirGapped()
-      }
+    if (refreshEndpoint(endpoint.url) && SignalStore.unifiedpush.airGapped) {
+      updateLastReceivedTime(0)
+      UnifiedPushNotificationBuilder(context).setNotificationEndpointChangedAirGapped()
     }
   }
 
   override fun onRegistrationFailed(context: Context, reason: FailedReason, instance: String) {
     // called when the registration is not possible, eg. no network
-    Log.w(TAG, "onRegistrationFailed($instance)")
-    if (!KeyCachingService.isLocked(context)) {
-      UnifiedPushNotificationBuilder(context).setNotificationRegistrationFailed()
-    }
+    Log.w(TAG, "onRegistrationFailed($instance): $reason")
+    UnifiedPushNotificationBuilder(context).setNotificationRegistrationFailed()
   }
 
   override fun onUnregistered(context: Context, instance: String) {
@@ -49,16 +44,15 @@ class UnifiedPushReceiver : MessagingReceiver() {
     // isPushAvailable becomes false => The websocket starts
     Log.i(TAG, "onUnregistered($instance)")
     UnifiedPush.forceRemoveDistributor(context)
-    if (!KeyCachingService.isLocked(context)) {
-      refreshEndpoint(null)
-    }
+    refreshEndpoint(null)
+  }
+
+  override fun onTempUnavailable(context: Context, instance: String) {
+    Log.w(TAG, "onTempUnavailable($instance)")
+    AppDependencies.jobManager.add(UnifiedPushRefreshJob(testPing = false, fromNewEndpoint = false))
   }
 
   override fun onMessage(context: Context, message: PushMessage, instance: String) {
-    if (KeyCachingService.isLocked(context)) {
-      return
-    }
-
     val msg = message.content.toString(Charsets.UTF_8)
     updateLastReceivedTime(System.currentTimeMillis())
     onMessageUnlocked(context, msg)

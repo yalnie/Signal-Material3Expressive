@@ -5,13 +5,13 @@
 
 package org.thoughtcrime.securesms.components.settings.app.notifications
 
-import im.molly.unifiedpush.components.settings.app.notifications.UnifiedPushSettingsFragment
+import im.molly.unifiedpush.components.settings.app.notifications.UnifiedPushSettingsEntry
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import org.signal.appsettings.routes.AppSettingsNavigationEvent
 import org.signal.appsettings.routes.AppSettingsRoute
+import org.signal.appsettings.routes.navigateBack
 import org.signal.core.ui.compose.split.detailEntry
-import org.thoughtcrime.securesms.components.settings.DSLSettingsFragmentEntry
 import org.thoughtcrime.securesms.components.settings.app.notifications.muted.MutedNotificationsEntry
 import org.thoughtcrime.securesms.components.settings.app.notifications.profiles.allowedmembers.AddAllowedMembersEntry
 import org.thoughtcrime.securesms.components.settings.app.notifications.profiles.created.NotificationProfileCreatedEntry
@@ -34,7 +34,7 @@ fun EntryProviderScope<NavKey>.registerNotificationsRoutes(parentEventEmitter: (
   }
 
   detailEntry<AppSettingsRoute.NotificationsRoute.UnifiedPushSettings> {
-    DSLSettingsFragmentEntry<UnifiedPushSettingsFragment>()
+    UnifiedPushSettingsEntry(onNavigateBack = { parentEventEmitter.navigateBack() })
   }
 
   detailEntry<AppSettingsRoute.NotificationsRoute.MutedNotifications> {

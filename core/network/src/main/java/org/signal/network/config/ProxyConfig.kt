@@ -25,6 +25,9 @@ sealed interface ProxyConfig {
   enum class ProxyScheme(val value: String) {
     TLS(Network.SIGNAL_TLS_PROXY_SCHEME),
     SOCKS("socks5"),
+
+    /** SOCKS with remote DNS resolution; used for user-configured proxies so hostnames are resolved by the proxy. */
+    SOCKS_REMOTE_DNS("socks5h"),
     HTTP("http")
   }
 
@@ -62,7 +65,7 @@ sealed interface ProxyConfig {
       }
 
       val socketAddress = userProxy.address() as? InetSocketAddress ?: return resolve(configuration, targetUrl)
-      val scheme = if (userProxy.type() == Proxy.Type.SOCKS) ProxyScheme.SOCKS else ProxyScheme.HTTP
+      val scheme = if (userProxy.type() == Proxy.Type.SOCKS) ProxyScheme.SOCKS_REMOTE_DNS else ProxyScheme.HTTP
       return ProxyAddress(scheme, socketAddress.hostString, socketAddress.port)
     }
 
@@ -88,11 +91,6 @@ sealed interface ProxyConfig {
       }
 
       val socketAddress = proxy.address() as? InetSocketAddress ?: return null
-
-      // Android surfaces a PAC (auto-config) proxy as a loopback bridge. We do not support PAC, so skip it and connect directly.
-      if (socketAddress.isLoopback()) {
-        return null
-      }
 
       return ProxyAddress(scheme, socketAddress.hostString, socketAddress.port)
     }

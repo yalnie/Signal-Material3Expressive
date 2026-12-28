@@ -11,6 +11,6 @@
 
     <fragment
         android:id="@+id/edit_proxy_fragment"
-        android:name="org.thoughtcrime.securesms.preferences.NetworkPreferenceFragment" />
+        android:name="org.thoughtcrime.securesms.components.settings.app.network.NetworkSettingsFragment" />
 
 </navigation>
