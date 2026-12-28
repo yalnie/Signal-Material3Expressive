@@ -30,6 +30,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -37,6 +38,7 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -57,6 +59,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.text.KeyboardOptions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.signal.core.ui.compose.BottomSheets
 import org.signal.core.ui.compose.Buttons
 import org.signal.core.ui.compose.Dialogs
 import org.signal.core.ui.compose.Scaffolds
@@ -86,13 +89,17 @@ fun StickerCreatorScreen(
   onDialogDismissed: () -> Unit,
   onSnackbarDismissed: () -> Unit,
   onCancelUpload: () -> Unit,
+  onRetryImport: () -> Unit,
+  onCancelImport: () -> Unit,
   onCopyLink: () -> Unit,
   onShareLink: () -> Unit,
   onDone: () -> Unit,
   modifier: Modifier = Modifier
 ) {
   Scaffolds.Settings(
-    title = stringResource(R.string.StickerCreator_title),
+    title = stringResource(
+      if (state.step == StickerCreatorStep.Importing) R.string.StickerCreator_import_title else R.string.StickerCreator_title
+    ),
     onNavigationClick = onBack,
     navigationIcon = SignalIcons.ArrowStart.imageVector,
     navigationContentDescription = stringResource(CoreUiR.string.DefaultTopAppBar__navigate_up_content_description),
@@ -103,7 +110,17 @@ fun StickerCreatorScreen(
       )
     },
     bottomBar = {
-      CreatorBottomBar(state.step, state, onBack, onNextFromStickers, onNextFromDetails, onCancelUpload, onDone)
+      CreatorBottomBar(
+        step = state.step,
+        state = state,
+        onBack = onBack,
+        onNextFromStickers = onNextFromStickers,
+        onNextFromDetails = onNextFromDetails,
+        onCancelUpload = onCancelUpload,
+        onRetryImport = onRetryImport,
+        onCancelImport = onCancelImport,
+        onDone = onDone
+      )
     },
     modifier = modifier
   ) { padding ->
@@ -126,6 +143,11 @@ fun StickerCreatorScreen(
 
       StickerCreatorStep.Uploading -> UploadingStep(
         state = state,
+        modifier = Modifier.padding(padding)
+      )
+
+      StickerCreatorStep.Importing -> ImportingStep(
+        importState = state.importState,
         modifier = Modifier.padding(padding)
       )
 
@@ -186,6 +208,8 @@ private fun CreatorBottomBar(
   onNextFromStickers: () -> Unit,
   onNextFromDetails: () -> Unit,
   onCancelUpload: () -> Unit,
+  onRetryImport: () -> Unit,
+  onCancelImport: () -> Unit,
   onDone: () -> Unit
 ) {
   when (step) {
@@ -232,6 +256,38 @@ private fun CreatorBottomBar(
           modifier = Modifier.fillMaxWidth()
         ) {
           Text(stringResource(R.string.StickerCreator_cancel))
+        }
+      }
+    }
+
+    StickerCreatorStep.Importing -> {
+      CreatorBottomBarSurface {
+        if (state.importState is StickerImportState.Failed) {
+          Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth()
+          ) {
+            Buttons.LargeTonal(
+              onClick = onCancelImport,
+              modifier = Modifier.weight(1f)
+            ) {
+              Text(stringResource(R.string.StickerCreator_import_close))
+            }
+
+            Buttons.LargePrimary(
+              onClick = onRetryImport,
+              modifier = Modifier.weight(1f)
+            ) {
+              Text(stringResource(R.string.StickerCreator_import_retry))
+            }
+          }
+        } else {
+          Buttons.LargeTonal(
+            onClick = onCancelImport,
+            modifier = Modifier.fillMaxWidth()
+          ) {
+            Text(stringResource(R.string.StickerCreator_cancel))
+          }
         }
       }
     }
@@ -633,6 +689,201 @@ private fun PackPreview(
           color = MaterialTheme.colorScheme.onSurfaceVariant
         )
       }
+    }
+  }
+}
+
+@Composable
+private fun ImportingStep(
+  importState: StickerImportState?,
+  modifier: Modifier = Modifier
+) {
+  Column(
+    verticalArrangement = Arrangement.Center,
+    horizontalAlignment = Alignment.CenterHorizontally,
+    modifier = modifier
+      .fillMaxSize()
+      .padding(32.dp)
+  ) {
+    when (importState) {
+      null, is StickerImportState.InProgress -> {
+        val progress = (importState as? StickerImportState.InProgress)?.progress
+
+        Icon(
+          imageVector = SignalIcons.StickerPack.imageVector,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.primary,
+          modifier = Modifier.size(48.dp)
+        )
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        Text(
+          text = stringResource(R.string.StickerCreator_import_title),
+          style = MaterialTheme.typography.headlineSmall,
+          textAlign = TextAlign.Center
+        )
+
+        val packTitle = progress?.packTitle
+        if (!packTitle.isNullOrBlank()) {
+          Spacer(modifier = Modifier.height(8.dp))
+          Text(
+            text = packTitle,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+          )
+        }
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        if (progress == null || progress.phase == StickerImportPhase.LoadingPack) {
+          LinearWavyProgressIndicator(
+            trackColor = MaterialTheme.colorScheme.secondaryContainer,
+            modifier = Modifier.fillMaxWidth()
+          )
+          Spacer(modifier = Modifier.height(16.dp))
+          Text(
+            text = stringResource(R.string.StickerCreator_import_loading),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+          )
+        } else {
+          val fraction = if (progress.total > 0) progress.completed.toFloat() / progress.total else 0f
+          LinearWavyProgressIndicator(
+            trackColor = MaterialTheme.colorScheme.secondaryContainer,
+            progress = { fraction },
+            modifier = Modifier.fillMaxWidth()
+          )
+          Spacer(modifier = Modifier.height(16.dp))
+          Text(
+            text = stringResource(R.string.StickerCreator_import_converting, progress.completed, progress.total),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+          )
+        }
+      }
+
+      is StickerImportState.Failed -> {
+        Icon(
+          imageVector = SignalIcons.ErrorCircleOutline.imageVector,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.error,
+          modifier = Modifier.size(48.dp)
+        )
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        Text(
+          text = stringResource(R.string.StickerCreator_import_failed_title),
+          style = MaterialTheme.typography.headlineSmall,
+          textAlign = TextAlign.Center
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Text(
+          text = importState.error.message(),
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          textAlign = TextAlign.Center
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun StickerImportError.message(): String {
+  return stringResource(
+    when (this) {
+      StickerImportError.Network -> R.string.StickerCreator_import_error_network
+      StickerImportError.NotFound -> R.string.StickerCreator_import_error_not_found
+      StickerImportError.Empty -> R.string.StickerCreator_import_error_empty
+      StickerImportError.InvalidResponse -> R.string.StickerCreator_import_error_invalid
+      StickerImportError.InvalidLink -> R.string.StickerCreator_import_error_invalid_link
+    }
+  )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun StickerAddSourceSheet(
+  onDismissRequest: () -> Unit,
+  onPickPhotos: () -> Unit,
+  onPickFiles: () -> Unit
+) {
+  val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+  BottomSheets.BottomSheet(
+    onDismissRequest = onDismissRequest,
+    sheetState = sheetState
+  ) {
+    Column(
+      modifier = Modifier
+        .fillMaxWidth()
+        .navigationBarsPadding()
+        .padding(start = 24.dp, end = 24.dp, bottom = 24.dp)
+    ) {
+      Text(
+        text = stringResource(R.string.StickerCreator_add_source_title),
+        style = MaterialTheme.typography.titleLarge,
+        modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
+      )
+
+      AddSourceRow(
+        icon = SignalIcons.AlbumPlus,
+        title = stringResource(R.string.StickerCreator_add_source_photos),
+        subtitle = stringResource(R.string.StickerCreator_add_source_photos_description),
+        onClick = onPickPhotos
+      )
+
+      AddSourceRow(
+        icon = SignalIcons.File,
+        title = stringResource(R.string.StickerCreator_add_source_files),
+        subtitle = stringResource(R.string.StickerCreator_add_source_files_description),
+        onClick = onPickFiles
+      )
+    }
+  }
+}
+
+@Composable
+private fun AddSourceRow(
+  icon: SignalIcons,
+  title: String,
+  subtitle: String,
+  onClick: () -> Unit
+) {
+  Row(
+    verticalAlignment = Alignment.CenterVertically,
+    modifier = Modifier
+      .fillMaxWidth()
+      .clickable(onClick = onClick)
+      .padding(vertical = 12.dp)
+  ) {
+    Icon(
+      imageVector = icon.imageVector,
+      contentDescription = null,
+      tint = MaterialTheme.colorScheme.onSurfaceVariant,
+      modifier = Modifier.size(24.dp)
+    )
+    Spacer(modifier = Modifier.width(16.dp))
+    Column(
+      verticalArrangement = Arrangement.spacedBy(2.dp),
+      modifier = Modifier.weight(1f)
+    ) {
+      Text(
+        text = title,
+        style = MaterialTheme.typography.titleMedium
+      )
+      Text(
+        text = subtitle,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+      )
     }
   }
 }

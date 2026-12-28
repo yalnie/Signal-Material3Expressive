@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.dependencies.AppDependencies
+import org.thoughtcrime.securesms.stickers.telegram.TelegramStickerImporter
+import org.thoughtcrime.securesms.stickers.telegram.TelegramStickerLink
 
 class StickerCreatorViewModel : ViewModel() {
 
@@ -28,6 +30,8 @@ class StickerCreatorViewModel : ViewModel() {
 
   private var processingJob: Job? = null
   private var uploadJob: Job? = null
+  private var importJob: Job? = null
+  private var importUrl: String? = null
 
   fun onImagesSelected(uris: List<Uri>) {
     if (uris.isEmpty() || processingJob?.isActive == true) {
@@ -145,6 +149,98 @@ class StickerCreatorViewModel : ViewModel() {
     _state.update { it.copy(dialog = StickerCreatorDialog.ConfirmCreate, snackbar = null) }
   }
 
+  fun startTelegramImport(url: String) {
+    if (importJob?.isActive == true) {
+      return
+    }
+    importUrl = url
+    launchImport(url)
+  }
+
+  fun retryTelegramImport() {
+    val url = importUrl ?: return
+    if (importJob?.isActive == true) {
+      return
+    }
+    launchImport(url)
+  }
+
+  fun onCancelImport() {
+    importJob?.cancel()
+    importJob = null
+    importUrl = null
+    _state.update {
+      it.copy(
+        importState = null,
+        step = StickerCreatorStep.Stickers,
+        finishRequested = true
+      )
+    }
+  }
+
+  private fun launchImport(url: String) {
+    _state.update {
+      it.copy(
+        step = StickerCreatorStep.Importing,
+        importState = StickerImportState.InProgress(StickerImportProgress(StickerImportPhase.LoadingPack)),
+        snackbar = null,
+        dialog = StickerCreatorDialog.None
+      )
+    }
+
+    importJob = viewModelScope.launch {
+      try {
+        val link = TelegramStickerLink.parse(Uri.parse(url))
+          ?: throw StickerImportException(StickerImportError.InvalidLink)
+
+        val imported = TelegramStickerImporter.importPack(app, link) { progress ->
+          _state.update { current ->
+            if (current.step == StickerCreatorStep.Importing) {
+              current.copy(importState = StickerImportState.InProgress(progress))
+            } else {
+              current
+            }
+          }
+        }
+
+        val stickers = imported.stickers
+        val snackbar = if (stickers.size < imported.totalCount) {
+          app.getString(R.string.StickerCreator_import_partial, stickers.size, imported.totalCount)
+        } else {
+          app.getString(R.string.StickerCreator_import_complete, stickers.size)
+        }
+
+        _state.update { current ->
+          current.copy(
+            step = StickerCreatorStep.Details,
+            stickers = stickers,
+            coverId = stickers.firstOrNull()?.id,
+            title = imported.title.take(MAX_META_LENGTH),
+            author = app.getString(R.string.StickerCreator_import_author).take(MAX_META_LENGTH),
+            importState = null,
+            snackbar = snackbar
+          )
+        }
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: StickerImportException) {
+        _state.update {
+          it.copy(
+            step = StickerCreatorStep.Importing,
+            importState = StickerImportState.Failed(e.error)
+          )
+        }
+      } catch (e: Exception) {
+        _state.update {
+          it.copy(
+            step = StickerCreatorStep.Importing,
+            importState = StickerImportState.Failed(StickerImportError.InvalidResponse)
+          )
+        }
+      }
+    }
+  }
+
   fun onConfirmCreate() {
     _state.update { it.copy(dialog = StickerCreatorDialog.None) }
     startUpload()
@@ -182,6 +278,7 @@ class StickerCreatorViewModel : ViewModel() {
       }
       StickerCreatorStep.Details -> _state.update { it.copy(step = StickerCreatorStep.Stickers) }
       StickerCreatorStep.Uploading -> cancelUpload()
+      StickerCreatorStep.Importing -> onCancelImport()
       StickerCreatorStep.Share -> _state.update { it.copy(finishRequested = true) }
     }
   }
@@ -241,6 +338,8 @@ class StickerCreatorViewModel : ViewModel() {
       StickerProcessingException.AnimatedNotSquare -> app.getString(R.string.StickerCreator_error_apng_not_square)
       StickerProcessingException.AnimatedDimensions -> app.getString(R.string.StickerCreator_error_apng_dimensions)
       StickerProcessingException.AnimatedMustLoop -> app.getString(R.string.StickerCreator_error_apng_must_loop)
+      StickerProcessingException.AnimationDecodeFailed -> app.getString(R.string.StickerCreator_error_animation_decode)
+      StickerProcessingException.AnimationEncodingFailed -> app.getString(R.string.StickerCreator_error_animation_encode)
       StickerProcessingException.Unreadable -> app.getString(R.string.StickerCreator_error_unreadable)
     }
   }
@@ -250,6 +349,7 @@ sealed interface StickerCreatorStep {
   data object Stickers : StickerCreatorStep
   data object Details : StickerCreatorStep
   data object Uploading : StickerCreatorStep
+  data object Importing : StickerCreatorStep
   data object Share : StickerCreatorStep
 }
 
@@ -280,6 +380,7 @@ data class StickerCreatorState(
   val processing: ProcessingState? = null,
   val uploadProgress: UploadProgress? = null,
   val uploadedPack: UploadedStickerPack? = null,
+  val importState: StickerImportState? = null,
   val snackbar: String? = null,
   val dialog: StickerCreatorDialog = StickerCreatorDialog.None,
   val finishRequested: Boolean = false

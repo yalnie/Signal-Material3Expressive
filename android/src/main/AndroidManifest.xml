@@ -213,6 +213,40 @@
         </activity>
 
         <activity
+            android:name="org.thoughtcrime.securesms.stickers.telegram.TelegramStickerLinkActivity"
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
+            android:exported="true"
+            android:noHistory="true"
+            android:theme="@style/Theme.Signal.TransparentSheet">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+                <data android:host="t.me" />
+                <data android:host="www.t.me" />
+                <data android:host="telegram.me" />
+                <data android:host="www.telegram.me" />
+                <data android:pathPrefix="/addstickers" />
+                <data android:pathPrefix="/addemoji" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="tg" />
+                <data android:host="addstickers" />
+                <data android:host="addemoji" />
+            </intent-filter>
+        </activity>
+
+        <activity
             android:name=".stickers.preview.StickerPackPreviewActivityV2"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="true"

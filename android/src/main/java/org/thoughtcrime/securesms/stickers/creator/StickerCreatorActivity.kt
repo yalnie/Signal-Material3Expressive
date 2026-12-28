@@ -11,6 +11,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.signal.core.ui.compose.theme.SignalTheme
@@ -22,8 +25,23 @@ import org.thoughtcrime.securesms.mediakeyboard.SignalEmojiPicker
 class StickerCreatorActivity : PassphraseRequiredActivity() {
 
   companion object {
+    private const val EXTRA_IMPORT_URL = "import_url"
+
+    private val FILE_MIME_TYPES = arrayOf(
+      "image/*",
+      "video/*",
+      "application/x-tgsticker",
+      "application/gzip",
+      "application/octet-stream"
+    )
+
     @JvmStatic
     fun createIntent(context: Context): Intent = Intent(context, StickerCreatorActivity::class.java)
+
+    @JvmStatic
+    fun createTelegramImportIntent(context: Context, url: String): Intent {
+      return createIntent(context).putExtra(EXTRA_IMPORT_URL, url)
+    }
   }
 
   private val viewModel: StickerCreatorViewModel by viewModels()
@@ -31,14 +49,33 @@ class StickerCreatorActivity : PassphraseRequiredActivity() {
   override fun onCreate(savedInstanceState: Bundle?, ready: Boolean) {
     super.onCreate(savedInstanceState, ready)
 
+    val importUrl = intent.getStringExtra(EXTRA_IMPORT_URL)
+
     setContent {
       val state by viewModel.state.collectAsStateWithLifecycle()
       val context = LocalContext.current
+      var showAddSourceSheet by rememberSaveable { mutableStateOf(false) }
 
       val imagePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickMultipleVisualMedia(StickerCreatorViewModel.MAX_PICK_BATCH)
       ) { uris ->
         viewModel.onImagesSelected(uris)
+      }
+
+      val filePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenMultipleDocuments()
+      ) { uris ->
+        viewModel.onImagesSelected(uris)
+      }
+
+      LaunchedEffect(Unit) {
+        if (importUrl != null &&
+          viewModel.state.value.step == StickerCreatorStep.Stickers &&
+          viewModel.state.value.stickers.isEmpty() &&
+          viewModel.state.value.importState == null
+        ) {
+          viewModel.startTelegramImport(importUrl)
+        }
       }
 
       BackHandler {
@@ -55,9 +92,7 @@ class StickerCreatorActivity : PassphraseRequiredActivity() {
         StickerCreatorScreen(
           state = state,
           onBack = viewModel::onBackPressed,
-          onAddImages = {
-            imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-          },
+          onAddImages = { showAddSourceSheet = true },
           onRemoveSticker = viewModel::removeSticker,
           onSetCover = viewModel::setCover,
           onEmojiClicked = viewModel::onEmojiClicked,
@@ -70,6 +105,8 @@ class StickerCreatorActivity : PassphraseRequiredActivity() {
           onDialogDismissed = viewModel::onDialogDismissed,
           onSnackbarDismissed = viewModel::onSnackbarDismissed,
           onCancelUpload = viewModel::onCancelUpload,
+          onRetryImport = viewModel::retryTelegramImport,
+          onCancelImport = viewModel::onCancelImport,
           onCopyLink = {
             state.uploadedPack?.let { pack ->
               Util.copyToClipboard(context, pack.shareLink)
@@ -87,6 +124,20 @@ class StickerCreatorActivity : PassphraseRequiredActivity() {
           },
           onDone = { finish() }
         )
+
+        if (showAddSourceSheet) {
+          StickerAddSourceSheet(
+            onDismissRequest = { showAddSourceSheet = false },
+            onPickPhotos = {
+              showAddSourceSheet = false
+              imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))
+            },
+            onPickFiles = {
+              showAddSourceSheet = false
+              filePicker.launch(FILE_MIME_TYPES)
+            }
+          )
+        }
 
         if (state.emojiPickerStickerId != null) {
           EmojiPickerSheet(onDismissRequest = viewModel::onEmojiPickerDismissed) {
