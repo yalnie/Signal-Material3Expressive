@@ -377,6 +377,8 @@ import org.thoughtcrime.securesms.stickers.manage.StickerManagementScreen
 import org.thoughtcrime.securesms.stickers.preview.StickerFavoriteRepository
 import org.thoughtcrime.securesms.stickers.preview.StickerPackPreviewActivityV2
 import org.thoughtcrime.securesms.stickers.preview.StickerPreviewBottomSheet
+import org.thoughtcrime.securesms.stickers.telegram.TelegramStickerLink
+import org.thoughtcrime.securesms.stickers.telegram.TelegramStickerLinkActivity
 import org.thoughtcrime.securesms.stories.StoryViewerArgs
 import org.thoughtcrime.securesms.stories.viewer.StoryViewerActivity
 import org.thoughtcrime.securesms.util.BubbleUtil
@@ -1374,8 +1376,17 @@ class ConversationFragment :
   }
 
   private fun openLink(url: String) {
+    val uri = url.toUri()
+    if (TelegramStickerLink.parse(uri) != null) {
+      startActivity(
+        Intent(requireContext(), TelegramStickerLinkActivity::class.java)
+          .setData(uri)
+      )
+      return
+    }
+
     startActivity(
-      Intent(Intent.ACTION_VIEW, url.toUri())
+      Intent(Intent.ACTION_VIEW, uri)
         .encourageNewBrowserTab()
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     )

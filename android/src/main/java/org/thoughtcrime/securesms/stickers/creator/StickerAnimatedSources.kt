@@ -590,14 +590,12 @@ object StickerAnimatedSources {
   private data class VideoMetadata(
     val width: Int,
     val height: Int,
-    val durationMs: Long,
-    val rotation: Int
+    val durationMs: Long
   )
 
   private class MediaVideoSource(private val file: File) : AnimatedStickerSource {
     private val retriever = MediaMetadataRetriever()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    private val rotation: Int
 
     override val width: Int
     override val height: Int
@@ -620,9 +618,10 @@ object StickerAnimatedSources {
         if (rawWidth > MAX_DECODE_DIMENSION || rawHeight > MAX_DECODE_DIMENSION) {
           throw StickerProcessingException.TooLarge
         }
+        // MediaMetadataRetriever applies rotation metadata to extracted frames.
         val orientedWidth = if (parsedRotation == 90 || parsedRotation == 270) rawHeight else rawWidth
         val orientedHeight = if (parsedRotation == 90 || parsedRotation == 270) rawWidth else rawHeight
-        VideoMetadata(orientedWidth, orientedHeight, duration, parsedRotation)
+        VideoMetadata(orientedWidth, orientedHeight, duration)
       } catch (e: StickerProcessingException) {
         retriever.release()
         throw e
@@ -631,7 +630,6 @@ object StickerAnimatedSources {
         throw StickerProcessingException.AnimationDecodeFailed
       }
 
-      rotation = metadata.rotation
       width = metadata.width
       height = metadata.height
       durationMs = metadata.durationMs
@@ -649,25 +647,7 @@ object StickerAnimatedSources {
       } ?: return
 
       try {
-        val scale = size.toFloat() / max(frame.width, frame.height)
-        val frameWidth = frame.width * scale
-        val frameHeight = frame.height * scale
-        val center = size / 2f
-
-        if (rotation != 0) {
-          canvas.save()
-          canvas.rotate(rotation.toFloat(), center, center)
-        }
-        val rect = RectF(
-          center - frameWidth / 2f,
-          center - frameHeight / 2f,
-          center + frameWidth / 2f,
-          center + frameHeight / 2f
-        )
-        canvas.drawBitmap(frame, null, rect, paint)
-        if (rotation != 0) {
-          canvas.restore()
-        }
+        drawFit(canvas, frame, size, paint)
       } finally {
         if (!frame.isRecycled) {
           frame.recycle()

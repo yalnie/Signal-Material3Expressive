@@ -8701,7 +8701,7 @@
     <string name="StickerCreator_import_converting">Converting %1$d of %2$d…</string>
     <string name="StickerCreator_import_author">Imported from Telegram</string>
     <string name="StickerCreator_import_complete">Imported %1$d stickers from Telegram.</string>
-    <string name="StickerCreator_import_partial">Imported %1$d of %2$d stickers. The rest couldn\'t be converted.</string>
+    <string name="StickerCreator_import_partial">Imported %1$d of %2$d stickers. The rest couldn\'t be imported.</string>
     <string name="StickerCreator_import_failed_title">Couldn\'t import sticker pack</string>
     <string name="StickerCreator_import_close">Close</string>
     <string name="StickerCreator_import_retry">Try again</string>

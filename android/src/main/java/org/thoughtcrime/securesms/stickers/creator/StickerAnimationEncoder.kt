@@ -519,7 +519,8 @@ object StickerAnimationEncoder {
       val step = max(1, sqrt(size.toDouble() * size * sampleFrames / 20000.0).toInt())
       val counts = HashMap<Int, Int>(4096)
 
-      try {
+      fun sample(stepSize: Int) {
+        source.reset()
         for (sampleIndex in 0 until sampleFrames) {
           val frameIndex = if (sampleFrames == 1) 0 else sampleIndex * (frames - 1) / (sampleFrames - 1)
           val timeMs = frameIndex * 1000L / fps
@@ -535,10 +536,19 @@ object StickerAnimationEncoder {
               val argb = pixels[row + x]
               val key = if ((argb ushr 24) < 8) 0 else argb
               counts[key] = (counts[key] ?: 0) + 1
-              x += step
+              x += stepSize
             }
-            y += step
+            y += stepSize
           }
+        }
+      }
+
+      try {
+        sample(step)
+        // Guard against sparse content falling entirely between sample points.
+        if (counts.keys.none { it != 0 }) {
+          counts.clear()
+          sample(1)
         }
       } finally {
         bitmap.recycle()
