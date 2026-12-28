@@ -13,12 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.imageResource
@@ -94,24 +92,17 @@ fun DrawScope.drawQr(
         val filledLeft = IntOffset(x - 1, y).let { data.get(it) && !deadzone.contains(it) }
         val filledRight = IntOffset(x + 1, y).let { data.get(it) && !deadzone.contains(it) }
 
-        val path = Path().apply {
-          addRoundRect(
-            RoundRect(
-              rect = Rect(
-                topLeft = Offset(floor(x * cellWidthPx), floor(y * cellWidthPx - 1)),
-                bottomRight = Offset(ceil((x + 1) * cellWidthPx), ceil((y + 1) * cellWidthPx + 1))
-              ),
-              topLeft = if (filledAbove || filledLeft) CornerRadius.Zero else cornerRadius,
-              topRight = if (filledAbove || filledRight) CornerRadius.Zero else cornerRadius,
-              bottomLeft = if (filledBelow || filledLeft) CornerRadius.Zero else cornerRadius,
-              bottomRight = if (filledBelow || filledRight) CornerRadius.Zero else cornerRadius
-            )
-          )
-        }
+        val left = floor(x * cellWidthPx)
+        val top = floor(y * cellWidthPx - 1)
+        val right = ceil((x + 1) * cellWidthPx)
+        val bottom = ceil((y + 1) * cellWidthPx + 1)
+        val hasNeighbor = filledAbove || filledBelow || filledLeft || filledRight
 
-        drawPath(
-          path = path,
-          color = if (data.get(position)) foregroundColor else backgroundColor
+        drawRoundRect(
+          color = if (data.get(position)) foregroundColor else backgroundColor,
+          topLeft = Offset(left, top),
+          size = Size(right - left, bottom - top),
+          cornerRadius = if (hasNeighbor) CornerRadius.Zero else cornerRadius
         )
       }
     }
