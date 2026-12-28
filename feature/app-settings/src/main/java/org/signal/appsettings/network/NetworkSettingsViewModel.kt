@@ -65,7 +65,10 @@ class NetworkSettingsViewModel(
       NetworkSettingsEvent.PortRowClicked -> _state.update { it.copy(dialog = NetworkSettingsDialog.EDIT_PORT, dialogError = null) }
       is NetworkSettingsEvent.HostConfirmed -> viewModelScope.launch { confirmHost(event.host) }
       is NetworkSettingsEvent.PortConfirmed -> viewModelScope.launch { confirmPort(event.port) }
-      NetworkSettingsEvent.DialogDismissed -> _state.update { it.copy(dialog = NetworkSettingsDialog.NONE, dialogError = null) }
+      NetworkSettingsEvent.DialogDismissed -> {
+        pendingOrbotSelection = false
+        _state.update { it.copy(dialog = NetworkSettingsDialog.NONE, dialogError = null) }
+      }
       NetworkSettingsEvent.OpenOrbotClicked -> viewModelScope.launch { openOrbot() }
       NetworkSettingsEvent.GetOrbotClicked -> openOrbotInstall()
     }
