@@ -55,6 +55,7 @@ object TelegramStickerImporter {
   suspend fun importPack(
     context: Context,
     link: TelegramStickerLink,
+    preferFps: Boolean = false,
     onProgress: (StickerImportProgress) -> Unit
   ): ImportedStickerPack = withContext(Dispatchers.IO) {
     onProgress(StickerImportProgress(StickerImportPhase.LoadingPack))
@@ -108,7 +109,7 @@ object TelegramStickerImporter {
           semaphore.withPermit {
             currentCoroutineContext().ensureActive()
             val sticker = try {
-              downloadAndConvert(context, client, entry)
+              downloadAndConvert(context, client, entry, preferFps)
             } catch (e: CancellationException) {
               throw e
             } catch (e: Exception) {
@@ -138,18 +139,18 @@ object TelegramStickerImporter {
     )
   }
 
-  private suspend fun downloadAndConvert(context: Context, client: OkHttpClient, entry: Entry): CreatorSticker {
+  private suspend fun downloadAndConvert(context: Context, client: OkHttpClient, entry: Entry, preferFps: Boolean): CreatorSticker {
     val bytes = fetchBytes(client, entry.downloadUrl)
 
     return try {
-      StickerImageProcessor.processBytes(context, bytes).copy(emoji = entry.emoji)
+      StickerImageProcessor.processBytes(context, bytes, preferFps).copy(emoji = entry.emoji)
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
       val previewUrl = entry.previewUrl
       if (previewUrl != null && previewUrl != entry.downloadUrl) {
         val previewBytes = fetchBytes(client, previewUrl)
-        StickerImageProcessor.processBytes(context, previewBytes).copy(emoji = entry.emoji)
+        StickerImageProcessor.processBytes(context, previewBytes, preferFps).copy(emoji = entry.emoji)
       } else {
         throw e
       }

@@ -62,6 +62,7 @@ import kotlinx.coroutines.withContext
 import org.signal.core.ui.compose.BottomSheets
 import org.signal.core.ui.compose.Buttons
 import org.signal.core.ui.compose.Dialogs
+import org.signal.core.ui.compose.Rows
 import org.signal.core.ui.compose.Scaffolds
 import org.signal.core.ui.compose.SignalIcons
 import org.signal.core.ui.compose.Snackbars
@@ -84,6 +85,7 @@ fun StickerCreatorScreen(
   onAuthorChange: (String) -> Unit,
   onNextFromStickers: () -> Unit,
   onNextFromDetails: () -> Unit,
+  onPreferFpsChange: (Boolean) -> Unit,
   onConfirmCreate: () -> Unit,
   onConfirmDiscard: () -> Unit,
   onDialogDismissed: () -> Unit,
@@ -130,6 +132,7 @@ fun StickerCreatorScreen(
         onAddImages = onAddImages,
         onRemoveSticker = onRemoveSticker,
         onEmojiClicked = onEmojiClicked,
+        onPreferFpsChange = onPreferFpsChange,
         modifier = Modifier.padding(padding)
       )
 
@@ -325,6 +328,7 @@ private fun StickersStep(
   onAddImages: () -> Unit,
   onRemoveSticker: (String) -> Unit,
   onEmojiClicked: (String) -> Unit,
+  onPreferFpsChange: (Boolean) -> Unit,
   modifier: Modifier = Modifier
 ) {
   Column(modifier = modifier.fillMaxSize()) {
@@ -338,6 +342,14 @@ private fun StickersStep(
       style = MaterialTheme.typography.bodyMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
       modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+    )
+
+    Rows.ToggleRow(
+      checked = state.preferFps,
+      text = stringResource(R.string.StickerCreator_prefer_fps),
+      label = stringResource(R.string.StickerCreator_prefer_fps_label),
+      onCheckChanged = onPreferFpsChange,
+      enabled = state.processing == null
     )
 
     state.processing?.let { progress ->

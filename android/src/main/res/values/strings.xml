@@ -8647,6 +8647,8 @@
     <string name="StickerCreator_add_source_photos_description">Choose images, GIFs, or videos from your gallery</string>
     <string name="StickerCreator_add_source_files">Choose files</string>
     <string name="StickerCreator_add_source_files_description">Pick GIF, WebM, MP4, or TGS files</string>
+    <string name="StickerCreator_prefer_fps">Prefer frame rate</string>
+    <string name="StickerCreator_prefer_fps_label">Convert new animated stickers with smoother motion, even if colors or resolution are reduced.</string>
     <string name="StickerCreator_processing_images">Preparing %1$d of %2$d…</string>
     <string name="StickerCreator_pick_emoji">Choose emoji</string>
     <string name="StickerCreator_cover_badge">Cover</string>

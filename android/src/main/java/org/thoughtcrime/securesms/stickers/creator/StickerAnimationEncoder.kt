@@ -66,11 +66,15 @@ object StickerAnimationEncoder {
     var repeatCount: Int
   )
 
-  fun encode(source: AnimatedStickerSource, maxBytes: Int = StickerImageProcessor.MAX_STICKER_BYTES): ByteArray {
+  fun encode(
+    source: AnimatedStickerSource,
+    maxBytes: Int = StickerImageProcessor.MAX_STICKER_BYTES,
+    preferFps: Boolean = false
+  ): ByteArray {
     require(source.width > 0 && source.height > 0) { "Invalid animation dimensions" }
     require(source.durationMs > 0) { "Invalid animation duration" }
 
-    val attempts = buildAttempts(source)
+    val attempts = buildAttempts(source, preferFps)
     val palettes = HashMap<Int, QuantizedPalette>()
     val seen = HashSet<String>()
 
@@ -106,13 +110,25 @@ object StickerAnimationEncoder {
     throw StickerProcessingException.AnimationEncodingFailed
   }
 
-  private fun buildAttempts(source: AnimatedStickerSource): List<Attempt> {
+  private fun buildAttempts(source: AnimatedStickerSource, preferFps: Boolean): List<Attempt> {
     val attempts = mutableListOf<Attempt>()
 
-    // Try full color at 512 first; short/simple animations can fit losslessly. Long vector/GIF
-    // animations always need a palette, so don't spend time on a guaranteed-too-large pass.
     if (!source.preferPalette || source.durationMs <= 3500L) {
       attempts += Attempt(512, 30, palette = false)
+    }
+
+    if (preferFps) {
+      listOf(30, 24, 20, 15, 12, 10).forEach { fps ->
+        listOf(512, 448, 384, 320, 256).forEach { size ->
+          attempts += Attempt(size, fps, palette = true)
+        }
+      }
+      listOf(192, 128, 96).forEach { size ->
+        listOf(24, 15, 10, 8).forEach { fps ->
+          attempts += Attempt(size, fps, palette = true)
+        }
+      }
+      return attempts
     }
 
     if (source.preferPalette) {

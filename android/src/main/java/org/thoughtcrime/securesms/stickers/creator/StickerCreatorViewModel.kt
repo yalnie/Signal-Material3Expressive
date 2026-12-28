@@ -49,6 +49,8 @@ class StickerCreatorViewModel : ViewModel() {
       showSnackbar(app.getString(R.string.StickerCreator_error_max_stickers, MAX_STICKERS))
     }
 
+    val preferFps = _state.value.preferFps
+
     processingJob = viewModelScope.launch {
       _state.update { it.copy(processing = ProcessingState(completed = 0, total = selected.size)) }
 
@@ -57,7 +59,7 @@ class StickerCreatorViewModel : ViewModel() {
 
       selected.forEachIndexed { index, uri ->
         try {
-          added += StickerImageProcessor.process(app, uri)
+          added += StickerImageProcessor.process(app, uri, preferFps)
         } catch (e: CancellationException) {
           throw e
         } catch (e: StickerProcessingException) {
@@ -131,6 +133,10 @@ class StickerCreatorViewModel : ViewModel() {
     _state.update { it.copy(author = value.take(MAX_META_LENGTH)) }
   }
 
+  fun setPreferFps(enabled: Boolean) {
+    _state.update { it.copy(preferFps = enabled) }
+  }
+
   fun onNextFromStickers() {
     val current = _state.value
     when {
@@ -193,7 +199,7 @@ class StickerCreatorViewModel : ViewModel() {
         val link = TelegramStickerLink.parse(Uri.parse(url))
           ?: throw StickerImportException(StickerImportError.InvalidLink)
 
-        val imported = TelegramStickerImporter.importPack(app, link) { progress ->
+        val imported = TelegramStickerImporter.importPack(app, link, _state.value.preferFps) { progress ->
           _state.update { current ->
             if (current.step == StickerCreatorStep.Importing) {
               current.copy(importState = StickerImportState.InProgress(progress))
@@ -381,6 +387,7 @@ data class StickerCreatorState(
   val uploadProgress: UploadProgress? = null,
   val uploadedPack: UploadedStickerPack? = null,
   val importState: StickerImportState? = null,
+  val preferFps: Boolean = false,
   val snackbar: String? = null,
   val dialog: StickerCreatorDialog = StickerCreatorDialog.None,
   val finishRequested: Boolean = false

@@ -98,6 +98,7 @@ class StickerCreatorActivity : PassphraseRequiredActivity() {
           onAuthorChange = viewModel::setAuthor,
           onNextFromStickers = viewModel::onNextFromStickers,
           onNextFromDetails = viewModel::onNextFromDetails,
+          onPreferFpsChange = viewModel::setPreferFps,
           onConfirmCreate = viewModel::onConfirmCreate,
           onConfirmDiscard = viewModel::onConfirmDiscard,
           onDialogDismissed = viewModel::onDialogDismissed,

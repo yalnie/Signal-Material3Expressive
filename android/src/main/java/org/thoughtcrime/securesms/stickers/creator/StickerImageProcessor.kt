@@ -28,19 +28,19 @@ object StickerImageProcessor {
   private const val MAX_SOURCE_BYTES = 25 * 1024 * 1024
   private val WEBP_QUALITIES = intArrayOf(90, 80, 70, 60, 50)
 
-  suspend fun process(context: Context, uri: Uri): CreatorSticker = withContext(Dispatchers.IO) {
+  suspend fun process(context: Context, uri: Uri, preferFps: Boolean = false): CreatorSticker = withContext(Dispatchers.IO) {
     val sourceBytes = readSourceBytes(context, uri)
-    processBytesInternal(context, sourceBytes, uri)
+    processBytesInternal(context, sourceBytes, uri, preferFps)
   }
 
-  suspend fun processBytes(context: Context, bytes: ByteArray): CreatorSticker = withContext(Dispatchers.IO) {
+  suspend fun processBytes(context: Context, bytes: ByteArray, preferFps: Boolean = false): CreatorSticker = withContext(Dispatchers.IO) {
     if (bytes.size > MAX_SOURCE_BYTES) {
       throw StickerProcessingException.TooLarge
     }
-    processBytesInternal(context, bytes, null)
+    processBytesInternal(context, bytes, null, preferFps)
   }
 
-  private fun processBytesInternal(context: Context, bytes: ByteArray, uri: Uri?): CreatorSticker {
+  private fun processBytesInternal(context: Context, bytes: ByteArray, uri: Uri?, preferFps: Boolean): CreatorSticker {
     if (ApngDecoder.isApng(ByteArrayInputStream(bytes))) {
       return processAnimatedPng(bytes)
     }
@@ -50,25 +50,25 @@ object StickerImageProcessor {
         return processStaticImage(context, bytes, uri)
       }
       StickerAnimatedSources.openGif(bytes).use { source ->
-        return processAnimatedSource(source)
+        return processAnimatedSource(source, preferFps)
       }
     }
 
     if (StickerAnimatedSources.isWebm(bytes)) {
       StickerAnimatedSources.openWebm(context, bytes).use { source ->
-        return processAnimatedSource(source)
+        return processAnimatedSource(source, preferFps)
       }
     }
 
     if (StickerAnimatedSources.isMp4(bytes)) {
       StickerAnimatedSources.openVideoBytes(context, bytes, ".mp4").use { source ->
-        return processAnimatedSource(source)
+        return processAnimatedSource(source, preferFps)
       }
     }
 
     if (StickerAnimatedSources.isGzip(bytes) || StickerAnimatedSources.isLottieJson(bytes)) {
       StickerAnimatedSources.openTgs(bytes).use { source ->
-        return processAnimatedSource(source)
+        return processAnimatedSource(source, preferFps)
       }
     }
 
@@ -135,9 +135,9 @@ object StickerImageProcessor {
     )
   }
 
-  private fun processAnimatedSource(source: AnimatedStickerSource): CreatorSticker {
+  private fun processAnimatedSource(source: AnimatedStickerSource, preferFps: Boolean): CreatorSticker {
     return try {
-      val bytes = StickerAnimationEncoder.encode(source)
+      val bytes = StickerAnimationEncoder.encode(source, preferFps = preferFps)
       CreatorSticker(
         id = UUID.randomUUID().toString(),
         bytes = bytes,
