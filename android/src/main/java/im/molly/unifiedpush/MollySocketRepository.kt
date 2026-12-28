@@ -174,6 +174,37 @@ object MollySocketRepository {
     }
   }
 
+  /**
+   * Removes leftover linked devices created by MollySocket for this account, for example after an
+   * interrupted device creation or an older app version that did not persist the device before
+   * loading its pre-keys. This frees linked-device slots so registration can recover.
+   */
+  fun removeStaleMollySocketDevices(keepDeviceId: Int? = SignalStore.unifiedpush.device?.deviceId): Int {
+    val devices = try {
+      runBlocking { LinkDeviceRepository.loadDevices() }
+    } catch (e: Exception) {
+      Log.w(TAG, "Failed to load linked devices while cleaning up MollySocket devices", e)
+      null
+    } ?: return 0
+
+    var removed = 0
+    devices.forEach { device ->
+      if (device.id != SignalServiceAddress.DEFAULT_DEVICE_ID && device.id != keepDeviceId && device.name == DEVICE_NAME) {
+        val success = try {
+          runBlocking { LinkDeviceRepository.removeDevice(device.id) }
+        } catch (e: Exception) {
+          Log.w(TAG, "Failed to remove stale MollySocket device ${device.id}", e)
+          false
+        }
+        if (success) {
+          removed++
+          Log.i(TAG, "Removed stale MollySocket device ${device.id}")
+        }
+      }
+    }
+    return removed
+  }
+
   fun getDeviceStatus(device: MollySocketDevice): LinkStatus {
     return when (device.isLinked()) {
       true -> LinkStatus.LINKED

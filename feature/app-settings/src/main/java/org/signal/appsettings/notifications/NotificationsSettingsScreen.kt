@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -463,7 +465,11 @@ fun NotificationsSettingsScreen(
         onDismissRequest = { onEvent(NotificationsSettingsEvent.DialogDismissed) },
         title = { Text(text = stringResource(R.string.NotificationsSettingsFragment__mollysocket_server)) },
         text = {
-          Column(modifier = Modifier.fillMaxWidth()) {
+          Column(
+            modifier = Modifier
+              .fillMaxWidth()
+              .verticalScroll(rememberScrollState())
+          ) {
             Text(
               text = stringResource(R.string.NotificationsSettingsFragment__to_use_unifiedpush_you_need_access_to_a_mollysocket_server),
               style = MaterialTheme.typography.bodyMedium,

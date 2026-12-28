@@ -25,6 +25,7 @@ class UnifiedPushValues(store: KeyValueStore) : SignalStoreValues(store) {
     private const val UNIFIEDPUSH_ENABLED = "up.enabled"
     private const val UNIFIEDPUSH_ENDPOINT = "up.endpoint"
     private const val UNIFIEDPUSH_LAST_RECEIVED_TIME = "up.lastRecvTime"
+    private const val UNIFIEDPUSH_LAST_ERROR = "up.lastError"
   }
 
   public override fun onFirstEverAppLaunch() = Unit
@@ -70,6 +71,8 @@ class UnifiedPushValues(store: KeyValueStore) : SignalStoreValues(store) {
   var preKeysLoaded: Boolean by booleanValue(MOLLYSOCKET_PREKEYS_LOADED, false)
 
   var lastReceivedTime: Long by longValue(UNIFIEDPUSH_LAST_RECEIVED_TIME, 0)
+
+  var lastError: String? by stringValue(UNIFIEDPUSH_LAST_ERROR, null)
 
   val isAvailableOrAirGapped: Boolean
     get() = enabled && registrationStatus == RegistrationStatus.REGISTERED

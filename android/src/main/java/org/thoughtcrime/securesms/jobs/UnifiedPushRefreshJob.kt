@@ -50,7 +50,6 @@ class UnifiedPushRefreshJob private constructor(
       .addConstraint(NetworkConstraint.KEY)
       .setMaxAttempts(3)
       .setLifespan(TimeUnit.HOURS.toMillis(6))
-      .setMaxInstancesForFactory(2)
       .build()
   )
 
@@ -82,10 +81,17 @@ class UnifiedPushRefreshJob private constructor(
       } else {
         Log.d(TAG, "Updated registration status: $newStatus")
         SignalStore.unifiedpush.registrationStatus = newStatus
+
+        if ((currentStatus == RegistrationStatus.REGISTERED) != (newStatus == RegistrationStatus.REGISTERED)) {
+          AppDependencies.jobManager.add(RefreshAttributesJob())
+        }
       }
 
       when (newStatus) {
-        RegistrationStatus.REGISTERED -> UnifiedPushNotificationBuilder(context).clearAlerts()
+        RegistrationStatus.REGISTERED -> {
+          SignalStore.unifiedpush.lastError = null
+          UnifiedPushNotificationBuilder(context).clearAlerts()
+        }
         RegistrationStatus.FORBIDDEN_ENDPOINT -> UnifiedPushNotificationBuilder(context).setNotificationMollySocketForbiddenEndpoint()
         RegistrationStatus.FORBIDDEN_UUID -> UnifiedPushNotificationBuilder(context).setNotificationMollySocketForbiddenUuid()
         RegistrationStatus.FORBIDDEN_PASSWORD -> UnifiedPushNotificationBuilder(context).setNotificationMollySocketForbiddenPassword()
@@ -93,6 +99,7 @@ class UnifiedPushRefreshJob private constructor(
       }
     } catch (t: Throwable) {
       Log.e(TAG, "Error checking registration status", t)
+      SignalStore.unifiedpush.lastError = "${t.javaClass.simpleName}: ${t.message ?: "Unknown error"}"
 
       if (currentStatus != RegistrationStatus.REGISTERED) {
         SignalStore.unifiedpush.registrationStatus = RegistrationStatus.UNKNOWN
@@ -141,22 +148,7 @@ class UnifiedPushRefreshJob private constructor(
       return RegistrationStatus.PENDING
     }
 
-    val device = SignalStore.unifiedpush.device ?: try {
-      MollySocketRepository.createDevice().also { newDevice ->
-        SignalStore.unifiedpush.device = newDevice
-        SignalStore.unifiedpush.vapidKeySynced = true
-        SignalStore.unifiedpush.preKeysLoaded = false
-        Log.d(TAG, "Created new MollySocket device: $newDevice")
-      }
-    } catch (e: DeviceLimitExceededException) {
-      Log.e(TAG, "Device limit exceeded: max ${e.max} devices.")
-      UnifiedPushNotificationBuilder(context).setNotificationDeviceLimitExceeded(e.max)
-      return RegistrationStatus.PENDING
-    } catch (e: IOException) {
-      throw e
-    } catch (e: Exception) {
-      throw IOException(e)
-    }
+    val device = SignalStore.unifiedpush.device ?: createDeviceOrNull() ?: return RegistrationStatus.PENDING
 
     // Keep the linked MollySocket device persisted before touching pre-keys so a transient
     // pre-key failure cannot cause us to burn another linked-device slot on every retry.
@@ -192,6 +184,51 @@ class UnifiedPushRefreshJob private constructor(
     Log.d(TAG, "Registration result: $result")
 
     return result.toRegistrationStatus()
+  }
+
+  private suspend fun createDeviceOrNull(): MollySocketDevice? {
+    try {
+      return createAndStoreDevice()
+    } catch (e: DeviceLimitExceededException) {
+      Log.w(TAG, "Device limit exceeded: max ${e.max} devices. Trying to free stale MollySocket devices.")
+      val removed = MollySocketRepository.removeStaleMollySocketDevices(keepDeviceId = null)
+      if (removed > 0) {
+        Log.i(TAG, "Removed $removed stale MollySocket device(s), retrying device creation.")
+        try {
+          return createAndStoreDevice()
+        } catch (e2: DeviceLimitExceededException) {
+          reportDeviceLimitExceeded(e2)
+          return null
+        } catch (e2: IOException) {
+          throw e2
+        } catch (e2: Exception) {
+          SignalStore.unifiedpush.lastError = e2.message ?: e2.javaClass.simpleName
+          throw IOException(e2)
+        }
+      }
+      reportDeviceLimitExceeded(e)
+      return null
+    } catch (e: IOException) {
+      throw e
+    } catch (e: Exception) {
+      SignalStore.unifiedpush.lastError = e.message ?: e.javaClass.simpleName
+      throw IOException(e)
+    }
+  }
+
+  private suspend fun createAndStoreDevice(): MollySocketDevice {
+    return MollySocketRepository.createDevice().also { newDevice ->
+      SignalStore.unifiedpush.device = newDevice
+      SignalStore.unifiedpush.vapidKeySynced = true
+      SignalStore.unifiedpush.preKeysLoaded = false
+      Log.d(TAG, "Created new MollySocket device: $newDevice")
+    }
+  }
+
+  private fun reportDeviceLimitExceeded(e: DeviceLimitExceededException) {
+    Log.e(TAG, "Device limit exceeded: max ${e.max} devices.")
+    SignalStore.unifiedpush.lastError = "Linked device limit reached (max ${e.max - 1})"
+    UnifiedPushNotificationBuilder(context).setNotificationDeviceLimitExceeded(e.max)
   }
 
   @Throws(IOException::class)

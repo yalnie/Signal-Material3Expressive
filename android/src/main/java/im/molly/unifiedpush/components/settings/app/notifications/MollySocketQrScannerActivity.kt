@@ -145,7 +145,7 @@ class MollySocketQrScannerActivity : AppCompatActivity() {
 
     override fun parseResult(resultCode: Int, intent: Intent?): MollySocket? {
       return if (resultCode == RESULT_OK) {
-        MollySocket.parseLink(intent?.data!!)
+        intent?.data?.let(MollySocket::parseLink)
       } else {
         null
       }

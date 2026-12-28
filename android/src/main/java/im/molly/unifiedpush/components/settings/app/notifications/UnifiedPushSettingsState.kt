@@ -18,6 +18,7 @@ data class UnifiedPushSettingsState(
   val selectedNotAck: Boolean,
   val endpoint: String?,
   val mollySocketUrl: String?,
+  val lastError: String? = null,
 ) {
   val serverParameters: String?
     get() {

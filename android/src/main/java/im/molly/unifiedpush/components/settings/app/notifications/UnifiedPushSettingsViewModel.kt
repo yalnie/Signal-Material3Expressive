@@ -68,18 +68,18 @@ class UnifiedPushSettingsViewModel(private val application: Application) : ViewM
       selectedNotAck = !ack,
       endpoint = SignalStore.unifiedpush.endpoint,
       mollySocketUrl = SignalStore.unifiedpush.mollySocketUrl,
+      lastError = SignalStore.unifiedpush.lastError,
     )
   }
 
   fun setMollySocket(mollySocket: MollySocket) {
     SignalStore.unifiedpush.updateMollySocket(mollySocket)
+    SignalStore.unifiedpush.lastError = null
 
-    if (!SignalStore.unifiedpush.enabled) {
-      SignalStore.settings.preferredNotificationMethod = SettingsValues.NotificationDeliveryMethod.UNIFIEDPUSH
-      ApplicationContext.getInstance(application).updatePushNotificationServices()
-      AppDependencies.resetNetwork()
-      AppDependencies.startNetwork()
-    }
+    SignalStore.settings.preferredNotificationMethod = SettingsValues.NotificationDeliveryMethod.UNIFIEDPUSH
+    ApplicationContext.getInstance(application).updatePushNotificationServices()
+    AppDependencies.resetNetwork()
+    AppDependencies.startNetwork()
 
     UnifiedPushDistributor.registerApp(SignalStore.unifiedpush.vapidPublicKey)
     refresh()

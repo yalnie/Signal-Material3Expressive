@@ -9,6 +9,7 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.kotlin.plusAssign
 import io.reactivex.rxjava3.kotlin.subscribeBy
+import org.signal.core.util.logging.Log
 
 class MollySocketQrScannerViewModel : ViewModel() {
 
@@ -22,12 +23,21 @@ class MollySocketQrScannerViewModel : ViewModel() {
 
     disposables += MollySocketQrScanRepository.lookupQrLink(data)
       .observeOn(AndroidSchedulers.mainThread())
-      .subscribe { result ->
-        _state.value = _state.value.copy(
-          qrScanResult = result,
-          indeterminateProgress = false
-        )
-      }
+      .subscribeBy(
+        onNext = { result ->
+          _state.value = _state.value.copy(
+            qrScanResult = result,
+            indeterminateProgress = false
+          )
+        },
+        onError = { throwable ->
+          Log.w(TAG, "Failed to look up scanned QR link.", throwable)
+          _state.value = _state.value.copy(
+            qrScanResult = QrScanResult.NetworkError,
+            indeterminateProgress = false
+          )
+        }
+      )
   }
 
   fun onQrImageSelected(context: Context, uri: Uri) {
@@ -35,12 +45,25 @@ class MollySocketQrScannerViewModel : ViewModel() {
 
     disposables += MollySocketQrScanRepository.scanImageUriForQrCode(context, uri)
       .observeOn(AndroidSchedulers.mainThread())
-      .subscribeBy { result ->
-        _state.value = _state.value.copy(
-          qrScanResult = result,
-          indeterminateProgress = false
-        )
-      }
+      .subscribeBy(
+        onNext = { result ->
+          _state.value = _state.value.copy(
+            qrScanResult = result,
+            indeterminateProgress = false
+          )
+        },
+        onError = { throwable ->
+          Log.w(TAG, "Failed to scan selected QR image.", throwable)
+          _state.value = _state.value.copy(
+            qrScanResult = QrScanResult.NetworkError,
+            indeterminateProgress = false
+          )
+        }
+      )
+  }
+
+  companion object {
+    private val TAG = Log.tag(MollySocketQrScannerViewModel::class.java)
   }
 
   override fun onCleared() {

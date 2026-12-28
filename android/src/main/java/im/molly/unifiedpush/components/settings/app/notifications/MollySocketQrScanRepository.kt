@@ -12,6 +12,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.signal.core.util.logging.Log
 import org.signal.core.util.toOptional
 import org.signal.qr.QrProcessor
+import java.util.Optional
 
 /**
  * A collection of functions to help with scanning QR codes for MollySocket.
@@ -65,12 +66,20 @@ object MollySocketQrScanRepository {
 
     return Single.fromFuture(loadBitmap)
       .map { QrProcessor().getScannedData(it).toOptional() }
+      .onErrorReturn { throwable ->
+        Log.w(TAG, "Failed to load or scan the selected image.", throwable)
+        Optional.empty()
+      }
       .flatMap {
         if (it.isPresent) {
           lookupQrLink(it.get())
         } else {
           Single.just(QrScanResult.QrNotFound)
         }
+      }
+      .onErrorReturn { throwable ->
+        Log.w(TAG, "Failed to resolve the scanned QR code.", throwable)
+        QrScanResult.NetworkError
       }
       .subscribeOn(Schedulers.io())
   }

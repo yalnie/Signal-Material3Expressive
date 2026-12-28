@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -108,7 +110,11 @@ fun UnifiedPushSettingsEntry(onNavigateBack: () -> Unit) {
       onDismissRequest = { showServerDialog = false },
       title = { Text(stringResource(R.string.UnifiedPushSettingsFragment__mollysocket_server)) },
       text = {
-        Column(modifier = Modifier.fillMaxWidth()) {
+        Column(
+          modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+        ) {
           Text(
             text = stringResource(AppSettingsR.string.NotificationsSettingsFragment__to_use_unifiedpush_you_need_access_to_a_mollysocket_server),
             style = MaterialTheme.typography.bodyMedium,
@@ -172,6 +178,8 @@ private fun UnifiedPushSettingsScreen(
   onCopyAccountId: () -> Unit,
   onTestConfiguration: () -> Unit
 ) {
+  val lastError = state.lastError
+
   Scaffolds.Settings(
     title = stringResource(AppSettingsR.string.NotificationDeliveryMethod__unifiedpush),
     onNavigationClick = onNavigateBack,
@@ -184,6 +192,15 @@ private fun UnifiedPushSettingsScreen(
           text = stringResource(R.string.UnifiedPushSettingsFragment__status),
           label = statusSummary(state)
         )
+      }
+
+      if (lastError != null) {
+        item {
+          Rows.TextRow(
+            text = stringResource(R.string.UnifiedPushSettingsFragment__last_error),
+            label = lastError
+          )
+        }
       }
 
       item {
@@ -281,7 +298,7 @@ private fun registrationStatusSummaryRes(state: UnifiedPushSettingsState): Int {
       RegistrationStatus.SERVER_ERROR -> R.string.UnifiedPushSettingsFragment__status_summary_bad_response
 
       RegistrationStatus.REGISTERED -> android.R.string.ok
-      RegistrationStatus.FORBIDDEN_PASSWORD -> R.string.UnifiedPushSettingsFragment__status_summary_pending
+      RegistrationStatus.FORBIDDEN_PASSWORD -> R.string.UnifiedPushSettingsFragment__status_summary_forbidden_password
       RegistrationStatus.FORBIDDEN_UUID -> R.string.UnifiedPushSettingsFragment__status_summary_forbidden_uuid
       RegistrationStatus.FORBIDDEN_ENDPOINT -> R.string.UnifiedPushSettingsFragment__status_summary_forbidden_endpoint
     }
