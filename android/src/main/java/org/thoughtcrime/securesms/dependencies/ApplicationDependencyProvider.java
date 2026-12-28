@@ -46,6 +46,7 @@ import org.signal.network.api.ProvisioningApi;
 import org.signal.network.api.RateLimitChallengeApi;
 import org.signal.network.api.RegistrationApiV2;
 import org.signal.network.api.RemoteConfigApi;
+import org.signal.network.api.StickerApi;
 import org.signal.network.api.SvrBApi;
 import org.signal.network.api.UsernameApi;
 import org.signal.network.config.LibSignalNetworkExtensions;
@@ -681,6 +682,11 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
   @Override
   public @NonNull AttachmentApi provideAttachmentApi(@NonNull SignalWebSocket.AuthenticatedWebSocket authWebSocket) {
     return new AttachmentApi(authWebSocket);
+  }
+
+  @Override
+  public @NonNull StickerApi provideStickerApi(@NonNull SignalWebSocket.AuthenticatedWebSocket authWebSocket) {
+    return new StickerApi(authWebSocket);
   }
 
   @Override

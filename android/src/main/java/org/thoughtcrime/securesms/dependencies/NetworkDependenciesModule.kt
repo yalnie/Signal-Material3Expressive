@@ -31,6 +31,7 @@ import org.signal.network.api.RateLimitChallengeApi
 import org.signal.network.api.RegistrationApiV2
 import org.signal.network.api.RemoteConfigApi
 import org.signal.network.api.SvrBApi
+import org.signal.network.api.StickerApi
 import org.signal.network.api.UsernameApi
 import org.signal.network.config.NetworkProxyState
 import org.signal.network.config.TrustStore
@@ -179,6 +180,10 @@ class NetworkDependenciesModule(
 
   val attachmentApi: AttachmentApi by lazy {
     provider.provideAttachmentApi(authWebSocket)
+  }
+
+  val stickerApi: StickerApi by lazy {
+    provider.provideStickerApi(authWebSocket)
   }
 
   val cdnApi: CdnApi by lazy { provider.provideCdnApi(signalRestClient) }

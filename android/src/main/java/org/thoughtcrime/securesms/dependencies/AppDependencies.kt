@@ -40,6 +40,7 @@ import org.signal.network.api.ProvisioningApi
 import org.signal.network.api.RateLimitChallengeApi
 import org.signal.network.api.RegistrationApiV2
 import org.signal.network.api.RemoteConfigApi
+import org.signal.network.api.StickerApi
 import org.signal.network.api.SvrBApi
 import org.signal.network.api.UsernameApi
 import org.signal.network.config.NetworkProxyState
@@ -416,6 +417,14 @@ object AppDependencies {
     get() = networkModule.attachmentApi
 
   @JvmStatic
+  val stickerApi: StickerApi
+    get() = networkModule.stickerApi
+
+  @JvmStatic
+  val cdnApi: CdnApi
+    get() = networkModule.cdnApi
+
+  @JvmStatic
   val cdnService: CdnService
     get() = networkModule.cdnService
 
@@ -600,6 +609,7 @@ object AppDependencies {
     fun provideKeysApiV2(authWebSocket: SignalWebSocket.AuthenticatedWebSocket, unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket): KeysApiV2
     fun provideMessageApiV2(authWebSocket: SignalWebSocket.AuthenticatedWebSocket, unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket): MessageApiV2
     fun provideAttachmentApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket): AttachmentApi
+    fun provideStickerApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket): StickerApi
     fun provideCdnApi(signalRestClient: SignalRestClient): CdnApi
     fun provideLinkDeviceApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket): LinkDeviceApi
     fun provideRegistrationApi(pushServiceSocket: PushServiceSocket): RegistrationApi

@@ -194,6 +194,7 @@ fun StickerManagementScreen(
   onSearchQueryChange: (String) -> Unit = {},
   onSnackbarDismiss: () -> Unit = {},
   onUndoHideClick: (StickerPackId) -> Unit = {},
+  onCreateStickerPackClick: () -> Unit = {},
   callbacks: StickerManagementContentCallbacks = StickerManagementContentCallbacks.Empty,
   modifier: Modifier = Modifier
 ) {
@@ -258,6 +259,7 @@ fun StickerManagementScreen(
           onBackPress = onNavigateBack,
           showMenuButton = isInstalledTabActive,
           onSearchClick = { onSetSearchModeEnabled(true) },
+          onCreateStickerPackClick = onCreateStickerPackClick,
           onSetMultiSelectModeEnabled = onSetMultiSelectModeEnabled
         )
       }
@@ -324,6 +326,7 @@ private fun TopAppBar(
   showMenuButton: Boolean = false,
   onBackPress: () -> Unit,
   onSearchClick: () -> Unit,
+  onCreateStickerPackClick: () -> Unit,
   onSetMultiSelectModeEnabled: (Boolean) -> Unit
 ) {
   Scaffolds.DefaultTopAppBar(
@@ -354,6 +357,17 @@ private fun TopAppBar(
         Icon(
           imageVector = SignalIcons.Search.imageVector,
           contentDescription = stringResource(R.string.StickerManagement_search)
+        )
+      }
+
+      IconButton(
+        onClick = onCreateStickerPackClick,
+        modifier = Modifier.padding(horizontal = 8.dp),
+        shapes = IconButtonDefaults.shapes()
+      ) {
+        Icon(
+          imageVector = SignalIcons.StickerPackPlus.imageVector,
+          contentDescription = stringResource(R.string.StickerManagement_menu_create_pack)
         )
       }
 

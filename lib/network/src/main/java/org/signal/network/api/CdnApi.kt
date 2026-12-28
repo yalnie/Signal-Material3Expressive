@@ -12,6 +12,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.signal.core.util.logging.Log
 import org.signal.libsignal.net.BadRequestError
 import org.signal.libsignal.net.RequestResult
+import org.signal.libsignal.net.S3UploadForm
 import org.signal.libsignal.net.ServerSideErrorException
 import org.signal.network.rest.RequestSpec
 import org.signal.network.rest.RestResponse
@@ -269,6 +270,20 @@ class CdnApi(private val restClient: SignalRestClient) {
     )
 
     return uploadToCdn0(form, CDN0_UPLOAD_CONTENT_TYPE, avatarCipherText.toRequestBody(CDN0_UPLOAD_CONTENT_TYPE.toMediaType()))
+  }
+
+  suspend fun uploadSticker(form: S3UploadForm, encryptedData: ByteArray): RequestResult<String, UploadError> {
+    val uploadForm = Cdn0Form(
+      key = form.key,
+      credential = form.credential,
+      acl = form.acl,
+      algorithm = form.algorithm,
+      date = form.date,
+      policy = form.policy,
+      signature = form.signature
+    )
+
+    return uploadToCdn0(uploadForm, CDN0_UPLOAD_CONTENT_TYPE, encryptedData.toRequestBody(CDN0_UPLOAD_CONTENT_TYPE.toMediaType()))
   }
 
   private suspend fun uploadToCdn0(form: Cdn0Form, contentType: String, file: RequestBody): RequestResult<String, UploadError> {

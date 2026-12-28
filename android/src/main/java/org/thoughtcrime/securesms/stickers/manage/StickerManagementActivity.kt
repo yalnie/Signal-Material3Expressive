@@ -27,6 +27,7 @@ import org.thoughtcrime.securesms.database.model.StickerPackId
 import org.thoughtcrime.securesms.database.model.StickerPackKey
 import org.thoughtcrime.securesms.sharing.MultiShareArgs
 import org.thoughtcrime.securesms.stickers.StickerUrl
+import org.thoughtcrime.securesms.stickers.creator.StickerCreatorActivity
 import org.thoughtcrime.securesms.stickers.preview.StickerPackPreviewActivityV2
 
 /**
@@ -61,6 +62,7 @@ class StickerManagementActivity : PassphraseRequiredActivity() {
           onSearchQueryChange = viewModel::onSearchQueryChanged,
           onSnackbarDismiss = viewModel::onSnackbarDismiss,
           onUndoHideClick = viewModel::unhideStickerPack,
+          onCreateStickerPackClick = { startActivity(StickerCreatorActivity.createIntent(this@StickerManagementActivity)) },
           callbacks = remember {
             object : StickerManagementContentCallbacks {
               override fun onForwardClick(pack: StickerPack) = openShareSheet(pack.id, pack.key)
