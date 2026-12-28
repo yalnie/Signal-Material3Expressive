@@ -744,6 +744,7 @@ public class ApplicationContext extends Application implements AppForegroundObse
   public void onConfigurationChanged(@NonNull Configuration newConfig) {
     AppLocale.onConfigurationChanged(this, newConfig);
     super.onConfigurationChanged(newConfig);
+    DynamicTheme.setDefaultDayNightMode(this);
   }
 
   private static class ProviderInitializationException extends RuntimeException {

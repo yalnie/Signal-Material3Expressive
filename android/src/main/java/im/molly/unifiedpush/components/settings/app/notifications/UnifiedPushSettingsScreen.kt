@@ -1,7 +1,9 @@
 package im.molly.unifiedpush.components.settings.app.notifications
 
 import android.app.Application
+import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -30,6 +32,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import im.molly.unifiedpush.UnifiedPushDefaultDistributorLinkActivity
+import im.molly.unifiedpush.model.MollySocket
 import im.molly.unifiedpush.model.MollySocketPresets
 import im.molly.unifiedpush.model.RegistrationStatus
 import org.signal.appsettings.AppSettingsLazyColumn
@@ -54,12 +57,7 @@ fun UnifiedPushSettingsEntry(onNavigateBack: () -> Unit) {
   val state by viewModel.state.collectAsStateWithLifecycle()
 
   var showServerDialog by remember { mutableStateOf(false) }
-
-  val qrScanLauncher = rememberLauncherForActivityResult(MollySocketQrScannerActivity.Contract()) { mollySocket ->
-    if (mollySocket != null) {
-      viewModel.setMollySocket(mollySocket)
-    }
-  }
+  var showQrScanner by remember { mutableStateOf(false) }
 
   val pickDistributor = rememberLauncherForActivityResult(UnifiedPushDefaultDistributorLinkActivity.Contract(useDefault = false)) { success ->
     if (success != true) {
@@ -90,6 +88,18 @@ fun UnifiedPushSettingsEntry(onNavigateBack: () -> Unit) {
 
   LaunchedEffect(viewModel) {
     viewModel.updateRegistration()
+  }
+
+  if (showQrScanner) {
+    BackHandler { showQrScanner = false }
+    MollySocketQrScannerEntry(
+      onBack = { showQrScanner = false },
+      onScanned = { data ->
+        showQrScanner = false
+        MollySocket.parseLink(Uri.parse(data))?.let(viewModel::setMollySocket)
+      }
+    )
+    return
   }
 
   UnifiedPushSettingsScreen(
@@ -148,7 +158,7 @@ fun UnifiedPushSettingsEntry(onNavigateBack: () -> Unit) {
         TextButton(
           onClick = {
             showServerDialog = false
-            qrScanLauncher.launch(Unit)
+            showQrScanner = true
           },
           shapes = ButtonDefaults.shapes()
         ) {

@@ -18,6 +18,10 @@ class MollySocketQrScannerViewModel : ViewModel() {
 
   private val disposables = CompositeDisposable()
 
+  fun clearResult() {
+    _state.value = _state.value.copy(qrScanResult = null)
+  }
+
   fun onQrScanned(data: String) {
     _state.value = state.value.copy(indeterminateProgress = true)
 

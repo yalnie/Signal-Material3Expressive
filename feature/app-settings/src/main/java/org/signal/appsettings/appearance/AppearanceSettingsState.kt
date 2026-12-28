@@ -23,7 +23,7 @@ data class AppearanceSettingsState(
   val dialog: Dialog = Dialog.None
 ) {
 
-  /** The themes the user can choose from. Following the system theme needs OS support. */
+  /** The themes the user can choose from. */
   val availableThemes: List<Theme>
     get() = if (isSystemThemeAvailable) Theme.entries else Theme.entries - Theme.SYSTEM
 

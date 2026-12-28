@@ -1,6 +1,7 @@
 package org.thoughtcrime.securesms.util;
 
 import android.app.Activity;
+import android.app.UiModeManager;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.os.Build;
@@ -55,15 +56,21 @@ public class DynamicTheme {
   }
 
   public static boolean systemThemeAvailable() {
-    return Build.VERSION.SDK_INT >= 29;
+    return true;
   }
 
   public static void setDefaultDayNightMode(@NonNull Context context) {
     Theme theme = SignalStore.settings().getTheme();
 
     if (theme == Theme.SYSTEM) {
-      Log.d(TAG, "Setting to follow system expecting: " + ConfigurationUtil.getNightModeConfiguration(context.getApplicationContext()));
-      AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
+      if (Build.VERSION.SDK_INT >= 29) {
+        Log.d(TAG, "Setting to follow system expecting: " + ConfigurationUtil.getNightModeConfiguration(context.getApplicationContext()));
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
+      } else {
+        boolean dark = isSystemInDarkTheme(context);
+        Log.d(TAG, "Setting to follow system (legacy API) dark=" + dark);
+        AppCompatDelegate.setDefaultNightMode(dark ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO);
+      }
     } else if (DynamicTheme.isDarkTheme(context)) {
       Log.d(TAG, "Setting to always night");
       AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
@@ -81,7 +88,7 @@ public class DynamicTheme {
   public static boolean isDarkTheme(@NonNull Context context) {
     Theme theme = SignalStore.settings().getTheme();
 
-    if (theme == Theme.SYSTEM && systemThemeAvailable()) {
+    if (theme == Theme.SYSTEM) {
       return isSystemInDarkTheme(context);
     } else {
       return theme == Theme.DARK;
@@ -89,6 +96,14 @@ public class DynamicTheme {
   }
 
   private static boolean isSystemInDarkTheme(@NonNull Context context) {
-    return (context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    int uiMode = context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+    if (uiMode == Configuration.UI_MODE_NIGHT_YES) {
+      return true;
+    }
+    if (Build.VERSION.SDK_INT < 29) {
+      UiModeManager uiModeManager = context.getApplicationContext().getSystemService(UiModeManager.class);
+      return uiModeManager != null && uiModeManager.getNightMode() == UiModeManager.MODE_NIGHT_YES;
+    }
+    return false;
   }
 }

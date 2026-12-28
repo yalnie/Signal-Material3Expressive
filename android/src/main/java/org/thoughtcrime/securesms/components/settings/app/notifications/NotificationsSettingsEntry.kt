@@ -7,14 +7,19 @@ package org.thoughtcrime.securesms.components.settings.app.notifications
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import im.molly.unifiedpush.UnifiedPushDefaultDistributorLinkActivity
-import im.molly.unifiedpush.components.settings.app.notifications.MollySocketQrScannerActivity
+import im.molly.unifiedpush.components.settings.app.notifications.MollySocketQrScannerEntry
+import im.molly.unifiedpush.model.MollySocket
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -68,13 +73,7 @@ fun NotificationsSettingsEntry(
     onResult = {}
   )
 
-  val mollySocketQrScanner = rememberLauncherForActivityResult(
-    contract = remember { MollySocketQrScannerActivity.Contract() }
-  ) { mollySocket ->
-    if (mollySocket != null) {
-      viewModel.onMollySocketScanned(mollySocket)
-    }
-  }
+  var showQrScanner by remember { mutableStateOf(false) }
 
   val distributorLink = rememberLauncherForActivityResult(
     contract = remember { UnifiedPushDefaultDistributorLinkActivity.Contract(useDefault = true) }
@@ -97,10 +96,22 @@ fun NotificationsSettingsEntry(
       NotificationsSettingsAction.LaunchNotificationPrioritySettings -> prioritySettings.launch(Unit)
       NotificationsSettingsAction.ShowTroubleshootNotificationsDialog -> activity.asFragmentActivity(action) { PromptBatterySaverDialogFragment.show(it.supportFragmentManager) }
       NotificationsSettingsAction.ShowDataSaverDialog -> activity.asFragmentActivity(action) { DataSaverNotificationBottomSheet.show(it.supportFragmentManager) }
-      NotificationsSettingsAction.LaunchMollySocketQrScanner -> mollySocketQrScanner.launch(Unit)
+      NotificationsSettingsAction.LaunchMollySocketQrScanner -> showQrScanner = true
       NotificationsSettingsAction.OpenMollySocketSetupGuide -> CommunicationActions.openBrowserLink(context, context.getString(R.string.mollysocket_setup_url))
       NotificationsSettingsAction.LaunchUnifiedPushDistributorLink -> distributorLink.launch(Unit)
     }
+  }
+
+  if (showQrScanner) {
+    BackHandler { showQrScanner = false }
+    MollySocketQrScannerEntry(
+      onBack = { showQrScanner = false },
+      onScanned = { data ->
+        showQrScanner = false
+        MollySocket.parseLink(Uri.parse(data))?.let(viewModel::onMollySocketScanned)
+      }
+    )
+    return
   }
 
   NotificationsSettingsScreen(

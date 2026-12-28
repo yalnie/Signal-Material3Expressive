@@ -1,20 +1,16 @@
 package im.molly.unifiedpush
 
-import com.fasterxml.jackson.core.JsonParseException
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.JsonMappingException
-import im.molly.unifiedpush.model.ConnectionRequest
 import im.molly.unifiedpush.model.ConnectionResult
 import im.molly.unifiedpush.model.LinkStatus
 import im.molly.unifiedpush.model.MollySocketDevice
-import im.molly.unifiedpush.model.Response
 import kotlinx.coroutines.runBlocking
 import okhttp3.HttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONException
+import org.json.JSONObject
 import org.signal.core.util.Base64
-import org.signal.core.util.JsonUtils
 import org.signal.core.util.Util
 import org.signal.core.util.crypto.DeviceNameCipher
 import org.signal.core.util.logging.Log
@@ -227,23 +223,26 @@ object MollySocketRepository {
       val client = AppDependencies.okHttpClient.newBuilder().build()
       client.newCall(request).execute().use { response ->
         if (!response.isSuccessful) {
-          Log.d(TAG, "Unexpected code: $response")
+          Log.w(TAG, "Unexpected code: ${response.code}")
           return false
         }
-        val body = response.body
-        JsonUtils.fromJson(body.byteStream(), Response::class.java)
+        val body = response.body?.string() ?: return false
+        val mollySocket = JSONObject(body).optJSONObject("mollysocket") ?: return false
+        if (mollySocket.optString("version").isEmpty()) {
+          Log.w(TAG, "MollySocket response did not contain a version: $body")
+          return false
+        }
       }
       Log.d(TAG, "URL is OK")
+    } catch (e: JSONException) {
+      Log.w(TAG, "Invalid MollySocket JSON response", e)
+      return false
+    } catch (e: MalformedURLException) {
+      Log.w(TAG, "Malformed MollySocket URL: $url", e)
+      return false
     } catch (e: Exception) {
-      Log.d(TAG, "Exception: $e")
-      return when (e) {
-        is MalformedURLException,
-        is JsonParseException,
-        is JsonMappingException,
-        is JsonProcessingException -> false
-
-        else -> throw IOException("Can not check server status")
-      }
+      Log.w(TAG, "Exception during MollySocket discovery", e)
+      throw IOException("Can not check server status", e)
     }
     return true
   }
@@ -255,30 +254,48 @@ object MollySocketRepository {
     endpoint: String,
     ping: Boolean = false,
   ): ConnectionResult? {
-    val requestData = ConnectionRequest(
-      uuid = SignalStore.account.requireAci().toString(),
-      deviceId = device.deviceId,
-      password = device.password,
-      endpoint = endpoint,
-      ping = ping,
-    )
+    val postBody = JSONObject().apply {
+      put("uuid", SignalStore.account.requireAci().toString())
+      put("device_id", device.deviceId)
+      put("password", device.password)
+      put("endpoint", endpoint)
+      put("ping", ping)
+    }.toString().toRequestBody(MEDIA_TYPE_JSON)
 
-    val postBody = JsonUtils.toJson(requestData).toRequestBody(MEDIA_TYPE_JSON)
     val request = Request.Builder().url(url).post(postBody).build()
     val client = AppDependencies.okHttpClient.newBuilder().build()
 
     client.newCall(request).execute().use { response ->
+      val bodyText = response.body?.string()
       if (!response.isSuccessful) {
-        Log.d(TAG, "Unexpected code: $response")
+        val detail = bodyText?.trim()?.take(200)
+        Log.w(TAG, "MollySocket registration failed: HTTP ${response.code} body=$detail")
+        SignalStore.unifiedpush.lastError = if (detail.isNullOrEmpty()) {
+          "MollySocket server returned HTTP ${response.code}"
+        } else {
+          "MollySocket server returned HTTP ${response.code}: $detail"
+        }
         return null
       }
-      val body = response.body
-      val resp = JsonUtils.fromJson(body.byteStream(), Response::class.java)
 
-      val status = resp.mollySocket.status
+      val status = try {
+        JSONObject(bodyText ?: throw JSONException("Empty response body"))
+          .optJSONObject("mollysocket")
+          ?.optString("status")
+      } catch (e: JSONException) {
+        Log.w(TAG, "Invalid MollySocket registration response: ${bodyText?.take(200)}", e)
+        SignalStore.unifiedpush.lastError = "Invalid MollySocket response: ${bodyText?.trim()?.take(200) ?: "empty body"}"
+        return null
+      }
+
+      val result = ConnectionResult.entries.firstOrNull { it.toString() == status }
       Log.d(TAG, "Status: $status")
-
-      return status
+      if (result == null) {
+        SignalStore.unifiedpush.lastError = "MollySocket returned unknown status: ${status?.ifEmpty { null } ?: "missing"}"
+      } else if (result == ConnectionResult.INTERNAL_ERROR) {
+        SignalStore.unifiedpush.lastError = "MollySocket server reported an internal error"
+      }
+      return result
     }
   }
 }

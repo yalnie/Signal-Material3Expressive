@@ -3,16 +3,15 @@
 package im.molly.unifiedpush.components.settings.app.notifications
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContract
-import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -24,21 +23,22 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
-import com.google.accompanist.permissions.MultiplePermissionsState
-import com.google.accompanist.permissions.PermissionState
-import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
-import com.google.accompanist.permissions.rememberPermissionState
 import im.molly.unifiedpush.model.MollySocket
-import org.signal.camera.CameraScreenEvents
-import org.signal.camera.CameraScreenState
+import kotlinx.coroutines.launch
 import org.signal.camera.CameraScreenViewModel
 import org.signal.core.ui.compose.Dialogs
+import org.signal.core.ui.compose.PermissionController
 import org.signal.core.ui.compose.SignalIcons
 import org.signal.core.ui.compose.theme.SignalTheme
 import org.signal.core.ui.permissions.Permissions
@@ -49,93 +49,29 @@ import org.thoughtcrime.securesms.util.DynamicTheme
 import org.signal.mediasend.R as MediaSendR
 
 /**
- * Prompts the user to scan a MollySocket QR code. Uses the activity result to communicate the recipient that was found, or null if no valid deeplink were scanned.
+ * Prompts the user to scan a MollySocket QR code. Uses the activity result to communicate the MollySocket link data that was found, or null if no valid deeplink were scanned.
  * See [Contract].
  */
 class MollySocketQrScannerActivity : AppCompatActivity() {
-
-  private val viewModel: MollySocketQrScannerViewModel by viewModels()
-
-  @SuppressLint("MissingSuperCall")
-  override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-    Permissions.onRequestPermissionsResult(this, requestCode, permissions, grantResults)
-  }
 
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
 
-    val galleryLauncher = registerForActivityResult(QrImageSelectionActivity.Contract()) { uri ->
-      if (uri != null) {
-        viewModel.onQrImageSelected(this, uri)
-      }
-    }
-
     setContent {
-      val galleryPermissionState: MultiplePermissionsState = rememberMultiplePermissionsState(permissions = PermissionCompat.forImages().toList()) { grants ->
-        if (grants.values.all { it }) {
-          galleryLauncher.launch(Unit)
-        } else {
-          Toast.makeText(this, R.string.ChatWallpaperPreviewActivity__viewing_your_gallery_requires_the_storage_permission, Toast.LENGTH_SHORT).show()
-        }
-      }
-
-      val cameraPermissionState: PermissionState = rememberPermissionState(permission = Manifest.permission.CAMERA)
-      val state by viewModel.state
-
-      val cameraViewModel: CameraScreenViewModel = viewModel { CameraScreenViewModel() }
-      val cameraState by cameraViewModel.state
-
-      LaunchedEffect(cameraViewModel) {
-        cameraViewModel.qrCodeDetected.collect { url ->
-          viewModel.onQrScanned(url)
-        }
-      }
-
       SignalTheme(isDarkMode = DynamicTheme.isDarkTheme(LocalContext.current)) {
-        Content(
-          state = state,
-          cameraState = cameraState,
-          cameraEmitter = cameraViewModel::onEvent,
-          galleryPermissionsState = galleryPermissionState,
-          cameraPermissionState = cameraPermissionState,
-          onQrResultHandled = {
-            finish()
-          },
-          onOpenCameraClicked = { askCameraPermissions() },
-          onOpenGalleryClicked = {
-            if (galleryPermissionState.allPermissionsGranted) {
-              galleryLauncher.launch(Unit)
-            } else {
-              galleryPermissionState.launchMultiplePermissionRequest()
-            }
-          },
-          onDataFound = { data ->
-            setResult(RESULT_OK, Intent().setData(Uri.parse(data)))
-            finish()
-          },
-          onBackNavigationPressed = {
+        MollySocketQrScannerEntry(
+          onBack = {
             setResult(RESULT_CANCELED)
+            finish()
+          },
+          onScanned = { data ->
+            setResult(RESULT_OK, Intent().setData(Uri.parse(data)))
             finish()
           }
         )
       }
     }
-  }
-
-  private fun askCameraPermissions() {
-    Permissions.with(this)
-      .request(Manifest.permission.CAMERA)
-      .ifNecessary()
-      .withPermanentDenialDialog(
-        getString(MediaSendR.string.CameraXFragment_signal_needs_camera_access_scan_qr_code),
-        null,
-        MediaSendR.string.CameraXFragment_allow_access_camera,
-        MediaSendR.string.CameraXFragment_to_scan_qr_codes,
-        supportFragmentManager
-      )
-      .onAnyDenied { Toast.makeText(this, MediaSendR.string.CameraXFragment_signal_needs_camera_access_scan_qr_code, Toast.LENGTH_LONG).show() }
-      .execute()
   }
 
   class Contract : ActivityResultContract<Unit, MollySocket?>() {
@@ -153,27 +89,66 @@ class MollySocketQrScannerActivity : AppCompatActivity() {
   }
 }
 
+/**
+ * The MollySocket QR scanner, embedded in the settings detail pane (and hosted by [MollySocketQrScannerActivity]
+ * when launched from legacy fragment screens).
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Content(
-  state: MollySocketQrScannerViewModel.ScannerState,
-  cameraState: CameraScreenState,
-  cameraEmitter: (CameraScreenEvents) -> Unit = {},
-  galleryPermissionsState: MultiplePermissionsState,
-  cameraPermissionState: PermissionState,
-  onQrResultHandled: () -> Unit,
-  onOpenCameraClicked: () -> Unit,
-  onOpenGalleryClicked: () -> Unit,
-  onDataFound: (String) -> Unit,
-  onBackNavigationPressed: () -> Unit
+fun MollySocketQrScannerEntry(
+  onBack: () -> Unit,
+  onScanned: (String) -> Unit
 ) {
+  val context = LocalContext.current
+  val viewModel: MollySocketQrScannerViewModel = viewModel()
+  val state by viewModel.state
+
+  val cameraViewModel: CameraScreenViewModel = viewModel { CameraScreenViewModel() }
+  val cameraState by cameraViewModel.state
+
+  val cameraPermission = remember {
+    PermissionController(
+      permission = Manifest.permission.CAMERA,
+      permanentDenialMessage = MediaSendR.string.CameraXFragment_signal_needs_camera_access_scan_qr_code
+    )
+  }
+  var hasCameraPermission by remember { mutableStateOf(Permissions.hasAll(context, Manifest.permission.CAMERA)) }
+  val scope = rememberCoroutineScope()
+
+  LifecycleResumeEffect(Unit) {
+    hasCameraPermission = Permissions.hasAll(context, Manifest.permission.CAMERA)
+    onPauseOrDispose {}
+  }
+
+  cameraPermission.Content()
+
+  val galleryLauncher = rememberLauncherForActivityResult(QrImageSelectionActivity.Contract()) { uri ->
+    if (uri != null) {
+      viewModel.onQrImageSelected(context, uri)
+    }
+  }
+
+  val galleryPermissionState = rememberMultiplePermissionsState(permissions = PermissionCompat.forImages().toList()) { grants ->
+    if (grants.values.all { it }) {
+      galleryLauncher.launch(Unit)
+    } else {
+      Toast.makeText(context, R.string.ChatWallpaperPreviewActivity__viewing_your_gallery_requires_the_storage_permission, Toast.LENGTH_SHORT).show()
+    }
+  }
+
+  LaunchedEffect(cameraViewModel) {
+    cameraViewModel.qrCodeDetected.collect { url ->
+      viewModel.onQrScanned(url)
+    }
+  }
+
   Scaffold(
     topBar = {
       CenterAlignedTopAppBar(
         title = {},
         navigationIcon = {
           IconButton(
-            onClick = onBackNavigationPressed,
+            onClick = onBack,
             shapes = IconButtonDefaults.shapes()
           ) {
             Icon(
@@ -188,12 +163,25 @@ fun Content(
     MollySocketQrScanScreen(
       qrScanResult = state.qrScanResult,
       cameraState = cameraState,
-      cameraEmitter = cameraEmitter,
-      onQrResultHandled = onQrResultHandled,
-      onOpenCameraClicked = onOpenCameraClicked,
-      onOpenGalleryClicked = onOpenGalleryClicked,
-      onDataFound = onDataFound,
-      hasCameraPermission = cameraPermissionState.status.isGranted,
+      cameraEmitter = cameraViewModel::onEvent,
+      onQrResultHandled = viewModel::clearResult,
+      onOpenCameraClicked = {
+        scope.launch {
+          hasCameraPermission = cameraPermission.request()
+        }
+      },
+      onOpenGalleryClicked = {
+        if (galleryPermissionState.allPermissionsGranted) {
+          galleryLauncher.launch(Unit)
+        } else {
+          galleryPermissionState.launchMultiplePermissionRequest()
+        }
+      },
+      onDataFound = { data ->
+        viewModel.clearResult()
+        onScanned(data)
+      },
+      hasCameraPermission = hasCameraPermission,
       modifier = Modifier.padding(contentPadding)
     )
 

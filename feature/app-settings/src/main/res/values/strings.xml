@@ -433,7 +433,7 @@
     <string name="preferences__theme">Theme</string>
     <string name="AppearanceSettings__dynamic_color">Dynamic colors</string>
     <string name="AppearanceSettings__use_wallpaper_colors">Use system colors for app\'s theme</string>
-    <string name="preferences__system_default">System default</string>
+    <string name="preferences__system_default">Automatic</string>
     <string name="preferences__light_theme">Light</string>
     <string name="preferences__dark_theme">Dark</string>
     <string name="preferences__chat_color_and_wallpaper">Chat color &amp; wallpaper</string>

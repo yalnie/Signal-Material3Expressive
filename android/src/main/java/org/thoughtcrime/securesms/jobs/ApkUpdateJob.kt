@@ -174,10 +174,18 @@ class ApkUpdateJob private constructor(parameters: Parameters) : BaseJob(paramet
       setTitle("Downloading Signal update")
       setDescription("Downloading Signal $versionName")
       setDestinationInExternalFilesDir(context, null, "signal-update.apk")
-      setNotificationVisibility(DownloadManager.Request.VISIBILITY_HIDDEN)
+      setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
     }
 
-    val downloadId = context.getDownloadManager().enqueue(downloadRequest)
+    val downloadId = try {
+      context.getDownloadManager().enqueue(downloadRequest)
+    } catch (e: SecurityException) {
+      Log.e(TAG, "Failed to enqueue update download", e)
+      return
+    } catch (e: IllegalArgumentException) {
+      Log.e(TAG, "Failed to enqueue update download", e)
+      return
+    }
     // DownloadManager will trigger [UpdateApkReadyListener] when finished via a broadcast
 
     SignalStore.apkUpdate.setDownloadAttributes(downloadId, digest, uploadTimestamp)
