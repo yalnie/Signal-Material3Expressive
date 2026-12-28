@@ -50,6 +50,14 @@ class StickerCreatorActivity : PassphraseRequiredActivity() {
     super.onCreate(savedInstanceState, ready)
 
     val importUrl = intent.getStringExtra(EXTRA_IMPORT_URL)
+    val currentState = viewModel.state.value
+    if (importUrl != null &&
+      currentState.step == StickerCreatorStep.Stickers &&
+      currentState.stickers.isEmpty() &&
+      currentState.importState == null
+    ) {
+      viewModel.startTelegramImport(importUrl)
+    }
 
     setContent {
       val state by viewModel.state.collectAsStateWithLifecycle()
@@ -66,16 +74,6 @@ class StickerCreatorActivity : PassphraseRequiredActivity() {
         contract = ActivityResultContracts.OpenMultipleDocuments()
       ) { uris ->
         viewModel.onImagesSelected(uris)
-      }
-
-      LaunchedEffect(Unit) {
-        if (importUrl != null &&
-          viewModel.state.value.step == StickerCreatorStep.Stickers &&
-          viewModel.state.value.stickers.isEmpty() &&
-          viewModel.state.value.importState == null
-        ) {
-          viewModel.startTelegramImport(importUrl)
-        }
       }
 
       BackHandler {

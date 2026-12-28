@@ -1,6 +1,7 @@
 package org.thoughtcrime.securesms.stickers.creator
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.PorterDuff
 import java.io.ByteArrayOutputStream
@@ -27,7 +28,7 @@ interface AnimatedStickerSource : AutoCloseable {
   /** Flat/vector animations look great with a shared palette, so try that sooner. */
   val preferPalette: Boolean
 
-  fun renderAt(timeMs: Long, size: Int, canvas: Bitmap)
+  fun renderAt(timeMs: Long, size: Int, canvas: Canvas)
 
   fun reset()
 
@@ -108,8 +109,11 @@ object StickerAnimationEncoder {
   private fun buildAttempts(source: AnimatedStickerSource): List<Attempt> {
     val attempts = mutableListOf<Attempt>()
 
-    // Always try full color at 512 first; short/simple animations can fit losslessly.
-    attempts += Attempt(512, 30, palette = false)
+    // Try full color at 512 first; short/simple animations can fit losslessly. Long vector/GIF
+    // animations always need a palette, so don't spend time on a guaranteed-too-large pass.
+    if (!source.preferPalette || source.durationMs <= 3500L) {
+      attempts += Attempt(512, 30, palette = false)
+    }
 
     if (source.preferPalette) {
       addPaletteAttempts(attempts, 512, listOf(30, 24, 20, 15, 12, 10))
@@ -130,7 +134,7 @@ object StickerAnimationEncoder {
     return attempts
   }
 
-  private fun addPaletteAttempts(out: MutableList<Attempt>, size: Int, fps: Int) {
+  private fun addPaletteAttempts(out: MutableList<Attempt>, size: Int, fps: List<Int>) {
     fps.forEach { out += Attempt(size, it, palette = true) }
   }
 

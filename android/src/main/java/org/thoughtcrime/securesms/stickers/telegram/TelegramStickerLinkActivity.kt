@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
+import android.os.Parcelable
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
@@ -97,7 +98,7 @@ class TelegramStickerLinkActivity : PassphraseRequiredActivity() {
     val chooser = Intent.createChooser(openIntent, getString(R.string.TelegramStickerLink_open_in)).apply {
       putExtra(
         Intent.EXTRA_EXCLUDE_COMPONENTS,
-        arrayOf(ComponentName(this@TelegramStickerLinkActivity, TelegramStickerLinkActivity::class.java))
+        arrayOf<Parcelable>(ComponentName(this@TelegramStickerLinkActivity, TelegramStickerLinkActivity::class.java))
       )
     }
 

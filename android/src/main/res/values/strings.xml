@@ -8675,8 +8675,8 @@
         <item quantity="one">%1$d sticker</item>
         <item quantity="other">%1$d stickers</item>
     </plurals>
-    <string name="StickerCreator_error_too_large">One of your images is too large to use as a sticker.</string>
-    <string name="StickerCreator_error_unreadable">One of your images couldn\'t be read.</string>
+    <string name="StickerCreator_error_too_large">One of your files is too large to use as a sticker.</string>
+    <string name="StickerCreator_error_unreadable">One of your files couldn\'t be read.</string>
     <string name="StickerCreator_error_apng_not_square">Animated stickers must be square.</string>
     <string name="StickerCreator_error_apng_dimensions">Animated stickers must be between 10 and 512 pixels.</string>
     <string name="StickerCreator_error_apng_must_loop">Animated stickers must loop forever.</string>
@@ -8685,7 +8685,7 @@
     <string name="StickerCreator_error_max_stickers">You can add up to %1$d stickers to a pack.</string>
     <string name="StickerCreator_error_emoji_needed">Choose an emoji for every sticker to continue.</string>
     <string name="StickerCreator_error_title_author">Add a title and author to continue.</string>
-    <string name="StickerCreator_error_some_images">%1$d of %2$d images couldn\'t be added.</string>
+    <string name="StickerCreator_error_some_images">%1$d of %2$d files couldn\'t be added.</string>
     <string name="StickerCreator_error_upload_network">Check your connection and try again.</string>
     <string name="StickerCreator_error_upload_too_large">This sticker pack is too large to upload.</string>
     <string name="StickerCreator_error_upload_invalid">Signal couldn\'t accept this sticker pack. Check your images and details.</string>

@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.media.MediaMetadataRetriever
+import com.airbnb.lottie.AsyncUpdates
 import com.airbnb.lottie.LottieComposition
 import com.airbnb.lottie.LottieCompositionFactory
 import com.airbnb.lottie.LottieDrawable
@@ -71,7 +72,7 @@ object StickerAnimatedSources {
     if (start >= bytes.size || bytes[start] != '{'.code.toByte()) {
       return false
     }
-    val sampleLength = min(bytes.size - start, 4096)
+    val sampleLength = min(bytes.size - start, 64 * 1024)
     val sample = String(bytes, start, sampleLength, Charsets.UTF_8)
     return sample.contains("\"layers\"") && (sample.contains("\"fr\"") || sample.contains("\"ip\""))
   }
@@ -161,10 +162,14 @@ object StickerAnimatedSources {
       bytes
     }
 
-    if (raw.size > MAX_TGS_DECOMPRESSED_BYTES || !isLottieJson(raw)) {
+    if (raw.size > MAX_TGS_DECOMPRESSED_BYTES) {
+      throw StickerProcessingException.TooLarge
+    }
+    val text = String(raw, Charsets.UTF_8).removePrefix("\uFEFF")
+    if (!text.trimStart().startsWith("{")) {
       throw StickerProcessingException.Unreadable
     }
-    return String(raw, Charsets.UTF_8).removePrefix("\uFEFF")
+    return text
   }
 
   private fun skipWhitespace(bytes: ByteArray): Int {
@@ -286,7 +291,7 @@ object StickerAnimatedSources {
 
       if (decodedCount == 0) {
         decodeNext()
-        frameEndMs = delays[0]
+        frameEndMs = delays[0].toLong()
       }
 
       while (target >= frameEndMs && decodedCount < header.numFrames) {
@@ -342,9 +347,10 @@ object StickerAnimatedSources {
 
       drawable = LottieDrawable().apply {
         renderMode = RenderMode.SOFTWARE
+        asyncUpdates = AsyncUpdates.DISABLED
         setSystemAnimationsAreEnabled(true)
         setClipToCompositionBounds(true)
-        setBounds(0, 0, width, height)
+        setBounds(0, 0, this@TgsAnimatedSource.width, this@TgsAnimatedSource.height)
         setComposition(comp)
       }
     }
@@ -522,8 +528,8 @@ object StickerAnimatedSources {
       }
 
       copyPlane(frame.yPlane, yBytes, frame.ySize)
-      copyPlane(frame.uPlane, uBytes, frame.uSize)
-      copyPlane(frame.vPlane, vBytes, frame.vSize)
+      copyPlane(frame.uPlane, uBytes, frame.uvSize)
+      copyPlane(frame.vPlane, vBytes, frame.uvSize)
       copyPlane(frame.aPlane, aBytes, frame.aSize)
 
       val uvWidth = (frameWidth + 1) / 2
