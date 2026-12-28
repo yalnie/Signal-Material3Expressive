@@ -24,7 +24,7 @@ class MollySocketQrScannerViewModel : ViewModel() {
     disposables += MollySocketQrScanRepository.lookupQrLink(data)
       .observeOn(AndroidSchedulers.mainThread())
       .subscribeBy(
-        onNext = { result ->
+        onSuccess = { result ->
           _state.value = _state.value.copy(
             qrScanResult = result,
             indeterminateProgress = false
@@ -46,7 +46,7 @@ class MollySocketQrScannerViewModel : ViewModel() {
     disposables += MollySocketQrScanRepository.scanImageUriForQrCode(context, uri)
       .observeOn(AndroidSchedulers.mainThread())
       .subscribeBy(
-        onNext = { result ->
+        onSuccess = { result ->
           _state.value = _state.value.copy(
             qrScanResult = result,
             indeterminateProgress = false
