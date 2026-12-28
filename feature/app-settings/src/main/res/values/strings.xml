@@ -1354,36 +1354,23 @@
     <string name="NetworkSettingsScreen__host">Host</string>
     <string name="NetworkSettingsScreen__port">Port</string>
     <string name="NetworkSettingsScreen__hostname_or_ip_address">Hostname or IP address</string>
-    <string name="NetworkSettingsScreen__tunnels_network_traffic">Tunnels network traffic</string>
     <string name="NetworkSettingsScreen__check_connection">Check connection</string>
     <string name="NetworkSettingsScreen__connecting">Connecting…</string>
     <string name="NetworkSettingsScreen__online">Online</string>
     <string name="NetworkSettingsScreen__connection_failed">Connection failed</string>
     <string name="NetworkSettingsScreen__tap_to_check_connection">Tap to check your connection</string>
     <string name="NetworkSettingsScreen__none">None</string>
-    <string name="NetworkSettingsScreen__tor_via_orbot">Tor via Orbot</string>
     <string name="NetworkSettingsScreen__socks5">SOCKS5</string>
-    <string name="NetworkSettingsScreen__orbot">Orbot</string>
-    <string name="NetworkSettingsScreen__open_orbot">Open Orbot</string>
-    <string name="NetworkSettingsScreen__orbot_is_running">Orbot is running on this device</string>
-    <string name="NetworkSettingsScreen__orbot_is_not_running">Orbot is not running. Open Orbot and connect to Tor first.</string>
-    <string name="NetworkSettingsScreen__orbot_missing_title">Missing Orbot app</string>
-    <string name="NetworkSettingsScreen__orbot_missing_body">This app won\'t connect through Tor without Orbot, which is not installed on this device.</string>
-    <string name="NetworkSettingsScreen__orbot_not_running_title">Orbot is not running</string>
-    <string name="NetworkSettingsScreen__orbot_not_running_body">Orbot can\'t be started automatically from another app. Open Orbot, connect to Tor, then return here — the app will switch to Tor automatically.</string>
-    <string name="NetworkSettingsScreen__get_orbot">Get Orbot</string>
     <string name="NetworkSettingsScreen__invalid_host">The host you typed is not valid</string>
     <string name="NetworkSettingsScreen__invalid_port">A valid port number is between 1 and 65535</string>
     <string name="NetworkSettingsScreen__ok">OK</string>
     <string name="NetworkSettingsScreen__cancel">Cancel</string>
     <string-array name="NetworkSettingsScreen__proxy_entries">
         <item>@string/NetworkSettingsScreen__none</item>
-        <item>@string/NetworkSettingsScreen__tor_via_orbot</item>
         <item>@string/NetworkSettingsScreen__socks5</item>
     </string-array>
     <string-array name="NetworkSettingsScreen__proxy_values">
         <item>none</item>
-        <item>orbot</item>
         <item>socks5</item>
     </string-array>
 </resources>

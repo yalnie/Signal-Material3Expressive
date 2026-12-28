@@ -7,7 +7,6 @@ package org.signal.appsettings.network
 
 enum class NetworkProxyType(val code: String) {
   NONE("none"),
-  ORBOT("orbot"),
   SOCKS5("socks5");
 
   companion object {
@@ -25,9 +24,7 @@ enum class ConnectionTestState {
 enum class NetworkSettingsDialog {
   NONE,
   EDIT_HOST,
-  EDIT_PORT,
-  ORBOT_MISSING,
-  ORBOT_NOT_RUNNING
+  EDIT_PORT
 }
 
 enum class NetworkDialogError {
@@ -40,8 +37,6 @@ data class NetworkSettingsState(
   val socksHost: String = "127.0.0.1",
   val socksPort: String = "9050",
   val connectionTest: ConnectionTestState = ConnectionTestState.IDLE,
-  val orbotAvailable: Boolean = false,
-  val orbotRunning: Boolean = false,
   val dialog: NetworkSettingsDialog = NetworkSettingsDialog.NONE,
   val dialogError: NetworkDialogError? = null
 )

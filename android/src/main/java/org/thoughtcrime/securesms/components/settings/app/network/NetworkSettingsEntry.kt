@@ -5,13 +5,8 @@
 
 package org.thoughtcrime.securesms.components.settings.app.network
 
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.signal.appsettings.network.NetworkProxyType
@@ -21,20 +16,22 @@ import org.signal.appsettings.network.NetworkSettingsViewModel
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.keyvalue.SignalStore
 import org.thoughtcrime.securesms.net.NetworkManager
+import org.thoughtcrime.securesms.net.Networking
 import org.thoughtcrime.securesms.net.ProxyType
 import org.thoughtcrime.securesms.net.SocksProxy
-import org.thoughtcrime.securesms.util.SignalProxyUtil
+import org.whispersystems.signalservice.api.websocket.WebSocketConnectionState
+import java.io.IOException
+import java.net.InetSocketAddress
+import java.net.Socket
 import java.util.concurrent.TimeUnit
 
-private class AndroidNetworkSettingsController(context: Context) : NetworkSettingsController {
+private class AndroidNetworkSettingsController : NetworkSettingsController {
 
-  private val context: Context = context.applicationContext
   private val networkManager: NetworkManager = AppDependencies.networkManager
 
   override fun getProxyType(): NetworkProxyType {
     return when (SignalStore.network.proxyType) {
       ProxyType.NONE -> NetworkProxyType.NONE
-      ProxyType.ORBOT -> NetworkProxyType.ORBOT
       ProxyType.SOCKS5 -> NetworkProxyType.SOCKS5
     }
   }
@@ -46,18 +43,12 @@ private class AndroidNetworkSettingsController(context: Context) : NetworkSettin
 
   override fun getSocksPort(): String = SignalStore.network.proxySocksPort
 
-  override fun isOrbotAvailable(): Boolean = networkManager.isOrbotAvailable()
-
-  override fun isOrbotRunning(): Boolean = networkManager.isOrbotRunning()
-
   override fun setProxyType(type: NetworkProxyType) {
     val stored = when (type) {
       NetworkProxyType.NONE -> ProxyType.NONE
-      NetworkProxyType.ORBOT -> ProxyType.ORBOT
       NetworkProxyType.SOCKS5 -> ProxyType.SOCKS5
     }
     SignalStore.network.proxyType = stored
-    SignalStore.network.hasSeenNetworkConfig = true
     networkManager.setProxyChoice(stored)
   }
 
@@ -89,34 +80,38 @@ private class AndroidNetworkSettingsController(context: Context) : NetworkSettin
   }
 
   override fun testConnection(): Boolean {
+    if (getProxyType() == NetworkProxyType.SOCKS5 && !isSocksProxyReachable()) {
+      return false
+    }
+
+    val connectionTestWebSocket = AppDependencies.newConnectionTestWebSocket()
     return try {
-      SignalProxyUtil.testWebsocketConnection(TimeUnit.SECONDS.toMillis(10))
+      val state: WebSocketConnectionState = connectionTestWebSocket.connect()
+        .filter {
+          it == WebSocketConnectionState.CONNECTED ||
+            it == WebSocketConnectionState.FAILED ||
+            it == WebSocketConnectionState.AUTHENTICATION_FAILED ||
+            it == WebSocketConnectionState.REMOTE_DEPRECATED
+        }
+        .timeout(TEST_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .blockingFirst(WebSocketConnectionState.FAILED)
+      state == WebSocketConnectionState.CONNECTED
     } catch (e: Exception) {
       false
+    } finally {
+      connectionTestWebSocket.shutdown()
     }
   }
 
-  override fun openOrbot(): Boolean = networkManager.openOrbot()
-
-  override fun openOrbotInstall(): Boolean {
-    val installIntent = networkManager.getOrbotInstallIntent()
+  /** Fail immediately when the configured SOCKS5 endpoint is not accepting connections. */
+  private fun isSocksProxyReachable(): Boolean {
+    val socksProxy = Networking.socksProxy ?: return false
     return try {
-      if (installIntent != null) {
-        context.startActivity(installIntent)
-        true
-      } else {
-        openOrbotWebsite()
+      Socket().use { socket ->
+        socket.connect(InetSocketAddress(socksProxy.host, socksProxy.port), PROXY_CONNECT_TIMEOUT_MS)
       }
-    } catch (e: ActivityNotFoundException) {
-      openOrbotWebsite()
-    }
-  }
-
-  private fun openOrbotWebsite(): Boolean {
-    return try {
-      context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://orbot.app/download")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
       true
-    } catch (e: ActivityNotFoundException) {
+    } catch (e: IOException) {
       false
     }
   }
@@ -129,13 +124,17 @@ private class AndroidNetworkSettingsController(context: Context) : NetworkSettin
   override fun isValidPort(port: String): Int? {
     return port.trim().toIntOrNull()?.takeIf { SocksProxy.isValidPort(it) }
   }
+
+  companion object {
+    private const val PROXY_CONNECT_TIMEOUT_MS = 3000
+    private const val TEST_TIMEOUT_SECONDS = 10L
+  }
 }
 
 @Composable
 fun NetworkSettingsEntry(onNavigateBack: () -> Unit) {
-  val context = LocalContext.current
   val viewModel: NetworkSettingsViewModel = viewModel {
-    NetworkSettingsViewModel(AndroidNetworkSettingsController(context), onNavigateBack)
+    NetworkSettingsViewModel(AndroidNetworkSettingsController(), onNavigateBack)
   }
   val state by viewModel.state.collectAsStateWithLifecycle()
 

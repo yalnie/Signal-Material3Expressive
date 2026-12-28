@@ -15,6 +15,4 @@ sealed interface NetworkSettingsEvent {
   data class HostConfirmed(val host: String) : NetworkSettingsEvent
   data class PortConfirmed(val port: String) : NetworkSettingsEvent
   data object DialogDismissed : NetworkSettingsEvent
-  data object OpenOrbotClicked : NetworkSettingsEvent
-  data object GetOrbotClicked : NetworkSettingsEvent
 }

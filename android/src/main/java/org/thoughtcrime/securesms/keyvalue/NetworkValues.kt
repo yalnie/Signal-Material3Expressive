@@ -17,7 +17,6 @@ class NetworkValues(store: KeyValueStore) : SignalStoreValues(store) {
     const val PROXY_TYPE = "pref_proxy_type"
     const val PROXY_SOCKS_HOST = "pref_proxy_socks_host"
     const val PROXY_SOCKS_PORT = "pref_proxy_socks_port"
-    private const val NETWORK_CONFIG_SEEN = "pref_network_config_seen"
   }
 
   override fun onFirstEverAppLaunch() = Unit
@@ -26,8 +25,7 @@ class NetworkValues(store: KeyValueStore) : SignalStoreValues(store) {
     get() = listOf(
       PROXY_TYPE,
       PROXY_SOCKS_HOST,
-      PROXY_SOCKS_PORT,
-      NETWORK_CONFIG_SEEN
+      PROXY_SOCKS_PORT
     )
 
   var proxyType: ProxyType
@@ -36,5 +34,4 @@ class NetworkValues(store: KeyValueStore) : SignalStoreValues(store) {
 
   var proxySocksHost: String by stringValue(PROXY_SOCKS_HOST, "127.0.0.1")
   var proxySocksPort: String by stringValue(PROXY_SOCKS_PORT, "9050")
-  var hasSeenNetworkConfig: Boolean by booleanValue(NETWORK_CONFIG_SEEN, true)
 }

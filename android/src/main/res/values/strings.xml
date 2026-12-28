@@ -8634,22 +8634,6 @@
     <string name="UnifiedPushSettingsFragment__status_summary_distributor_not_selected">No distributor app selected</string>
     <string name="UnifiedPushSettingsFragment__mollysocket_server">MollySocket server</string>
     <string name="UnifiedPushSettingsFragment__mollysocket_server_air_gapped">Air gapped</string>
-    <string name="preferences_network__connection">Connection</string>
-    <string name="preferences_network__host">Host</string>
-    <string name="preferences_network__port">Port</string>
-    <string name="preferences_network__hostname_or_ip_address">Hostname or IP address</string>
-    <string name="preferences_network__tunnels_network_traffic">Tunnels network traffic</string>
-    <string name="preferences_network__check_connection">Check connection</string>
-    <string name="preferences_network__connecting">Connecting…</string>
-    <string name="preferences_network__online">Online</string>
     <string name="arrays__none">None</string>
-    <string name="arrays__tor_via_orbot">Tor via Orbot</string>
     <string name="arrays__socks5" translatable="false">SOCKS5</string>
-    <string name="NetworkPreferenceFragment_a_valid_port_number_is_between_0_and_65535">A valid port number is between 0 and 65535</string>
-    <string name="NetworkPreferenceFragment_the_host_you_typed_is_not_valid">The host you typed is not valid</string>
-    <string name="NetworkPreferenceFragment_missing_orbot_app">Missing Orbot app</string>
-    <string name="NetworkPreferenceFragment_get_orbot">Get Orbot</string>
-    <string name="NetworkPreferenceFragment_molly_wont_connect_without_orbot_which_is_not_installed_on_this_device">This app won\'t connect without Orbot, which is not installed on this device.</string>
-    <string name="ApplicationPreferencesActivity_network_summary">Proxy %1$s</string>
-    <string name="ProxyManager_successfully_started_orbot">Orbot started</string>
 </resources>

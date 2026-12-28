@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.util.logging.Log
 
 /**
  * Drives [NetworkSettingsScreen]. Network access is supplied by the host so this module stays free of
@@ -24,15 +23,11 @@ interface NetworkSettingsController {
   fun getProxyType(): NetworkProxyType
   fun getSocksHost(): String
   fun getSocksPort(): String
-  fun isOrbotAvailable(): Boolean
-  fun isOrbotRunning(): Boolean
   fun setProxyType(type: NetworkProxyType)
   fun setSocksHost(host: String): Boolean
   fun setSocksPort(port: String): Boolean
   fun applyProxyAndRestartNetwork()
   fun testConnection(): Boolean
-  fun openOrbot(): Boolean
-  fun openOrbotInstall(): Boolean
   fun isValidHost(host: String): Boolean
   fun isValidPort(port: String): Int?
 }
@@ -42,14 +37,8 @@ class NetworkSettingsViewModel(
   private val onNavigateBack: () -> Unit
 ) : ViewModel() {
 
-  companion object {
-    private val TAG = Log.tag(NetworkSettingsViewModel::class)
-  }
-
   private val _state = MutableStateFlow(NetworkSettingsState())
   val state: StateFlow<NetworkSettingsState> = _state.asStateFlow()
-
-  private var pendingOrbotSelection = false
 
   init {
     viewModelScope.launch { refreshAsync() }
@@ -57,79 +46,32 @@ class NetworkSettingsViewModel(
 
   fun onEvent(event: NetworkSettingsEvent) {
     when (event) {
-      NetworkSettingsEvent.ScreenResumed -> viewModelScope.launch { onScreenResumed() }
+      NetworkSettingsEvent.ScreenResumed -> viewModelScope.launch { refreshAsync() }
       NetworkSettingsEvent.NavigateBackClicked -> onNavigateBack()
-      is NetworkSettingsEvent.ProxyTypeSelected -> viewModelScope.launch { onProxyTypeSelected(event.type) }
+      is NetworkSettingsEvent.ProxyTypeSelected -> viewModelScope.launch { applyProxyType(event.type) }
       NetworkSettingsEvent.CheckConnectionClicked -> viewModelScope.launch { checkConnection() }
       NetworkSettingsEvent.HostRowClicked -> _state.update { it.copy(dialog = NetworkSettingsDialog.EDIT_HOST, dialogError = null) }
       NetworkSettingsEvent.PortRowClicked -> _state.update { it.copy(dialog = NetworkSettingsDialog.EDIT_PORT, dialogError = null) }
       is NetworkSettingsEvent.HostConfirmed -> viewModelScope.launch { confirmHost(event.host) }
       is NetworkSettingsEvent.PortConfirmed -> viewModelScope.launch { confirmPort(event.port) }
-      NetworkSettingsEvent.DialogDismissed -> {
-        pendingOrbotSelection = false
-        _state.update { it.copy(dialog = NetworkSettingsDialog.NONE, dialogError = null) }
-      }
-      NetworkSettingsEvent.OpenOrbotClicked -> viewModelScope.launch { openOrbot() }
-      NetworkSettingsEvent.GetOrbotClicked -> openOrbotInstall()
+      NetworkSettingsEvent.DialogDismissed -> _state.update { it.copy(dialog = NetworkSettingsDialog.NONE, dialogError = null) }
     }
   }
 
-  private suspend fun onScreenResumed() {
-    val orbotRunning = checkOrbotRunning()
-    if (pendingOrbotSelection && orbotRunning) {
-      pendingOrbotSelection = false
-      applyProxyType(NetworkProxyType.ORBOT)
-      return
-    }
-    refreshAsync(orbotRunning)
-  }
-
-  private suspend fun refreshAsync(orbotRunning: Boolean? = null) {
-    val running = orbotRunning ?: checkOrbotRunning()
+  private suspend fun refreshAsync() {
     val snapshot = withContext(Dispatchers.IO) {
       Snapshot(
         proxyType = controller.getProxyType(),
         socksHost = controller.getSocksHost(),
-        socksPort = controller.getSocksPort(),
-        orbotAvailable = controller.isOrbotAvailable()
+        socksPort = controller.getSocksPort()
       )
     }
     _state.update {
       it.copy(
         proxyType = snapshot.proxyType,
         socksHost = snapshot.socksHost,
-        socksPort = snapshot.socksPort,
-        orbotAvailable = snapshot.orbotAvailable,
-        orbotRunning = running
+        socksPort = snapshot.socksPort
       )
-    }
-  }
-
-  private suspend fun checkOrbotRunning(): Boolean {
-    return withContext(Dispatchers.IO) {
-      controller.isOrbotAvailable() && controller.isOrbotRunning()
-    }
-  }
-
-  private suspend fun onProxyTypeSelected(type: NetworkProxyType) {
-    when (type) {
-      NetworkProxyType.NONE,
-      NetworkProxyType.SOCKS5 -> {
-        pendingOrbotSelection = false
-        applyProxyType(type)
-      }
-
-      NetworkProxyType.ORBOT -> {
-        if (!controller.isOrbotAvailable()) {
-          _state.update { it.copy(dialog = NetworkSettingsDialog.ORBOT_MISSING, dialogError = null) }
-        } else if (checkOrbotRunning()) {
-          pendingOrbotSelection = false
-          applyProxyType(NetworkProxyType.ORBOT)
-        } else {
-          pendingOrbotSelection = true
-          _state.update { it.copy(dialog = NetworkSettingsDialog.ORBOT_NOT_RUNNING, dialogError = null, orbotRunning = false) }
-        }
-      }
     }
   }
 
@@ -143,8 +85,7 @@ class NetworkSettingsViewModel(
         proxyType = type,
         connectionTest = ConnectionTestState.IDLE,
         dialog = NetworkSettingsDialog.NONE,
-        dialogError = null,
-        orbotRunning = if (type == NetworkProxyType.ORBOT) true else it.orbotRunning
+        dialogError = null
       )
     }
   }
@@ -184,7 +125,7 @@ class NetworkSettingsViewModel(
       if (controller.getProxyType() == NetworkProxyType.SOCKS5) {
         controller.applyProxyAndRestartNetwork()
       }
-      Snapshot(controller.getProxyType(), controller.getSocksHost(), controller.getSocksPort(), controller.isOrbotAvailable())
+      Snapshot(controller.getProxyType(), controller.getSocksHost(), controller.getSocksPort())
     }
     _state.update {
       it.copy(
@@ -211,30 +152,9 @@ class NetworkSettingsViewModel(
     }
   }
 
-  private suspend fun openOrbot() {
-    if (!controller.isOrbotAvailable()) {
-      _state.update { it.copy(dialog = NetworkSettingsDialog.ORBOT_MISSING, dialogError = null) }
-      return
-    }
-    pendingOrbotSelection = true
-    _state.update { it.copy(dialog = NetworkSettingsDialog.NONE, dialogError = null) }
-    if (!controller.openOrbot()) {
-      pendingOrbotSelection = false
-      _state.update { it.copy(dialog = NetworkSettingsDialog.ORBOT_MISSING, dialogError = null) }
-    }
-  }
-
-  private fun openOrbotInstall() {
-    _state.update { it.copy(dialog = NetworkSettingsDialog.NONE, dialogError = null) }
-    if (!controller.openOrbotInstall()) {
-      Log.w(TAG, "Unable to open Orbot install page")
-    }
-  }
-
   private data class Snapshot(
     val proxyType: NetworkProxyType,
     val socksHost: String,
-    val socksPort: String,
-    val orbotAvailable: Boolean
+    val socksPort: String
   )
 }

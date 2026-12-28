@@ -50,7 +50,7 @@ sealed interface ProxyConfig {
     }
 
     /**
-     * Resolves the explicit (e.g. SOCKS/Orbot) [Proxy] used by the app's Network settings, falling
+     * Resolves the explicit SOCKS [Proxy] used by the app's Network settings, falling
      * back to [resolve] when no proxy is requested.
      */
     @JvmStatic

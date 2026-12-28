@@ -1,8 +1,6 @@
 package org.thoughtcrime.securesms.net;
 
 import android.content.Context;
-import android.content.Intent;
-import android.content.pm.PackageManager;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -13,30 +11,16 @@ import androidx.webkit.WebViewFeature;
 import org.signal.core.util.ThreadUtil;
 import org.signal.core.util.logging.Log;
 
-import java.io.IOException;
-import java.net.InetSocketAddress;
-import java.net.Socket;
 import java.util.Objects;
 
-import info.guardianproject.netcipher.proxy.OrbotHelper;
-
 /**
- * Owns the user-selected Network settings (none / Orbot / manual SOCKS5).
- *
- * Modern Orbot (17+) no longer exposes a broadcast receiver that third-party apps can use to start it,
- * and it no longer sends its legacy status broadcasts. We therefore detect the installed app via
- * PackageManager, use its documented loopback SOCKS port (9050), and let the user start Orbot from its
- * own UI when needed.
+ * Owns the user-selected Network settings (none / manual SOCKS5).
  */
 public class NetworkManager {
 
   private static final String TAG = Log.tag(NetworkManager.class);
 
-  public static final String  ORBOT_PACKAGE = "org.torproject.android";
-  public static final String  ORBOT_HOST    = SocksProxy.LOCAL_HOST;
-  public static final int     ORBOT_PORT    = 9050;
-
-  private final Context application;
+  public static final int DEFAULT_SOCKS_PORT = 9050;
 
   private ProxyType proxyType;
 
@@ -45,16 +29,15 @@ public class NetworkManager {
 
   private SocksProxy existingProxy;
 
-  private NetworkManager(@NonNull Context context) {
-    this.application    = context.getApplicationContext();
+  private NetworkManager() {
     this.proxyType      = ProxyType.NONE;
     this.proxySocksHost = SocksProxy.LOCAL_HOST;
-    this.proxySocksPort = ORBOT_PORT;
+    this.proxySocksPort = DEFAULT_SOCKS_PORT;
   }
 
   @NonNull
   public static NetworkManager create(@NonNull Context context) {
-    return new NetworkManager(context);
+    return new NetworkManager();
   }
 
   public void setNetworkEnabled(boolean enabled) {
@@ -65,48 +48,12 @@ public class NetworkManager {
     return proxyType != ProxyType.NONE;
   }
 
-  public boolean isOrbotAvailable() {
-    try {
-      application.getPackageManager().getPackageInfo(ORBOT_PACKAGE, 0);
-      return true;
-    } catch (PackageManager.NameNotFoundException e) {
-      return false;
-    }
-  }
-
-  /** Whether something is accepting SOCKS connections on Orbot's default loopback port. */
-  public boolean isOrbotRunning() {
-    try (Socket socket = new Socket()) {
-      socket.connect(new InetSocketAddress(ORBOT_HOST, ORBOT_PORT), 350);
-      return true;
-    } catch (IOException e) {
-      return false;
-    }
-  }
-
-  public boolean openOrbot() {
-    Intent launchIntent = application.getPackageManager().getLaunchIntentForPackage(ORBOT_PACKAGE);
-    if (launchIntent == null) {
-      return false;
-    }
-    launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-    application.startActivity(launchIntent);
-    return true;
-  }
-
-  @Nullable
-  public Intent getOrbotInstallIntent() {
-    Intent intent = OrbotHelper.getOrbotInstallIntent(application);
-    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-    return intent;
-  }
-
   public synchronized void setProxyChoice(ProxyType type) {
     proxyType = type;
   }
 
   public void setProxySocksPort(int port) {
-    proxySocksPort = SocksProxy.isValidPort(port) ? port : ORBOT_PORT;
+    proxySocksPort = SocksProxy.isValidPort(port) ? port : DEFAULT_SOCKS_PORT;
   }
 
   public void setProxySocksHost(String host) {
@@ -121,7 +68,7 @@ public class NetworkManager {
   }
 
   public int getDefaultProxySocksPort() {
-    return ORBOT_PORT;
+    return DEFAULT_SOCKS_PORT;
   }
 
   public boolean applyProxyConfig() {
@@ -134,8 +81,6 @@ public class NetworkManager {
       } else {
         newProxy = new SocksProxy(proxySocksHost, proxySocksPort);
       }
-    } else if (proxyType == ProxyType.ORBOT) {
-      newProxy = new SocksProxy(ORBOT_HOST, ORBOT_PORT);
     } else {
       newProxy = null;
     }

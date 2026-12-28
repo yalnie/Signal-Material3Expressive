@@ -7,6 +7,7 @@ package org.signal.appsettings.network
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -22,7 +23,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import org.signal.appsettings.AppSettingsLazyColumn
 import org.signal.appsettings.R
@@ -39,7 +39,6 @@ object NetworkSettingsTestTags {
   const val ROW_PROXY_TYPE = "network_settings_row_proxy_type"
   const val ROW_HOST = "network_settings_row_host"
   const val ROW_PORT = "network_settings_row_port"
-  const val ROW_ORBOT = "network_settings_row_orbot"
 }
 
 @Composable
@@ -119,28 +118,6 @@ fun NetworkSettingsScreen(
             label = state.socksPort,
             onClick = { onEvent(NetworkSettingsEvent.PortRowClicked) },
             modifier = Modifier.testTag(NetworkSettingsTestTags.ROW_PORT)
-          )
-        }
-
-      }
-
-      if (state.proxyType == NetworkProxyType.ORBOT) {
-        item {
-          Rows.TextRow(
-            text = stringResource(R.string.NetworkSettingsScreen__open_orbot),
-            label = if (state.orbotRunning) {
-              stringResource(R.string.NetworkSettingsScreen__orbot_is_running)
-            } else {
-              stringResource(R.string.NetworkSettingsScreen__orbot_is_not_running)
-            },
-            icon = SignalIcons.Open.painter,
-            foregroundTint = if (state.orbotAvailable && state.orbotRunning) {
-              MaterialTheme.colorScheme.onSurface
-            } else {
-              MaterialTheme.colorScheme.error
-            },
-            onClick = { onEvent(NetworkSettingsEvent.OpenOrbotClicked) },
-            modifier = Modifier.testTag(NetworkSettingsTestTags.ROW_ORBOT)
           )
         }
       }
@@ -245,30 +222,6 @@ fun NetworkSettingsScreen(
           }
         },
         modifier = Modifier
-      )
-    }
-
-    NetworkSettingsDialog.ORBOT_MISSING -> {
-      Dialogs.SimpleAlertDialog(
-        title = stringResource(R.string.NetworkSettingsScreen__orbot_missing_title),
-        body = stringResource(R.string.NetworkSettingsScreen__orbot_missing_body),
-        dismiss = stringResource(R.string.NetworkSettingsScreen__cancel),
-        onDeny = { onEvent(NetworkSettingsEvent.DialogDismissed) },
-        onDismissRequest = { onEvent(NetworkSettingsEvent.DialogDismissed) },
-        confirm = stringResource(R.string.NetworkSettingsScreen__get_orbot),
-        onConfirm = { onEvent(NetworkSettingsEvent.GetOrbotClicked) }
-      )
-    }
-
-    NetworkSettingsDialog.ORBOT_NOT_RUNNING -> {
-      Dialogs.SimpleAlertDialog(
-        title = stringResource(R.string.NetworkSettingsScreen__orbot_not_running_title),
-        body = stringResource(R.string.NetworkSettingsScreen__orbot_not_running_body),
-        dismiss = stringResource(R.string.NetworkSettingsScreen__cancel),
-        onDeny = { onEvent(NetworkSettingsEvent.DialogDismissed) },
-        onDismissRequest = { onEvent(NetworkSettingsEvent.DialogDismissed) },
-        confirm = stringResource(R.string.NetworkSettingsScreen__open_orbot),
-        onConfirm = { onEvent(NetworkSettingsEvent.OpenOrbotClicked) }
       )
     }
   }

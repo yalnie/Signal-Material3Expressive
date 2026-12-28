@@ -678,7 +678,6 @@ dependencies {
   implementation(libs.rxdogtag)
   implementation(libs.kotlinx.serialization.json)
 
-  implementation(project(":lib:netcipher"))
   implementation(project(":feature:media-send"))
   implementation(project(":feature:media-viewer"))
 
