@@ -1034,6 +1034,7 @@
         <activity-alias
             android:name=".RoutingActivity"
             android:exported="true"
+            android:icon="@mipmap/ic_launcher_alt_signal_purple"
             android:resizeableActivity="true"
             android:targetActivity=".MainActivity">
 
@@ -1046,10 +1047,10 @@
 
             <meta-data
                 android:name="com.sec.minimode.icon.portrait.normal"
-                android:resource="@mipmap/ic_launcher" />
+                android:resource="@mipmap/ic_launcher_alt_signal_purple" />
             <meta-data
                 android:name="com.sec.minimode.icon.landscape.normal"
-                android:resource="@mipmap/ic_launcher" />
+                android:resource="@mipmap/ic_launcher_alt_signal_purple" />
             <meta-data
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
@@ -1215,10 +1216,10 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".RoutingActivityAltPurple"
+            android:name=".RoutingActivityAltSignal"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_alt_signal_purple"
+            android:icon="@mipmap/ic_launcher"
             android:targetActivity=".MainActivity">
 
             <intent-filter>
@@ -1230,10 +1231,10 @@
 
             <meta-data
                 android:name="com.sec.minimode.icon.portrait.normal"
-                android:resource="@mipmap/ic_launcher_alt_signal_purple" />
+                android:resource="@mipmap/ic_launcher" />
             <meta-data
                 android:name="com.sec.minimode.icon.landscape.normal"
-                android:resource="@mipmap/ic_launcher_alt_signal_purple" />
+                android:resource="@mipmap/ic_launcher" />
             <meta-data
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
