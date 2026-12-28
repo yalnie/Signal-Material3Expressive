@@ -54,6 +54,8 @@ class StickerCreatorViewModel : ViewModel() {
       selected.forEachIndexed { index, uri ->
         try {
           added += StickerImageProcessor.process(app, uri)
+        } catch (e: CancellationException) {
+          throw e
         } catch (e: StickerProcessingException) {
           failures += e
         } catch (e: Exception) {
