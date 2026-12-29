@@ -31,6 +31,7 @@ import org.signal.core.models.backup.MediaRootBackupKey
 import org.signal.core.models.backup.MessageBackupKey
 import org.signal.core.models.recipients.RecipientId
 import org.signal.core.util.AppUtil
+import org.signal.core.util.PlayServicesUtil
 import org.signal.core.util.Result
 import org.signal.core.util.StreamUtil
 import org.signal.core.util.crypto.AttachmentSecretProvider
@@ -57,6 +58,7 @@ import org.signal.storage.keyvalue.PhoneNumberPrivacyValues
 import org.signal.storage.keyvalue.Skipped
 import org.signal.storage.keyvalue.isDecisionPending
 import org.signal.storage.protos.RestoreDecisionState
+import org.thoughtcrime.securesms.ApplicationContext
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.backup.BackupEvent
 import org.thoughtcrime.securesms.backup.FullBackupImporter
@@ -75,6 +77,7 @@ import org.thoughtcrime.securesms.crypto.storage.SignalServiceAccountDataStoreIm
 import org.thoughtcrime.securesms.database.IdentityTable
 import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
+import org.thoughtcrime.securesms.gcm.FcmUtil
 import org.thoughtcrime.securesms.jobmanager.impl.DataRestoreConstraint
 import org.thoughtcrime.securesms.jobmanager.runJobBlocking
 import org.thoughtcrime.securesms.jobs.CheckKeyTransparencyJob
@@ -893,6 +896,15 @@ class AppRegistrationStorageController(private val context: Context) : StorageCo
     SignalStore.registration.hasPromptedPushRegistration = true
     SignalStore.account.isUnauthorizedReceived = false
 
+    val playServicesAvailable = PlayServicesUtil.getPlayServicesStatus(context) == PlayServicesUtil.PlayServicesStatus.SUCCESS
+    val fcmToken = if (playServicesAvailable) {
+      runCatching { FcmUtil.getToken(context).orElse(null) }.getOrNull()
+    } else {
+      null
+    }
+    SignalStore.account.fcmToken = fcmToken
+    SignalStore.account.fcmEnabled = playServicesAvailable
+
     SvrRepository.onRegistrationComplete(
       masterKey = if (pin.isNotEmpty()) masterKey else null,
       userPin = pin.takeIf { it.isNotEmpty() },
@@ -902,6 +914,7 @@ class AppRegistrationStorageController(private val context: Context) : StorageCo
     )
 
     restartNetwork()
+    ApplicationContext.getInstance(context).updatePushNotificationServices()
     PreKeysSyncJob.enqueue()
 
     recipientTable.clearSelfKeyTransparencyData()

@@ -10,8 +10,9 @@ package org.signal.mediakeyboard.screens.gif
 import androidx.annotation.OptIn as AndroidXOptIn
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
@@ -248,12 +250,14 @@ private fun GifGrid(
   val gifPlayers = rememberGifPlayers()
   val maxSimultaneous = rememberMaxSimultaneousGifs()
   val playbackSet = rememberGifPlaybackSet(gridState, maxSimultaneous)
+  val showRecents = state.recentGifs.isNotEmpty() && state.searchQuery.isEmpty() && state.selectedQuickSearch == GifQuickSearchOption.TRENDING
+  val itemOffset = if (showRecents) 1 else 0
 
-  LaunchedEffect(playbackSet, state.gifs) {
+  LaunchedEffect(playbackSet, state.gifs, itemOffset) {
     gifPlayers.setPlaying(
       playbackSet
         .mapNotNull { itemIndex ->
-          val gif = state.gifs.getOrNull(itemIndex)
+          val gif = state.gifs.getOrNull(itemIndex - itemOffset)
           gif?.mp4PreviewUri?.let { gif.id to it }
         }
         .toMap()
@@ -262,9 +266,9 @@ private fun GifGrid(
 
   // Keyed on the quick search, since switching one empties the grid and takes the scroll back to
   // the top with it.
-  val shouldLoadMore by remember(state.gifs.size) {
+  val shouldLoadMore by remember(state.gifs.size, itemOffset) {
     derivedStateOf {
-      val lastVisibleGif = gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+      val lastVisibleGif = (gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) - itemOffset
       lastVisibleGif >= state.gifs.size - 8
     }
   }
@@ -284,6 +288,16 @@ private fun GifGrid(
       contentPadding = GIF_GRID_CONTENT_PADDING + contentPadding,
       modifier = Modifier.fillMaxSize()
     ) {
+      if (showRecents) {
+        item(key = "recent-gifs", span = StaggeredGridItemSpan.FullLine) {
+          RecentGifsRow(
+            gifs = state.recentGifs,
+            onGifClick = { onEvent(GifPageScreenEvents.GifClicked(it)) },
+            onGifLongClick = { onEvent(GifPageScreenEvents.RemoveRecentGifClicked(it)) }
+          )
+        }
+      }
+
       items(
         count = state.gifs.size,
         key = { index -> "${state.gifs[index].id}:$index" }
@@ -338,12 +352,45 @@ private object GifColumns : StaggeredGridCells {
   }
 }
 
+@Composable
+private fun RecentGifsRow(
+  gifs: List<KeyboardGif>,
+  onGifClick: (KeyboardGif) -> Unit,
+  onGifLongClick: (KeyboardGif) -> Unit
+) {
+  Column(modifier = Modifier.fillMaxWidth()) {
+    Text(
+      text = stringResource(R.string.MediaKeyboard__recently_used),
+      style = MaterialTheme.typography.labelLarge,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 8.dp)
+    )
+
+    LazyRow(
+      horizontalArrangement = Arrangement.spacedBy(GIF_SPACING),
+      modifier = Modifier.padding(bottom = 4.dp)
+    ) {
+      items(gifs, key = { it.id }) { gif ->
+        GifCell(
+          gif = gif,
+          player = null,
+          onClick = { onGifClick(gif) },
+          onLongClick = { onGifLongClick(gif) },
+          modifier = Modifier.width(112.dp)
+        )
+      }
+    }
+  }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
 @AndroidXOptIn(UnstableApi::class)
 @Composable
 private fun GifCell(
   gif: KeyboardGif,
   player: Player?,
   onClick: () -> Unit,
+  onLongClick: (() -> Unit)? = null,
   modifier: Modifier = Modifier
 ) {
   val placeholderColor = remember(gif.id) { NameColors.forKey(gif.id) }.resolve()
@@ -354,7 +401,7 @@ private fun GifCell(
       .aspectRatio(gif.aspectRatio)
       .clip(MaterialTheme.shapes.small)
       .background(placeholderColor)
-      .clickable(onClick = onClick)
+      .combinedClickable(onClick = onClick, onLongClick = onLongClick)
   ) {
     GlideImage(
       model = gif.still,

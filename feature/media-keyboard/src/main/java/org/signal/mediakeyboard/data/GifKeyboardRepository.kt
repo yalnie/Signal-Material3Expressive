@@ -17,6 +17,21 @@ interface GifKeyboardRepository {
    * Fetches a page of gifs. An empty [query] means trending.
    */
   suspend fun getGifs(query: String, offset: Int, limit: Int): Result<GifPage, GifFetchError>
+
+  /**
+   * Recently sent gifs, most recent first.
+   */
+  suspend fun getRecentGifs(): List<KeyboardGif> = emptyList()
+
+  /**
+   * Records a gif as recently used.
+   */
+  suspend fun addRecentGif(gif: KeyboardGif) = Unit
+
+  /**
+   * Removes a gif from recents.
+   */
+  suspend fun removeRecentGif(gif: KeyboardGif) = Unit
 }
 
 data class GifPage(

@@ -14,5 +14,6 @@ sealed interface GifPageScreenEvents {
   data object LoadMoreRequested : GifPageScreenEvents
   data object RetryClicked : GifPageScreenEvents
   data class GifClicked(val gif: KeyboardGif) : GifPageScreenEvents
+  data class RemoveRecentGifClicked(val gif: KeyboardGif) : GifPageScreenEvents
   data object SearchClicked : GifPageScreenEvents
 }

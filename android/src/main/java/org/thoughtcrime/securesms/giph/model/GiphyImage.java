@@ -21,6 +21,24 @@ public class GiphyImage implements MappingModel<GiphyImage> {
   @JsonProperty("is_sticker")
   private boolean isSticker;
 
+  private String recentMp4Url;
+  private String recentStillUrl;
+  private String recentMp4PreviewUrl;
+  private int    recentWidth;
+  private int    recentHeight;
+
+  public GiphyImage() {
+  }
+
+  public GiphyImage(@NonNull String mp4Url, @NonNull String stillUrl, @NonNull String mp4PreviewUrl, int width, int height, boolean isSticker) {
+    this.recentMp4Url = mp4Url;
+    this.recentStillUrl = stillUrl;
+    this.recentMp4PreviewUrl = mp4PreviewUrl;
+    this.recentWidth = width;
+    this.recentHeight = height;
+    this.isSticker = isSticker;
+  }
+
   @Override
   public boolean areItemsTheSame(@NonNull GiphyImage newItem) {
     return getMp4Url().equals(newItem.getMp4Url());
@@ -41,11 +59,17 @@ public class GiphyImage implements MappingModel<GiphyImage> {
   }
 
   public String getMp4Url() {
+    if (recentMp4Url != null) {
+      return recentMp4Url;
+    }
     ImageData data = getMp4Data();
     return data != null ? data.mp4 : null;
   }
 
   public String getMp4PreviewUrl() {
+    if (recentMp4PreviewUrl != null) {
+      return recentMp4PreviewUrl;
+    }
     ImageData data = getMp4PreviewData();
     return data != null ? data.mp4 : null;
   }
@@ -70,16 +94,25 @@ public class GiphyImage implements MappingModel<GiphyImage> {
   }
 
   public int getGifWidth() {
+    if (recentMp4Url != null) {
+      return recentWidth;
+    }
     ImageData data = getGifData();
     return data != null ? data.width : 0;
   }
 
   public int getGifHeight() {
+    if (recentMp4Url != null) {
+      return recentHeight;
+    }
     ImageData data = getGifData();
     return data != null ? data.height : 0;
   }
 
   public String getStillUrl() {
+    if (recentStillUrl != null) {
+      return recentStillUrl;
+    }
     ImageData data = getStillData();
     return data != null ? data.url : null;
   }

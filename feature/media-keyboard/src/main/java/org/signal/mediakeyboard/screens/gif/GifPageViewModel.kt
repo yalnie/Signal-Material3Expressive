@@ -72,7 +72,7 @@ class GifPageViewModel(
   ) {
     when (event) {
       is GifPageScreenEvents.Initialize -> {
-        loadFirstPage(state, stateEmitter)
+        loadFirstPage(state.copy(recentGifs = repository.getRecentGifs()), stateEmitter)
       }
 
       is GifPageScreenEvents.QuickSearchSelected -> {
@@ -96,7 +96,14 @@ class GifPageViewModel(
       }
 
       is GifPageScreenEvents.GifClicked -> {
+        repository.addRecentGif(event.gif)
+        stateEmitter(state.copy(recentGifs = repository.getRecentGifs()))
         emitAction(MediaKeyboardAction.GifSelected(event.gif))
+      }
+
+      is GifPageScreenEvents.RemoveRecentGifClicked -> {
+        repository.removeRecentGif(event.gif)
+        stateEmitter(state.copy(recentGifs = repository.getRecentGifs()))
       }
 
       is GifPageScreenEvents.SearchClicked -> {
