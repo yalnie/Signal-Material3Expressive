@@ -223,7 +223,7 @@ fun StickerPreviewSheetContent(
     if (isFavorite != null) {
       Rows.TextRow(
         text = stringResource(if (isFavorite) CoreUiR.string.StickerFavorites__remove_from_favorites else CoreUiR.string.StickerFavorites__add_to_favorites),
-        icon = if (isFavorite) SignalIcons.FavoriteOff.imageVector else SignalIcons.Favorite.imageVector,
+        icon = if (isFavorite) SignalIcons.FavoriteFill.imageVector else SignalIcons.Favorite.imageVector,
         onClick = onFavoriteClick
       )
     }

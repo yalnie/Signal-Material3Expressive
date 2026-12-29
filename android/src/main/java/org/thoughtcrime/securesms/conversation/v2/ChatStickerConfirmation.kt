@@ -308,7 +308,7 @@ private fun StickerActionsPill(
     ) {
       if (sticker.isFavorite) {
         Icon(
-          imageVector = SignalIcons.FavoriteOff.imageVector,
+          imageVector = SignalIcons.FavoriteFill.imageVector,
           contentDescription = stringResource(CoreUiR.string.StickerFavorites__remove_from_favorites)
         )
       } else {

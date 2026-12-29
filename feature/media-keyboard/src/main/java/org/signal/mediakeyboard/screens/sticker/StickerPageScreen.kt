@@ -659,7 +659,7 @@ private fun StickerCellMenu(
     if (sticker.isFavorite) {
       DropdownMenus.ItemWithIcon(
         menuController = controller,
-        imageVector = SignalIcons.FavoriteOff.imageVector,
+        imageVector = SignalIcons.FavoriteFill.imageVector,
         stringResId = CoreUiR.string.StickerFavorites__remove_from_favorites,
         onClick = {
           onEvent(StickerPageScreenEvents.RemoveStickerFromFavoritesClicked(sticker))

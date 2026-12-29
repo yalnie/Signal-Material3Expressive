@@ -87,6 +87,7 @@ enum class SignalIcons(private val icon: SignalIcon) : SignalIcon by icon {
   FaceExcited(icon(R.drawable.symbol_face_excited_24)),
   FaceSad(icon(R.drawable.symbol_face_sad_24)),
   Favorite(icon(R.drawable.symbol_favorite_24)),
+  FavoriteFill(icon(R.drawable.symbol_favorite_fill_24)),
   FavoriteOff(icon(R.drawable.symbol_favorite_off_24)),
   File(icon(R.drawable.symbol_file_24)),
   FlashAuto(icon(R.drawable.symbol_flash_auto_24)),
