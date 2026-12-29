@@ -11,7 +11,7 @@ data class UsernameLinkSettingsState(
   val username: String = "",
   val linkState: LinkState = LinkState.NotSet,
   val qrCodeState: QrCodeState = QrCodeState.Loading,
-  val colorScheme: UsernameQrCodeColorScheme = UsernameQrCodeColorScheme.Blue,
+  val colorScheme: UsernameQrCodeColorScheme = UsernameQrCodeColorScheme.Default,
   val hasCameraPermission: Boolean = false,
   /** True while a scanned code is being looked up. */
   val busy: Boolean = false,

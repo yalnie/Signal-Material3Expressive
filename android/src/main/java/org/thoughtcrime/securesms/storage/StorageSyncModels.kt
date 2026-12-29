@@ -184,6 +184,7 @@ object StorageSyncModels {
   @JvmStatic
   fun localToRemoteUsernameColor(local: UsernameQrCodeColorScheme): AccountRecord.UsernameLink.Color {
     return when (local) {
+      UsernameQrCodeColorScheme.Default -> AccountRecord.UsernameLink.Color.PURPLE
       UsernameQrCodeColorScheme.Blue -> AccountRecord.UsernameLink.Color.BLUE
       UsernameQrCodeColorScheme.White -> AccountRecord.UsernameLink.Color.WHITE
       UsernameQrCodeColorScheme.Grey -> AccountRecord.UsernameLink.Color.GREY
@@ -205,8 +206,8 @@ object StorageSyncModels {
       AccountRecord.UsernameLink.Color.GREEN -> UsernameQrCodeColorScheme.Green
       AccountRecord.UsernameLink.Color.ORANGE -> UsernameQrCodeColorScheme.Orange
       AccountRecord.UsernameLink.Color.PINK -> UsernameQrCodeColorScheme.Pink
-      AccountRecord.UsernameLink.Color.PURPLE -> UsernameQrCodeColorScheme.Purple
-      else -> UsernameQrCodeColorScheme.Blue
+      AccountRecord.UsernameLink.Color.PURPLE -> UsernameQrCodeColorScheme.Default
+      else -> UsernameQrCodeColorScheme.Default
     }
   }
 

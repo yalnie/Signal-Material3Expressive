@@ -27,12 +27,15 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -42,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.signal.core.ui.CoreUiDependencies
 import org.signal.core.ui.compose.Previews
 import org.signal.core.ui.compose.QrCode
 import org.signal.core.ui.compose.QrCodeData
@@ -67,10 +71,15 @@ fun QrCodeBadge(
   usernameCopyable: Boolean = false,
   onClick: ((String) -> Unit) = {}
 ) {
-  val borderColor by animateColorAsState(targetValue = colorScheme.borderColor, label = "border")
-  val foregroundColor by animateColorAsState(targetValue = colorScheme.foregroundColor, label = "foreground")
+  val context = LocalContext.current
+  val dynamicColorsEnabled by CoreUiDependencies.dynamicColorsEnabled.collectAsState()
+  val resolvedColors = remember(colorScheme, dynamicColorsEnabled, context) {
+    colorScheme.resolve(context, dynamicColorsEnabled)
+  }
+  val borderColor by animateColorAsState(targetValue = resolvedColors.borderColor, label = "border")
+  val foregroundColor by animateColorAsState(targetValue = resolvedColors.foregroundColor, label = "foreground")
   val elevation by animateFloatAsState(targetValue = if (colorScheme == UsernameQrCodeColorScheme.White) 10f else 0f, label = "elevation")
-  val textColor by animateColorAsState(targetValue = colorScheme.textColor, label = "textColor")
+  val textColor by animateColorAsState(targetValue = resolvedColors.textColor, label = "textColor")
 
   Surface(
     modifier = modifier,
@@ -100,7 +109,7 @@ fun QrCodeBadge(
             modifier = Modifier
               .border(
                 width = 2.dp,
-                color = colorScheme.outlineColor,
+                color = resolvedColors.outlineColor,
                 shape = RoundedCornerShape(size = 12.dp)
               )
               .padding(16.dp),
@@ -117,7 +126,7 @@ fun QrCodeBadge(
             if (data is QrCodeState.Loading) {
               LoadingIndicator(
                 modifier = Modifier.size(56.dp),
-                color = colorScheme.borderColor
+                color = resolvedColors.borderColor
               )
             } else if (data is QrCodeState.NotSet) {
               Image(
@@ -232,6 +241,8 @@ private fun PreviewAllColorsP1() {
   Previews.Preview {
     Surface {
       Column {
+        SampleCode(colorScheme = UsernameQrCodeColorScheme.Default)
+        Spacer(modifier = Modifier.height(8.dp))
         SampleCode(colorScheme = UsernameQrCodeColorScheme.Blue)
         Spacer(modifier = Modifier.height(8.dp))
         SampleCode(colorScheme = UsernameQrCodeColorScheme.White)

@@ -1,6 +1,17 @@
 package org.signal.appsettings.usernamelinks
 
+import android.content.Context
+import android.os.Build
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.ui.graphics.Color
+
+data class ResolvedUsernameQrCodeColorScheme(
+  val borderColor: Color,
+  val foregroundColor: Color,
+  val backgroundColor: Color,
+  val textColor: Color,
+  val outlineColor: Color
+)
 
 /**
  * A set of color schemes for sharing QR codes.
@@ -13,6 +24,12 @@ enum class UsernameQrCodeColorScheme(
   val outlineColor: Color = Color.Transparent,
   private val key: String
 ) {
+  Default(
+    borderColor = Color(0xFF6750A4),
+    foregroundColor = Color(0xFF4F378B),
+    backgroundColor = Color(0xFFF7F2FA),
+    key = "default"
+  ),
   Blue(
     borderColor = Color(0xFF506ECD),
     foregroundColor = Color(0xFF2449C0),
@@ -68,13 +85,34 @@ enum class UsernameQrCodeColorScheme(
     return key
   }
 
+  fun resolve(context: Context, dynamicColorsEnabled: Boolean): ResolvedUsernameQrCodeColorScheme {
+    if (this == Default && dynamicColorsEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      val scheme = dynamicLightColorScheme(context)
+      return ResolvedUsernameQrCodeColorScheme(
+        borderColor = scheme.primary,
+        foregroundColor = scheme.onPrimaryContainer,
+        backgroundColor = scheme.surfaceContainerLow,
+        textColor = Color.White,
+        outlineColor = Color.Transparent
+      )
+    }
+
+    return ResolvedUsernameQrCodeColorScheme(
+      borderColor = borderColor,
+      foregroundColor = foregroundColor,
+      backgroundColor = backgroundColor,
+      textColor = textColor,
+      outlineColor = outlineColor
+    )
+  }
+
   companion object {
     /**
-     * Returns the [UsernameQrCodeColorScheme] based on the serialized string. If no match is found, the default of [Blue] is returned.
+     * Returns the [UsernameQrCodeColorScheme] based on the serialized string. If no match is found, the default of [Default] is returned.
      */
     @JvmStatic
     fun deserialize(serialized: String?): UsernameQrCodeColorScheme {
-      return entries.firstOrNull { it.key == serialized } ?: Blue
+      return entries.firstOrNull { it.key == serialized } ?: Default
     }
   }
 }

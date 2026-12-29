@@ -27,10 +27,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewWrapper
@@ -40,6 +43,7 @@ import org.signal.appsettings.appSettingsScreen
 import org.signal.appsettings.usernamelinks.QrCodeBadge
 import org.signal.appsettings.usernamelinks.QrCodeState
 import org.signal.appsettings.usernamelinks.UsernameQrCodeColorScheme
+import org.signal.core.ui.CoreUiDependencies
 import org.signal.core.ui.compose.Buttons
 import org.signal.core.ui.compose.DayNightPreviews
 import org.signal.core.ui.compose.QrCodeData
@@ -134,6 +138,11 @@ private fun ColorPicker(selected: UsernameQrCodeColorScheme, onEvent: (UsernameL
 
 @Composable
 private fun ColorPickerItem(colorScheme: UsernameQrCodeColorScheme, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+  val context = LocalContext.current
+  val dynamicColorsEnabled by CoreUiDependencies.dynamicColorsEnabled.collectAsState()
+  val resolvedColors = remember(colorScheme, dynamicColorsEnabled, context) {
+    colorScheme.resolve(context, dynamicColorsEnabled)
+  }
   val outerBorderColor by animateColorAsState(targetValue = if (selected) MaterialTheme.colorScheme.onBackground else Color.Transparent)
   val colorCircleSize by animateFloatAsState(targetValue = if (selected) 44f else 56f)
 
@@ -156,7 +165,7 @@ private fun ColorPickerItem(colorScheme: UsernameQrCodeColorScheme, selected: Bo
           .border(width = 2.dp, color = Color.Black.copy(alpha = 0.12f), shape = CircleShape)
           .size(colorCircleSize.dp),
         shape = CircleShape,
-        color = colorScheme.borderColor,
+        color = resolvedColors.borderColor,
         content = {}
       )
     }

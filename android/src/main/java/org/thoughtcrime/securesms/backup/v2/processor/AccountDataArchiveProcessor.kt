@@ -398,13 +398,14 @@ object AccountDataArchiveProcessor {
       AccountData.UsernameLink.Color.GREEN -> UsernameQrCodeColorScheme.Green
       AccountData.UsernameLink.Color.ORANGE -> UsernameQrCodeColorScheme.Orange
       AccountData.UsernameLink.Color.PINK -> UsernameQrCodeColorScheme.Pink
-      AccountData.UsernameLink.Color.PURPLE -> UsernameQrCodeColorScheme.Purple
-      else -> UsernameQrCodeColorScheme.Blue
+      AccountData.UsernameLink.Color.PURPLE -> UsernameQrCodeColorScheme.Default
+      else -> UsernameQrCodeColorScheme.Default
     }
   }
 
   private fun UsernameQrCodeColorScheme.toRemoteUsernameColor(): AccountData.UsernameLink.Color {
     return when (this) {
+      UsernameQrCodeColorScheme.Default -> AccountData.UsernameLink.Color.PURPLE
       UsernameQrCodeColorScheme.Blue -> AccountData.UsernameLink.Color.BLUE
       UsernameQrCodeColorScheme.White -> AccountData.UsernameLink.Color.WHITE
       UsernameQrCodeColorScheme.Grey -> AccountData.UsernameLink.Color.GREY

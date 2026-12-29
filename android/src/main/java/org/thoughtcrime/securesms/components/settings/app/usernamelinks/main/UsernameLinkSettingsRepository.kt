@@ -40,6 +40,7 @@ import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.keyvalue.SignalStore
 import org.thoughtcrime.securesms.profiles.manage.UsernameRepository
 import org.thoughtcrime.securesms.profiles.manage.UsernameRepository.toLink
+import org.thoughtcrime.securesms.util.DynamicColorsManager
 import org.whispersystems.signalservice.api.push.UsernameLinkComponents
 import java.io.ByteArrayOutputStream
 import org.signal.core.ui.R as CoreUiR
@@ -101,6 +102,10 @@ object UsernameLinkSettingsRepository {
    * for sharing. Sizes were picked arbitrarily.
    */
   private fun drawQrCodeImage(qrCodeData: QrCodeData, colorScheme: UsernameQrCodeColorScheme, username: String, helpText: String): Bitmap {
+    val resolvedColors = colorScheme.resolve(
+      AppDependencies.application,
+      DynamicColorsManager.isSupported() && SignalStore.settings.isDynamicColorsEnabled
+    )
     val scaleFactor = 2
     val width = 424 * scaleFactor
     val height = 576 * scaleFactor
@@ -128,11 +133,11 @@ object UsernameLinkSettingsRepository {
     val canvasDrawScope = CanvasDrawScope()
 
     // Background
-    androidCanvas.drawColor(colorScheme.backgroundColor.toArgb())
+    androidCanvas.drawColor(resolvedColors.backgroundColor.toArgb())
 
     // QR Border
     androidCanvas.withTranslation(x = backgroundPadHorizontal, y = backgroundPadVertical) {
-      drawRoundRect(0f, 0f, qrBorderWidth, qrBorderHeight, qrBorderRadius, qrBorderRadius, Paint().apply { color = colorScheme.borderColor.toArgb() })
+      drawRoundRect(0f, 0f, qrBorderWidth, qrBorderHeight, qrBorderRadius, qrBorderRadius, Paint().apply { color = resolvedColors.borderColor.toArgb() })
 
       drawRoundRect(borderSizeX, borderSizeY, borderSizeX + qrSize + qrPadding * 2, borderSizeY + qrSize + qrPadding * 2, 15f, 15f, Paint().apply { color = Color.WHITE })
       drawRoundRect(
@@ -143,7 +148,7 @@ object UsernameLinkSettingsRepository {
         15f * scaleFactor,
         15f * scaleFactor,
         Paint().apply {
-          color = colorScheme.outlineColor.toArgb()
+          color = resolvedColors.outlineColor.toArgb()
           style = Paint.Style.STROKE
           strokeWidth = 4f
         }
@@ -164,8 +169,8 @@ object UsernameLinkSettingsRepository {
         ) {
           drawQr(
             data = qrCodeData,
-            foregroundColor = colorScheme.foregroundColor,
-            backgroundColor = colorScheme.borderColor,
+            foregroundColor = resolvedColors.foregroundColor,
+            backgroundColor = resolvedColors.borderColor,
             deadzonePercent = 0.35f,
             logo = null
           )
@@ -176,7 +181,7 @@ object UsernameLinkSettingsRepository {
     // Draw the signal logo -- unfortunately can't have the normal QR code drawing handle it because it requires a composable ImageBitmap
     BitmapFactory.decodeResource(AppDependencies.application.resources, CoreUiR.drawable.qrcode_logo).also { logoBitmap ->
       val tintedPaint = Paint().apply {
-        colorFilter = PorterDuffColorFilter(colorScheme.foregroundColor.toArgb(), PorterDuff.Mode.SRC_IN)
+        colorFilter = PorterDuffColorFilter(resolvedColors.foregroundColor.toArgb(), PorterDuff.Mode.SRC_IN)
       }
       val sourceRect = Rect(0, 0, logoBitmap.width, logoBitmap.height)
 
@@ -189,7 +194,7 @@ object UsernameLinkSettingsRepository {
 
     // Draw the username
     val usernamePaint = TextPaint().apply {
-      color = colorScheme.textColor.toArgb()
+      color = resolvedColors.textColor.toArgb()
       textSize = usernameTextSize
       typeface = if (Build.VERSION.SDK_INT < 26) {
         Typeface.DEFAULT_BOLD

@@ -13,7 +13,7 @@ data class UsernameLinkQrColorPickerState(
   /** The QR code for the user's username link. */
   val qrCodeData: QrCodeState = QrCodeState.Loading,
   /** The color the QR code is shown and shared in. */
-  val selectedColorScheme: UsernameQrCodeColorScheme = UsernameQrCodeColorScheme.Blue
+  val selectedColorScheme: UsernameQrCodeColorScheme = UsernameQrCodeColorScheme.Default
 ) {
   override fun toString(): String = "UsernameLinkQrColorPickerState(username=${username.censor()}, qrCodeData=${qrCodeData.javaClass.simpleName}, selectedColorScheme=$selectedColorScheme)"
 }
