@@ -31,17 +31,19 @@
             android:orientation="vertical"
             android:gravity="center">
 
-        <com.airbnb.lottie.LottieAnimationView
+        <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/unlock_view"
             android:layout_width="72dp"
             android:layout_height="72dp"
             android:layout_marginBottom="4dp"
-            app:lottie_rawRes="@raw/lottie_unlock" />
+            android:src="@drawable/symbol_lock_24"
+            app:tint="@color/signal_icon_tint_primary" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/prompt_passphrase_activity__unlock_signal"
+            android:textColor="@color/signal_colorOnSurface"
             style="@style/Signal.Text.HeadlineMedium" />
 
         <RelativeLayout android:id="@+id/password_auth_container"
@@ -136,6 +138,8 @@
         android:layout_height="wrap_content"
         style="@style/Signal.Widget.Button.Medium.Tonal"
         android:text="@string/prompt_passphrase_activity__unlock"
+        android:textColor="@color/signal_colorOnPrimaryContainer"
+        app:backgroundTint="@color/signal_colorPrimaryContainer"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/learn_more_text"

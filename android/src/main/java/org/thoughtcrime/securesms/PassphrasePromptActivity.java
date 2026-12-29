@@ -43,7 +43,6 @@ import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricPrompt;
 import androidx.core.content.ContextCompat;
 
-import com.airbnb.lottie.LottieAnimationView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import org.signal.core.util.ThreadUtil;
@@ -77,7 +76,7 @@ public class PassphrasePromptActivity extends PassphraseActivity {
   private DynamicIntroTheme dynamicTheme = new DynamicIntroTheme();
 
   private View                passphraseAuthContainer;
-  private LottieAnimationView unlockView;
+  private View unlockView;
   private TextView            lockScreenButton;
   private LearnMoreTextView   learnMoreText;
 
